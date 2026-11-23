@@ -1,149 +1,193 @@
-from environment import calculate_battle, terrains
-from agent import LRUCache, get_state_idx, choose_action
-from utils import actions, num_actions
-import numpy as np
-import time
-from collections import deque
+"""O.L.I.V.I.A. — command-line entry point.
 
-alpha = 0.1
-gamma = 0.9
-initial_epsilon = 0.1
-min_epsilon = 0.01
-epsilon_decay = 0.99999
+Run the simulation headless, print yearly progress, save the full history to
+JSON, and optionally open the tkinter GUI or the matplotlib replay.
 
-q_table_a = LRUCache(1000000)
-q_table_b = LRUCache(1000000)
+Examples
+--------
+    python main.py                                  # default run, prints progress
+    python main.py --years 200 --seed 42            # longer, reproducible run
+    python main.py --set init_pop_military=10_000_000 --set combat_intensity=0.2
+    python main.py --config my_world.json           # load overrides from JSON
+    python main.py --dump-config example.json       # write the full default config
+    python main.py --gui                            # open the interactive GUI
+    python main.py --viz history.json               # replay a saved run
+"""
 
-def main():
-    troops_a = troops_b = 50000000
-    resources_a = resources_b = 5000000
-    tech_a = tech_b = 0
-    morale_a = morale_b = 1.0
-    pressure_a = pressure_b = 0
-    pop_military_a = pop_military_b = 8000000
-    pop_economic_a = pop_economic_b = 1000000
-    pop_tech_a = pop_tech_b = 1000000
-    children_a = deque()
-    children_b = deque()
-    epsilon = initial_epsilon
-    year = 0
-    max_rounds = 100
+from __future__ import annotations
 
-    try:
-        while True:
-            year += 1
-            terrain = np.random.choice(terrains)
-            terrain_idx = terrains.index(terrain)
-            state_idx = get_state_idx(troops_a - troops_b, resources_a - resources_b,
-                                      tech_a - tech_b, morale_a - morale_b,
-                                      pop_military_a / (pop_military_a + pop_economic_a + pop_tech_a + 1), terrain_idx)
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
 
-            action_a = choose_action(q_table_a, state_idx, epsilon)
-            action_b = choose_action(q_table_b, state_idx, epsilon)
+from config import (SimulationConfig, default_config, load_config_file,
+                    parse_set_override)
+from environment import Environment, StepResult
+from agent import build_agent_pair
 
-            (reward_a, reward_b, troops_a, troops_b, resources_a, resources_b,
-             tech_a, tech_b, morale_a, morale_b, pressure_a, pressure_b,
-             pop_military_a, pop_economic_a, pop_tech_a, pop_military_b, pop_economic_b, pop_tech_b,
-             children_a, children_b) = calculate_battle(
-                troops_a, troops_b, action_a, action_b, resources_a, resources_b,
-                tech_a, tech_b, morale_a, morale_b, pressure_a, pressure_b,
-                pop_military_a, pop_economic_a, pop_tech_a, pop_military_b, pop_economic_b, pop_tech_b,
-                children_a, children_b, year, terrain
-            )
 
-            next_state_idx = get_state_idx(troops_a - troops_b, resources_a - resources_b,
-                                           tech_a - tech_b, morale_a - morale_b,
-                                           pop_military_a / (pop_military_a + pop_economic_a + pop_tech_a + 1), terrain_idx)
+def build_config(args: argparse.Namespace) -> SimulationConfig:
+    cfg = default_config()
+    if args.config:
+        cfg = cfg.update(load_config_file(args.config))
+    for token in args.set or []:
+        key, value = parse_set_override(token)
+        cfg = cfg.update({key: value})
+    if args.seed is not None:
+        cfg.seed = args.seed
+    if args.years is not None:
+        cfg.max_years = args.years
+    return cfg
 
-            value_a = q_table_a.get(state_idx)
-            next_value_a = q_table_a.get(next_state_idx)
-            if next_value_a is None:
-                next_value_a = np.zeros(num_actions)
-                q_table_a.put(next_state_idx, next_value_a)
-            value_a[action_a] += alpha * (
-                reward_a + gamma * np.max(next_value_a) - value_a[action_a]
-            )
-            q_table_a.put(state_idx, value_a)
 
-            value_b = q_table_b.get(state_idx)
-            next_value_b = q_table_b.get(next_state_idx)
-            if next_value_b is None:
-                next_value_b = np.zeros(num_actions)
-                q_table_b.put(next_state_idx, next_value_b)
-            value_b[action_b] += alpha * (
-                reward_b + gamma * np.max(next_value_b) - value_b[action_b]
-            )
-            q_table_b.put(state_idx, value_b)
+def run_episode(cfg: SimulationConfig, quiet: bool = False):
+    """Run one full episode; returns (history, config, summary)."""
+    env = Environment(cfg)
+    agent_a, agent_b = build_agent_pair(cfg)
+    done = False
 
-            epsilon = max(min_epsilon, epsilon * epsilon_decay)
+    while not done:
+        state_a = env.state_index("A")
+        state_b = env.state_index("B")
+        action_a = agent_a.act(state_a)
+        action_b = agent_b.act(state_b)
+        result = env.step(action_a, action_b)
 
-            children_count_a = sum(count for _, count in children_a)
-            children_count_b = sum(count for _, count in children_b)
+        next_a = env.state_index("A")
+        next_b = env.state_index("B")
+        agent_a.learn(state_a, action_a, result.reward_a, next_a)
+        agent_b.learn(state_b, action_b, result.reward_b, next_b)
+        agent_a.decay_epsilon()
+        agent_b.decay_epsilon()
+        result.info["epsilon"] = agent_a.epsilon
+        done = result.done
 
-            if year % 10 == 0:
-                print(f"Year {year} (Terrain: {terrain}, Epsilon: {epsilon:.4f}):")
-                print(f"Country A - Action: {action_a} (0=Attack, 1=Defend, 2=Economic, 3=Tech, 4=Tech to Military, 5=Economic to Military), "
-                      f"Troops: {troops_a:.0f}, Resources: {resources_a:.0f}, Tech: {tech_a}, Morale: {morale_a:.2f}, "
-                      f"Pressure: {pressure_a:.0f}, Population: Military={pop_military_a}, Economic={pop_economic_a}, "
-                      f"Tech={pop_tech_a}, Children={children_count_a}, Reward: {reward_a:.2f}")
-                print(f"Country B - Action: {action_b} (0=Attack, 1=Defend, 2=Economic, 3=Tech, 4=Tech to Military, 5=Economic to Military), "
-                      f"Troops: {troops_b:.0f}, Resources: {resources_b:.0f}, Tech: {tech_b}, Morale: {morale_b:.2f}, "
-                      f"Pressure: {pressure_b:.0f}, Population: Military={pop_military_b}, Economic={pop_economic_b}, "
-                      f"Tech={pop_tech_b}, Children={children_count_b}, Reward: {reward_b:.2f}")
-                print("-" * 100)
-            else:
-                print(f"Year {year}: A Action={action_a}, Troops={troops_a:.0f}, Children={children_count_a}, Reward={reward_a:.2f} | "
-                      f"B Action={action_b}, Troops={troops_b:.0f}, Children={children_count_b}, Reward={reward_b:.2f}")
+        if not quiet:
+            print_year(result)
 
-            if troops_a <= 0 or resources_a <= 0:
-                print(f"\nSimulation ended (Year {year}): Country B wins!")
-                print(f"Final state: A Troops={troops_a:.0f}, Resources={resources_a:.0f}, Children={children_count_a} | "
-                      f"B Troops={troops_b:.0f}, Resources={resources_b:.0f}, Children={children_count_b}")
-                break
-            if troops_b <= 0 or resources_b <= 0:
-                print(f"\nSimulation ended (Year {year}): Country A wins!")
-                print(f"Final state: A Troops={troops_a:.0f}, Resources={resources_a:.0f}, Children={children_count_a} | "
-                      f"B Troops={troops_b:.0f}, Resources={resources_b:.0f}, Children={children_count_b}")
-                break
-            if year >= max_rounds:
-                print(f"\nSimulation ended (Year {year}): Reached maximum rounds ({max_rounds})!")
-                print(f"Final state: A Troops={troops_a:.0f}, Resources={resources_a:.0f}, Children={children_count_a} | "
-                      f"B Troops={troops_b:.0f}, Resources={resources_b:.0f}, Children={children_count_b}")
-                break
+    return env.history, cfg, summarize(env, agent_a, agent_b)
 
-            time.sleep(0.01)
 
-    except KeyboardInterrupt:
-        children_count_a = sum(count for _, count in children_a)
-        children_count_b = sum(count for _, count in children_b)
-        print(f"\nSimulation manually terminated (Year {year}):")
-        print(f"Final state: A Troops={troops_a:.0f}, Resources={resources_a:.0f}, Children={children_count_a} | "
-              f"B Troops={troops_b:.0f}, Resources={resources_b:.0f}, Children={children_count_b}")
+def print_year(r: StepResult) -> None:
+    a, b = r.a, r.b
+    if r.year % 10 == 0 or r.done:
+        print(f"Year {r.year:>3}  Front {r.terrain} ({r.front})  "
+              f"A home {r.home_terrain_a}  B home {r.home_terrain_b}  "
+              f"Weather {r.weather}  eps={r.info['epsilon']:.4f}")
+        print(f"  A  {a.snapshot()}  act={r.action_a}  reward={r.reward_a:.1f}  loss={r.loss_a:.0f}")
+        print(f"  B  {b.snapshot()}  act={r.action_b}  reward={r.reward_b:.1f}  loss={r.loss_b:.0f}")
+    else:
+        print(f"Year {r.year:>3}  A act={r.action_a} troops={a.military:.0f} "
+              f"res={a.resources:.0f} | B act={r.action_b} troops={b.military:.0f} "
+              f"res={b.resources:.0f}")
 
-def test_strategy():
-    troops_a = troops_b = 5000000
-    resources_a = resources_b = 5000000
-    tech_a = tech_b = 0
-    morale_a = morale_b = 1.0
-    pressure_a = pressure_b = 0
-    pop_military_a = pop_military_b = 8000000
-    pop_economic_a = pop_economic_b = 1000000
-    pop_tech_a = pop_tech_b = 1000000
-    terrain = "Plains"
-    terrain_idx = terrains.index(terrain)
-    state_idx = get_state_idx(troops_a - troops_b, resources_a - resources_b,
-                              tech_a - tech_b, morale_a - morale_b,
-                              pop_military_a / (pop_military_a + pop_economic_a + pop_tech_a + 1), terrain_idx)
-    action_a = choose_action(q_table_a, state_idx, 0)
-    action_b = choose_action(q_table_b, state_idx, 0)
-    print(f"\nFinal Test (Terrain: {terrain}):")
-    print(f"Country A Optimal Action: {action_a} (0=Attack, 1=Defend, 2=Economic, 3=Tech, 4=Tech to Military, 5=Economic to Military), "
-          f"Troops: {troops_a}, Resources: {resources_a}, Tech: {tech_a}, Morale: {morale_a:.2f}, Pressure: {pressure_a}, "
-          f"Population: Military={pop_military_a}, Economic={pop_economic_a}, Tech={pop_tech_a}")
-    print(f"Country B Optimal Action: {action_b} (0=Attack, 1=Defend, 2=Economic, 3=Tech, 4=Tech to Military, 5=Economic to Military), "
-          f"Troops: {troops_b}, Resources={resources_b}, Tech={tech_b}, Morale={morale_b:.2f}, Pressure={pressure_b}, "
-          f"Population: Military={pop_military_b}, Economic={pop_economic_b}, Tech={pop_tech_b}")
+
+def summarize(env: Environment, agent_a, agent_b) -> Dict[str, Any]:
+    winner = env.history[-1].winner if env.history else None
+    return {
+        "years": env.year,
+        "winner": winner,
+        "A": env.a.snapshot(),
+        "B": env.b.snapshot(),
+        "q_table_size": (len(agent_a.q_table), len(agent_b.q_table)),
+    }
+
+
+def history_to_json(history: List[StepResult], cfg: SimulationConfig,
+                    summary: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "config": cfg.to_dict(),
+        "summary": summary,
+        "history": [
+            {
+                "year": r.year,
+                "terrain": r.terrain,
+                "home_terrain_a": r.home_terrain_a,
+                "home_terrain_b": r.home_terrain_b,
+                "front": r.front,
+                "front_position": r.front_position,
+                "weather": r.weather,
+                "action_a": r.action_a,
+                "action_b": r.action_b,
+                "reward_a": r.reward_a,
+                "reward_b": r.reward_b,
+                "loss_a": r.loss_a,
+                "loss_b": r.loss_b,
+                "A": r.a.snapshot(),
+                "B": r.b.snapshot(),
+                "winner": r.winner,
+            }
+            for r in history
+        ],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="O.L.I.V.I.A. strategic warfare reinforcement-learning simulation.")
+    parser.add_argument("--config", metavar="FILE", help="load overrides from a JSON file")
+    parser.add_argument("--set", action="append", metavar="KEY=VALUE",
+                        help="override a parameter (repeatable), e.g. --set seed=42")
+    parser.add_argument("--years", type=int, help="override max_years")
+    parser.add_argument("--seed", type=int, help="override the random seed")
+    parser.add_argument("--out", metavar="FILE", default="history.json",
+                        help="write the full history to this JSON file")
+    parser.add_argument("--dump-config", metavar="FILE",
+                        help="write the default (or overridden) config to a JSON file and exit")
+    parser.add_argument("--list-params", action="store_true",
+                        help="print every tunable parameter and exit")
+    parser.add_argument("--quiet", action="store_true", help="suppress per-year output")
+    parser.add_argument("--gui", action="store_true", help="open the tkinter GUI")
+    parser.add_argument("--viz", metavar="FILE", nargs="?",
+                        const="history.json", help="open the matplotlib replay of a saved run")
+
+    args = parser.parse_args(argv)
+
+    if args.list_params:
+        cfg = default_config()
+        for name in cfg.param_names():
+            print(f"{name:<26} = {getattr(cfg, name)!r}")
+        return 0
+
+    cfg = build_config(args)
+
+    if args.dump_config:
+        cfg.to_json(args.dump_config)
+        print(f"Wrote config to {args.dump_config}")
+        return 0
+
+    if args.viz:
+        try:
+            from visualize import replay
+        except ImportError as exc:
+            print(f"matplotlib is required for --viz ({exc}). Run: pip install matplotlib",
+                  file=sys.stderr)
+            return 2
+        replay(args.viz)
+        return 0
+
+    if args.gui:
+        from gui import run_gui
+        run_gui(cfg)
+        return 0
+
+    history, cfg, summary = run_episode(cfg, quiet=args.quiet)
+
+    payload = history_to_json(history, cfg, summary)
+    if args.out:
+        Path(args.out).write_text(json.dumps(payload, indent=2, ensure_ascii=False),
+                                  encoding="utf-8")
+        print(f"\nHistory saved to {args.out}")
+
+    print("\n" + "=" * 80)
+    print(f"Simulation finished after {summary['years']} years. Winner: {summary['winner']}")
+    print(f"A: {summary['A']}")
+    print(f"B: {summary['B']}")
+    print(f"Q-table sizes (A, B): {summary['q_table_size']}")
+    return 0
+
 
 if __name__ == "__main__":
-    main()
-    test_strategy()
+    raise SystemExit(main())
