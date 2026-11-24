@@ -170,9 +170,9 @@ class SE3ResidualRefiner(nn.Module):
         out = self.head(combined_feat)
         
         delta_xi = out[:, 0:6]
-        delta_scale = out[:, 6:7]
+        delta_scale = F.softplus(out[:, 6:7])          # positive multiplicative scale
         uncertainty_pose = out[:, 7:13]
-        uncertainty_scale = out[:, 13:14]
+        uncertainty_scale = F.softplus(out[:, 13:14])  # positive uncertainty
         
         if is_unbatched:
             delta_xi = delta_xi.squeeze(0)

@@ -50,6 +50,7 @@ The architecture centres on a single shared C library that implements SE(3) mani
 - Photometric pose refinement on image pyramids with Huber robust loss, optional photo-affine illumination parameters, and diagonal preconditioning of the 8×8 Hessian.
 - Dual memory models in the shared core: dynamic allocation for desktop use and compile-time static buffers (`LEPAUTE_STATIC_MEM`) for embedded targets.
 - Standard pipeline features: dense direct tracking with ORB+PnP fallback, asynchronous deep residual refinement, object-scale priors, and manifold kinematic forecasting.
+- Live visualization (`detailedgui`): an on-screen HUD plus a fixed-frame, equal-aspect camera trajectory map (with pause/reset/screenshot keys and CSV trajectory export).
 - MCU pipeline features: pure-C interface, zero heap allocation, reduced pyramid depth and iteration counts, and constant-depth monocular prior.
 - Cross-language consistency: Python bindings via ctypes and the embedded C API both call the identical geometric and optimization routines.
 

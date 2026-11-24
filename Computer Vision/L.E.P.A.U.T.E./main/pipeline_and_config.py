@@ -78,9 +78,6 @@ def _get_stable_compute_device() -> str:
         return "mps"
     return "cpu"
 
-def _get_default_compute_device() -> str:
-    return "cpu"
-
 class PerformanceMode(str, Enum):
     LOW = "low"
     MEDIUM = "medium"
@@ -117,7 +114,7 @@ def _load_dynamic_object_names() -> List[str]:
     return list(_load_dynamic_object_scales().keys())
     
 class LepauteConfig(BaseSettings):
-    device: str = Field(default_factory=_get_default_compute_device)
+    device: str = Field(default_factory=_get_stable_compute_device)
     data_store: str = "lepaute_data.db"
     
     performance_mode: PerformanceMode = PerformanceMode.MEDIUM
@@ -307,6 +304,7 @@ class SequenceDataCollector(threading.Thread):
         self.write_queue = queue.Queue(maxsize=200)
         self.running = threading.Event()
         self.running.set()
+        self.drop_count = 0
         
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("PRAGMA journal_mode=WAL;")
@@ -319,6 +317,10 @@ class SequenceDataCollector(threading.Thread):
     def append_transition(self, img_a: np.ndarray, img_b: np.ndarray, xi: np.ndarray, obj_name: str):
         if not self.write_queue.full():
             self.write_queue.put_nowait((img_a.copy(), img_b.copy(), xi.copy(), obj_name))
+        else:
+            self.drop_count += 1
+            if self.drop_count % 10 == 0:
+                logger.warning(f"[SequenceDataCollector] Write queue full. Dropped {self.drop_count} transitions so far.")
 
     def run(self):
         logger.info("[SequenceDataCollector] Background persistence thread active.")
@@ -405,6 +407,10 @@ def load_data(config: LepauteConfig) -> List[Dict]:
                         if img_a is not None: img_a = cv2.cvtColor(img_a, cv2.COLOR_BGR2RGB)
                         if img_b is not None: img_b = cv2.cvtColor(img_b, cv2.COLOR_BGR2RGB)
 
+                if img_a is None or img_b is None:
+                    logger.warning("[DataLoader] Skipping DB row with undecodable image data.")
+                    continue
+
                 data.append({
                     "img_a": img_a, "img_b": img_b,
                     "lie_params": json.loads(row[2]), "detected_object": row[3]
@@ -457,9 +463,11 @@ class EquivariantDataset(Dataset):
             img_a = item["img_a"]
             img_b = item["img_b"]
             
+        target = (self.config.orig_w, self.config.orig_h)
         if img_a.shape[:2] != (self.config.orig_h, self.config.orig_w):
-            img_a = cv2.resize(img_a, (self.config.orig_w, self.config.orig_h))
-            img_b = cv2.resize(img_b, (self.config.orig_w, self.config.orig_h))
+            img_a = cv2.resize(img_a, target)
+        if img_b.shape[:2] != (self.config.orig_h, self.config.orig_w):
+            img_b = cv2.resize(img_b, target)
 
         transformed = self.transform(image=img_a, image0=img_b)
         t_a = transformed["image"]

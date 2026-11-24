@@ -68,6 +68,30 @@ TEST(SE3Test, LogSingularityNearPi) {
     EXPECT_NEAR(xi_in.data[5], xi_out.data[5], 1e-3);
 }
 
+TEST(SE3Test, LogSingularityNearPiNonAxisAligned) {
+    // Regression: a non-axis-aligned near-pi rotation must recover the correct
+    // axis. The previous implementation summed the symmetric off-diagonals,
+    // skewing the recovered axis away from the true rotation axis.
+    double axis[3] = {1.0, 2.0, 3.0};
+    double n = sqrt(axis[0]*axis[0] + axis[1]*axis[1] + axis[2]*axis[2]);
+    for (int i = 0; i < 3; ++i) axis[i] /= n;
+
+    double angle = M_PI - 1e-3;
+    lepaute_tangent_t xi_in;
+    xi_in.data[0] = 0.0; xi_in.data[1] = 0.0; xi_in.data[2] = 0.0;
+    for (int i = 0; i < 3; ++i) xi_in.data[3 + i] = axis[i] * angle;
+
+    lepaute_se3_t T;
+    lepaute_se3_exp(&xi_in, &T);
+
+    lepaute_tangent_t xi_out;
+    lepaute_se3_log(&T, &xi_out);
+
+    for (int i = 0; i < 3; ++i) {
+        EXPECT_NEAR(xi_in.data[3 + i], xi_out.data[3 + i], 1e-2);
+    }
+}
+
 TEST(SE3Test, LeftJacobianInverseTest) {
     double phi[3] = {0.1, -0.2, 0.15};
     double Jl[9], Jl_inv[9];

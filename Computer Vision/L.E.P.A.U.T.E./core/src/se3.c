@@ -133,19 +133,33 @@ void lepaute_se3_log(const lepaute_se3_t* T, lepaute_tangent_t* xi) {
             }
         }
     } else if (theta >= M_PI - 1e-3) {
+        /* Recover the rotation axis from the column of (R + I) with the
+         * largest diagonal entry (the axis is the null-space direction of
+         * (R - I) when theta ~ pi). Use the plain column entries; summing the
+         * symmetric off-diagonals would double-count and skew the axis. */
         double u[3];
         if (R[0] > R[4] && R[0] > R[8]) {
-            u[0] = R[0] + 1.0; u[1] = R[3] + R[1]; u[2] = R[6] + R[2];
+            u[0] = R[0] + 1.0; u[1] = R[3]; u[2] = R[6];
         } else if (R[4] > R[8]) {
-            u[0] = R[1] + R[3]; u[1] = R[4] + 1.0; u[2] = R[7] + R[5];
+            u[0] = R[1]; u[1] = R[4] + 1.0; u[2] = R[7];
         } else {
-            u[0] = R[2] + R[6]; u[1] = R[5] + R[7]; u[2] = R[8] + 1.0;
+            u[0] = R[2]; u[1] = R[5]; u[2] = R[8] + 1.0;
         }
         double norm_u = sqrt(u[0]*u[0] + u[1]*u[1] + u[2]*u[2]);
         if (norm_u > 1e-6) {
             u[0] /= norm_u; u[1] /= norm_u; u[2] /= norm_u;
+        } else {
+            u[0] = 1.0; u[1] = 0.0; u[2] = 0.0;
         }
-        phi[0] = M_PI * u[0]; phi[1] = M_PI * u[1]; phi[2] = M_PI * u[2];
+
+        /* Align the axis sign with the rotation vector when theta < pi. */
+        double phi_raw[3] = { R[7] - R[5], R[2] - R[6], R[3] - R[1] };
+        double dot = u[0]*phi_raw[0] + u[1]*phi_raw[1] + u[2]*phi_raw[2];
+        if (dot < 0.0) {
+            u[0] = -u[0]; u[1] = -u[1]; u[2] = -u[2];
+        }
+
+        phi[0] = theta * u[0]; phi[1] = theta * u[1]; phi[2] = theta * u[2];
 
         double K[9];
         lepaute_skew_symmetric(phi, K);

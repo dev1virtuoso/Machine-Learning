@@ -1,12 +1,15 @@
 import os
+import csv
 import time
 import logging
 import threading
 import queue
+from collections import deque
+from typing import Dict, List, Tuple, Any, Optional
+
 import cv2
 import numpy as np
 import torch
-from typing import Dict, List, Tuple, Any, Optional
 
 from geometry import (
     skew_symmetric, se3_exp_map, se3_log_map, compose_poses,
@@ -29,6 +32,93 @@ import contextlib
 import multiprocessing as mp
 
 logger = logging.getLogger("LEPAUTE.Pipeline")
+
+# Maximum number of frames an asynchronous refinement result may lag behind
+# the current frame and still be considered "fresh" enough to apply. Results
+# older than this are treated as stale and the tracker increment is used as-is.
+ASYNC_MAX_LAG = 2
+
+# Fusion-mode colours used to mark the current position on the trajectory map.
+MODE_COLORS = {
+    "Refined": (0, 255, 0),    # green
+    "Tracker": (255, 255, 0),  # cyan
+    "Recovery": (0, 0, 255),   # red
+}
+
+
+def fit_trajectory_view(pts, map_size, margin, origin=None, scale=0.0):
+    """Compute a stable world->screen transform for the trajectory map.
+
+    The transform is *fixed* across frames (origin never moves, ``scale`` only
+    grows) and uses one equal scale for both X and Z, so history never jumps or
+    gets re-scaled frame-to-frame and the aspect ratio is preserved.
+
+    Returns ``(origin, scale, screen_pts)`` where ``screen_pts`` are integer
+    pixel coordinates and ``origin``/``scale`` are updated state to feed back in.
+    """
+    pts = np.asarray(pts, dtype=np.float64)
+    if origin is None:
+        origin = pts[0].copy() if len(pts) else np.zeros(2, dtype=np.float64)
+
+    half = (map_size - 2.0 * margin) / 2.0
+    if half <= 0.0:
+        half = 1.0
+
+    screen = np.zeros((0, 2), dtype=np.int32)
+    if len(pts) > 0:
+        rel = pts - origin
+        needed = float(np.max(np.abs(rel))) / half
+        if needed <= 0.0:
+            # No measurable extent yet (e.g. a single point): keep a tiny,
+            # non-degenerate floor so the transform stays invertible. The scale
+            # is otherwise driven by the actual data extent and only grows.
+            scale = max(scale, 1e-6)
+        else:
+            scale = max(scale, needed)
+        center = (map_size - 1) / 2.0
+        screen = (rel / scale + center).astype(np.int32)
+
+    return origin, scale, screen
+
+
+def draw_trajectory_map(trajectory, map_size, origin, scale, mode):
+    """Render the camera trajectory as a top-down X-Z map.
+
+    ``trajectory`` is an iterable of (x, z) world translations. The view uses a
+    fixed origin and monotonic scale (see :func:`fit_trajectory_view`), a light
+    grid, axis labels, and colour-coded start/current markers.
+    """
+    margin = 12
+    map_img = np.zeros((map_size, map_size, 3), dtype=np.uint8)
+
+    # Grid.
+    for g in range(margin, map_size - margin, (map_size - 2 * margin) // 4):
+        cv2.line(map_img, (g, margin), (g, map_size - margin - 1), (30, 30, 30), 1)
+        cv2.line(map_img, (margin, g), (map_size - margin - 1, g), (30, 30, 30), 1)
+
+    pts = np.asarray(list(trajectory), dtype=np.float64)
+    origin, scale, screen = fit_trajectory_view(pts, map_size, margin, origin, scale)
+
+    if len(screen) > 0:
+        for i in range(1, len(screen)):
+            cv2.line(map_img, tuple(screen[i - 1]), tuple(screen[i]), (0, 255, 0), 1)
+        # Start / origin marker.
+        cv2.circle(map_img, tuple(screen[0]), 3, (255, 0, 0), -1)
+        # Current position, colour-coded by fusion mode.
+        color = MODE_COLORS.get(mode, (0, 0, 255))
+        cv2.circle(map_img, tuple(screen[-1]), 5, color, -1)
+
+    # Border, axis labels and a scale bar.
+    cv2.rectangle(map_img, (0, 0), (map_size - 1, map_size - 1), (255, 255, 255), 1)
+    cv2.putText(map_img, "X", (map_size - 14, map_size - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
+    cv2.putText(map_img, "Z", (4, 12), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
+    bar_px = max(10, (map_size - 2 * margin) // 4)
+    bar_m = scale * bar_px
+    cv2.line(map_img, (map_size - margin - bar_px, margin - 4), (map_size - margin, margin - 4), (180, 180, 180), 2)
+    cv2.putText(map_img, f"{bar_m:.2f}m", (map_size - margin - bar_px, margin - 9), cv2.FONT_HERSHEY_SIMPLEX, 0.35, (180, 180, 180), 1)
+
+    return map_img, origin, scale
+
 
 class GracefulShutdownHandler:
     def __init__(self):
@@ -104,7 +194,7 @@ class InferenceWorker:
             if self.drop_count % 10 == 0:
                 logger.warning(f"[InferenceWorker] Job queue full. Silently dropped {self.drop_count} frames so far to maintain system real-time throughput.")
 
-    def get_latest_resolved_state(self, current_time: float) -> Optional[Tuple[Tuple[str, float], np.ndarray, float, np.ndarray, np.ndarray]]:
+    def get_latest_resolved_state(self, current_time: float) -> Optional[Tuple[int, Tuple[str, float], np.ndarray, float, np.ndarray, np.ndarray]]:
         with self.state_lock:
             while not self.result_queue.empty():
                 try:
@@ -129,7 +219,7 @@ class InferenceWorker:
             for k in obsolete_keys:
                 self.history_buffer.pop(k, None)
                 
-            return state[0], state[1], state[2], state[3], state[5]
+            return latest_resolved_id, state[0], state[1], state[2], state[3], state[5]
 
     def stop(self):
             logger.info("[InferenceWorker] Stop command received. Halting background process...")
@@ -256,15 +346,17 @@ def process_frame(
     
     async_state = worker.get_latest_resolved_state(current_stamp)
     if async_state is not None:
-        (obj_name, conf), refined_xi_rel, delta_scale_val, unc, async_tracker_xi_rel = async_state
+        async_frame_id, (obj_name, conf), refined_xi_rel, delta_scale_val, unc, _async_tracker_xi_rel = async_state
         current_obj_name = obj_name 
         latest_conf = conf
         latest_unc = unc
         has_async = True
-        logger.debug(f"[Pipeline] Async state resolved for Frame ID {current_id}: Target='{obj_name}' (Confidence: {conf:.2f}).")
+        logger.debug(f"[Pipeline] Async state resolved for Frame ID {async_frame_id} (current {current_id}): Target='{obj_name}' (Confidence: {conf:.2f}).")
     else:
         has_async = False
+        async_frame_id = -1
         delta_scale_val = 1.0
+        refined_xi_rel = np.zeros(6, dtype=np.float32)
         
     scale_prior = config.object_scales.get(current_obj_name, 1.0)
     logger.debug(f"[Pipeline] Dispatching Dense Direct Tracker for Frame ID {current_id} | Scale Prior: {scale_prior:.3f}m")
@@ -275,15 +367,20 @@ def process_frame(
     if track_score > 0.1 and (current_id % 10 == 0 or track_score < 0.4):
         worker.enqueue_job(current_id, prev_rgb, frame_rgb, tracker_xi_rel)
     
-    if has_async:
+    # Only trust the asynchronous refinement if its result is recent. Otherwise
+    # the current frame's tracker increment is used, avoiding double-applying a
+    # lagging frame's motion (which made the global trajectory jump around).
+    async_fresh = has_async and (current_id - async_frame_id) <= ASYNC_MAX_LAG
+    
+    if async_fresh:
         with mps_safe(config.device):
-            T_tracker = se3_exp_map(torch.from_numpy(async_tracker_xi_rel).float().unsqueeze(0).to(config.device))
+            T_tracker = se3_exp_map(torch.from_numpy(tracker_xi_rel).float().unsqueeze(0).to(config.device))
             T_delta = se3_exp_map(torch.from_numpy(refined_xi_rel).float().unsqueeze(0).to(config.device))
             T_fused = compose_poses(T_tracker, T_delta)
             best_rel_xi = se3_log_map(T_fused).squeeze(0).cpu().numpy()
             
         mode = "Refined"
-        applied_scale = scale_prior * delta_scale_val
+        applied_scale = max(scale_prior * delta_scale_val, 1e-4)
     elif track_score >= 0.05:
         best_rel_xi = tracker_xi_rel
         mode = "Tracker"
@@ -363,13 +460,16 @@ def run_pipeline(
     with mps_safe(config.device):
         T_global = torch.eye(4, dtype=torch.float32, device=config.device).unsqueeze(0)
         
-    prev_xi = np.zeros(6, dtype=np.float32)
     last_stamp = prev_meta["timestamp"]
     last_heartbeat_check = time.time()
     last_wall_time = time.time()
     
     current_obj_name = "background"
-    trajectory_2d = []  
+    trajectory_2d = deque(maxlen=2000)   # (x, z) world translations for the map
+    trajectory_full = []                 # (frame_id, x, z) kept for CSV export
+    map_origin = None                    # fixed world anchor of the map view
+    map_scale = 0.0                      # meters-per-pixel; grows monotonically
+    paused = False                       # 'p' toggles live update pause
     latest_conf = 0.0
     latest_unc = np.zeros(6, dtype=np.float32)
     
@@ -390,6 +490,25 @@ def run_pipeline(
                     break
                 last_heartbeat_check = current_time
 
+            # Pause mode: freeze frame processing but keep the window responsive.
+            if paused and display_mode in (DisplayMode.REALTIME, DisplayMode.DETAILEDGUI):
+                while paused:
+                    k = cv2.waitKey(30) & 0xFF
+                    if k == ord('p'):
+                        paused = False
+                        logger.info("[Pipeline] GUI pause released. Resuming.")
+                    elif k == ord('q'):
+                        paused = False
+                        shutdown_handler.shutdown_requested = True
+                    elif k == ord('r'):
+                        trajectory_2d.clear()
+                        trajectory_full.clear()
+                        map_origin = None
+                        map_scale = 0.0
+                        logger.info("[Pipeline] Trajectory map reset while paused.")
+                if shutdown_handler.shutdown_requested:
+                    break
+
             loop_start_wall = time.time()
             success, frame_rgb, metadata = stream.read()
             if not success: continue
@@ -409,9 +528,7 @@ def run_pipeline(
                 euclidean_trans = T_global[0, :3, 3].cpu().numpy()
                 
             trajectory_2d.append((euclidean_trans[0], euclidean_trans[2]))
-            
-            if len(trajectory_2d) > 2000:
-                trajectory_2d.pop(0)
+            trajectory_full.append((current_id, float(euclidean_trans[0]), float(euclidean_trans[2])))
             
             summary = {
                 "frame_id": current_id,
@@ -438,8 +555,9 @@ def run_pipeline(
                 real_dt = current_wall_time - last_wall_time
                 last_wall_time = current_wall_time
                 actual_fps = 1.0 / real_dt if real_dt > 0 else 0.0
+                fps_text = f"{fps:.1f}" if dt > 0 else "--"
                 
-                cv2.putText(gui_frame_large, f"Frame ID: {current_id:03d} | FPS: {fps:.1f} | Actual FPS: {actual_fps:.1f} | Mode: {mode}", (20, 40), 
+                cv2.putText(gui_frame_large, f"Frame ID: {current_id:03d} | FPS: {fps_text} | Actual FPS: {actual_fps:.1f} | Mode: {mode}", (20, 40), 
                             cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
                 
                 if display_mode == DisplayMode.DETAILEDGUI:
@@ -447,31 +565,40 @@ def run_pipeline(
                     cv2.putText(gui_frame_large, f"Active Scale: {applied_scale:.3f}m", (20, 110), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 200, 0), 2)
                     cv2.putText(gui_frame_large, f"Tracking Score: {track_score:.2f}", (20, 140), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255) if track_score > 0.1 else (0, 0, 255), 2)
                     
-                    map_size = 150
-                    map_img = np.zeros((map_size, map_size, 3), dtype=np.uint8)
-                    cv2.rectangle(map_img, (0, 0), (map_size-1, map_size-1), (255, 255, 255), 1)
+                    unc_norm = float(np.linalg.norm(latest_unc)) if np.any(np.isfinite(latest_unc)) else 0.0
+                    cv2.putText(gui_frame_large, f"Uncertainty |u|: {unc_norm:.3f}", (20, 170), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 160, 255), 2)
+                    cv2.putText(gui_frame_large, f"xi: [{xi_global[0]:+.2f}, {xi_global[1]:+.2f}, {xi_global[2]:+.2f}]", (20, 200), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (180, 180, 180), 1)
+                    cv2.putText(gui_frame_large, f"w:  [{xi_global[3]:+.2f}, {xi_global[4]:+.2f}, {xi_global[5]:+.2f}]", (20, 220), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (180, 180, 180), 1)
                     
-                    if len(trajectory_2d) > 1:
-                        pts = np.array(trajectory_2d, dtype=np.float32)
-                        pt_min, pt_max = pts.min(axis=0), pts.max(axis=0)
-                        rng = np.maximum(pt_max - pt_min, 1e-4)
-                        norm_pts = ((pts - pt_min) / rng * (map_size - 30) + 15).astype(np.int32)
-                        
-                        for i in range(1, len(norm_pts)):
-                            cv2.line(map_img, tuple(norm_pts[i-1]), tuple(norm_pts[i]), (0, 255, 0), 1)
-                        cv2.circle(map_img, tuple(norm_pts[-1]), 5, (0, 0, 255), -1)
-                        
+                    map_size = 150
+                    map_img, map_origin, map_scale = draw_trajectory_map(
+                        trajectory_2d, map_size, map_origin, map_scale, mode
+                    )
+                    
                     if h_large >= map_size + 20 and w_large >= map_size + 20:
                         gui_frame_large[15:15+map_size, w_large-map_size-15:w_large-15] = map_img
                 
                 cv2.imshow("LEPAUTE SE(3) Subsystem", gui_frame_large)
                 
-                if cv2.waitKey(1) & 0xFF == ord('q'):
+                key = cv2.waitKey(1) & 0xFF
+                if key == ord('q'):
                     logger.info("[Pipeline] Pipeline terminated by user inside GUI window.")
                     break
+                elif key == ord('p'):
+                    paused = True
+                    logger.info("[Pipeline] GUI pause engaged. Press 'p' to resume.")
+                elif key == ord('r'):
+                    trajectory_2d.clear()
+                    trajectory_full.clear()
+                    map_origin = None
+                    map_scale = 0.0
+                    logger.info("[Pipeline] Trajectory map reset by user.")
+                elif key == ord('s'):
+                    screenshot_path = f"lepaute_frame_{current_id:05d}.png"
+                    cv2.imwrite(screenshot_path, gui_frame_large)
+                    logger.info(f"[Pipeline] Screenshot saved to {screenshot_path}")
                     
             prev_rgb = frame_rgb
-            prev_xi = best_rel_xi
             last_stamp = current_stamp
             
             if min_frame_time > 0.0:
@@ -485,6 +612,16 @@ def run_pipeline(
         logger.error(f"[Pipeline] Pipeline crashed due to unexpected runtime fault: {e}")
     finally:
         teardown(worker, collector, stream, display_mode, save_json)
+        
+    if trajectory_full:
+        try:
+            with open("trajectory.csv", "w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(["frame_id", "x", "z"])
+                writer.writerows(trajectory_full)
+            logger.info(f"[Pipeline] Trajectory exported to trajectory.csv ({len(trajectory_full)} points).")
+        except Exception as e:
+            logger.error(f"[Pipeline] Failed to export trajectory CSV: {e}")
         
     return processed_payloads
 
@@ -509,9 +646,9 @@ def validate_performance_mode(value: str) -> PerformanceMode:
     
 def validate_device(value: str) -> str:
     val = value.lower()
-    if val not in ("cpu", "cuda", "mps"):
+    if val not in ("auto", "cpu", "cuda", "mps"):
         raise argparse.ArgumentTypeError(
-            f"Invalid device: '{value}'. Allowed values are: cpu, cuda, mps"
+            f"Invalid device: '{value}'. Allowed values are: auto, cpu, cuda, mps"
         )
     return val
 
@@ -563,11 +700,17 @@ if __name__ == "__main__":
     )
     
     parser.add_argument(
+        "--mock",
+        action="store_true",
+        help="Use synthetic frames instead of a physical camera (useful for GUI testing without hardware)."
+    )
+    
+    parser.add_argument(
         "--device",
         type=validate_device,
-        default="cpu",
-        choices=["cpu", "cuda", "mps"],
-        help="Compute device: cpu (default), cuda (NVIDIA GPU), mps (Apple Silicon GPU)"
+        default="auto",
+        choices=["auto", "cpu", "cuda", "mps"],
+        help="Compute device: auto (default, detects CUDA -> MPS -> CPU), cpu, cuda (NVIDIA GPU), mps (Apple Silicon GPU)"
     )
 
     args = parser.parse_args()
@@ -581,14 +724,16 @@ if __name__ == "__main__":
     config = LepauteConfig(**config_kwargs)
     
     config.performance_mode = args.perf
-    config.device = args.device
     
-    if args.device == "cuda" and not torch.cuda.is_available():
-        logger.warning("[System] CUDA requested but not available. Falling back to CPU.")
-        config.device = "cpu"
-    elif args.device == "mps" and not (hasattr(torch.backends, "mps") and torch.backends.mps.is_available()):
-        logger.warning("[System] MPS requested but not available. Falling back to CPU.")
-        config.device = "cpu"
+    if args.device != "auto":
+        config.device = args.device
+        if args.device == "cuda" and not torch.cuda.is_available():
+            logger.warning("[System] CUDA requested but not available. Falling back to CPU.")
+            config.device = "cpu"
+        elif args.device == "mps" and not (hasattr(torch.backends, "mps") and torch.backends.mps.is_available()):
+            logger.warning("[System] MPS requested but not available. Falling back to CPU.")
+            config.device = "cpu"
+    # else: keep the auto-detected device chosen by LepauteConfig.
 
     selected_log_level = logging.DEBUG if args.log_level == "detailed" else logging.INFO
 
@@ -602,5 +747,5 @@ if __name__ == "__main__":
         display_mode=selected_mode, 
         unlimited=run_unlimited, 
         save_json=not args.no_save,
-        mock=False
+        mock=args.mock
     )

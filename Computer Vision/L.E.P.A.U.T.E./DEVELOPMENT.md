@@ -153,6 +153,5 @@ On macOS the linker flag `--gc-sections` is automatically omitted; on other plat
 | Tracking score collapses after a few frames | Scale drift or illumination change | Enable photo-affine parameters (default) and keep `scale_prior` updated via the kinematic forecaster |
 | Python process hangs on Ctrl+C | InferenceWorker still running | Press Ctrl+C three times; the third press forces `os._exit` |
 | MPS / CUDA out-of-memory | High-resolution frames + large pyramid | Switch to `PerformanceMode.LOW` or reduce `orig_h` / `orig_w` |
-| Linker error on unused `static_alloc` | Warning only (function is guarded by `#ifdef`) | Safe to ignore; can be silenced by compiling with `-Wno-unused-function` |
 
 When integrating into a production system, always validate the photometric cost on a short recorded sequence before enabling live camera input. A sudden jump in cost usually indicates a change in lighting or an incorrect depth prior rather than a failure of the SE(3) solver itself.

@@ -8,15 +8,6 @@
 static uint8_t s_pyramid_pool[2][LEPAUTE_MAX_PYRAMID_LEVELS][LEPAUTE_MAX_IMAGE_PIXELS];
 static int     s_pool_used[2] = {0, 0};
 
-static uint8_t* static_alloc(int which, int pixels)
-{
-    if (which < 0 || which > 1) return NULL;
-    if (s_pool_used[which]) return NULL;
-    if (pixels > LEPAUTE_MAX_IMAGE_PIXELS) return NULL;
-    s_pool_used[which] = 1;
-    return s_pyramid_pool[which][0];
-}
-
 static void static_free(int which)
 {
     if (which >= 0 && which <= 1)

@@ -45,7 +45,7 @@ from pipeline_and_config import (
     _load_camera_calibration,
     _load_dynamic_object_scales,
 )
-from main import run_pipeline, InferenceWorker, GracefulShutdownHandler
+from main import run_pipeline, InferenceWorker, GracefulShutdownHandler, fit_trajectory_view, draw_trajectory_map
 
 
 class TestLepauteComprehensiveArchitecture(unittest.TestCase):
@@ -101,6 +101,49 @@ class TestLepauteComprehensiveArchitecture(unittest.TestCase):
         recovered_pi_xi = se3_log_map(T_pi)
         self.assertFalse(torch.isnan(recovered_pi_xi).any())
         self.assertTrue(torch.allclose(pi_xi[:3], recovered_pi_xi[:3], atol=1e-3))
+
+    def test_se3_log_near_pi_non_axis_aligned(self):
+        # Regression: a non-axis-aligned near-pi rotation must recover the same
+        # axis (the C core previously summed the symmetric off-diagonals, which
+        # skewed the recovered axis away from the true rotation axis).
+        # float64 keeps this well-conditioned near the pi singularity.
+        axis = torch.tensor([[1.0, 2.0, 3.0]], dtype=torch.float64)
+        axis = axis / torch.norm(axis, dim=-1, keepdim=True)
+        angle = torch.pi - 1e-3
+        phi = axis * angle
+        xi = torch.cat([torch.zeros(1, 3, dtype=torch.float64), phi], dim=1)
+
+        T = se3_exp_map(xi)
+        recovered = se3_log_map(T)
+
+        self.assertTrue(torch.allclose(xi[:, 3:], recovered[:, 3:], atol=1e-2))
+
+    def test_trajectory_view_fixed_coordinates(self):
+        pts = np.array([[0.0, 0.0], [0.5, 0.0], [1.0, 0.2], [1.5, 0.5]], dtype=np.float64)
+
+        origin, scale, screen1 = fit_trajectory_view(pts, 150, 12, None, 0.0)
+        # Same input + same state -> identical screen points (no per-frame jump).
+        origin2, scale2, screen2 = fit_trajectory_view(pts, 150, 12, origin, scale)
+        self.assertEqual(scale, scale2)
+        self.assertTrue(np.array_equal(screen1, screen2))
+
+        # Equal aspect ratio: screen displacement ratio == world displacement ratio.
+        world_dx = pts[3][0] - pts[0][0]
+        world_dz = pts[3][1] - pts[0][1]
+        screen_dx = float(screen1[3][0] - screen1[0][0])
+        screen_dz = float(screen1[3][1] - screen1[0][1])
+        if abs(world_dz) > 1e-9 and abs(screen_dz) > 0:
+            self.assertAlmostEqual(screen_dx / screen_dz, world_dx / world_dz, places=5)
+
+        # Points must stay within the map bounds (guards against a scale bug
+        # that previously pushed coordinates far outside the viewport).
+        self.assertGreaterEqual(int(screen1.min()), 0)
+        self.assertLessEqual(int(screen1.max()), 150 - 1)
+
+        # Adding a farther point only grows scale, never shrinks it.
+        pts2 = np.vstack([pts, [[10.0, 0.0]]])
+        _, scale_grown, _ = fit_trajectory_view(pts2, 150, 12, origin, scale)
+        self.assertGreaterEqual(scale_grown, scale)
 
     def test_se3_adjoint_and_jacobians(self):
         T = se3_exp_map(torch.tensor([[0.1, 0.2, -0.3, 0.1, 0.2, 0.4]], dtype=torch.float32))
@@ -234,6 +277,9 @@ class TestLepauteComprehensiveArchitecture(unittest.TestCase):
         
         delta_xi, delta_scale, unc_pose, unc_scale = refiner(img_a, img_b, xi_noisy)
         self.assertEqual(delta_xi.shape, (2, 6))
+        # softplus activation guarantees positive scale / uncertainty outputs.
+        self.assertTrue(bool(torch.all(delta_scale >= 0.0)))
+        self.assertTrue(bool(torch.all(unc_scale >= 0.0)))
         
         state_dict = refiner.state_dict()
         bad_state_dict = {f"_orig_mod.{k}": v for k, v in state_dict.items()}
@@ -270,6 +316,25 @@ class TestLepauteComprehensiveArchitecture(unittest.TestCase):
         loaded = load_data(self.config)
         self.assertEqual(len(loaded), 1)
         self.assertEqual(loaded[0]["detected_object"], "keyboard")
+
+    def test_load_data_skips_undecodable_rows(self):
+        collector = SequenceDataCollector(config=self.config)
+        collector.start()
+        img = np.zeros((64, 64, 3), dtype=np.uint8)
+        xi = np.zeros(6, dtype=np.float32)
+        collector.append_transition(img, img, xi, "cup")
+        collector.stop()
+
+        # Inject a row whose image blobs cannot be decoded.
+        with sqlite3.connect(self.config.data_store) as conn:
+            conn.execute(
+                "INSERT INTO transitions (img_a, img_b, xi, obj_name) VALUES (?, ?, ?, ?)",
+                (b"garbage-a", b"garbage-b", "[0,0,0,0,0,0]", "cup"),
+            )
+
+        loaded = load_data(self.config)
+        self.assertEqual(len(loaded), 1)
+        self.assertEqual(loaded[0]["detected_object"], "cup")
 
     def test_equivariant_dataset_initialization(self):
         img = np.zeros((64, 64, 3), dtype=np.uint8)

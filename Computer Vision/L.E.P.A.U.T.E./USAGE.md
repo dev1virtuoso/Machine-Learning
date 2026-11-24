@@ -128,6 +128,23 @@ Common flags:
 | `--limit` | Restrict run to 50 frames |
 | `--no_save` | Disable database writes |
 | `--log_level general\|detailed` | Logging verbosity |
+| `--mock` | Use synthetic frames instead of a physical camera (GUI testing without hardware) |
+| `--device auto\|cpu\|cuda\|mps` | Compute device (default `auto`: CUDA → MPS → CPU) |
+
+### Detailed GUI (`detailedgui`)
+
+`--mode detailedgui` overlays a HUD (frame id, FPS, object/confidence, active scale, tracking score, uncertainty, and the SE(3) state) plus a **top-right camera trajectory map**. The trajectory map is drawn in a fixed world frame with equal aspect ratio and a monotonic zoom-out, so the drawn path stays stable as the camera moves (no per-frame re-scaling jumps).
+
+Keyboard shortcuts in the GUI window:
+
+| Key | Action |
+|---|---|
+| `q` | Quit the pipeline |
+| `p` | Pause / resume frame processing |
+| `r` | Reset (clear) the trajectory map |
+| `s` | Save a screenshot (`lepaute_frame_<id>.png`) |
+
+On shutdown the camera trajectory is written to `trajectory.csv` (`frame_id,x,z`).
 
 ### Benchmarking
 
