@@ -1,0 +1,72 @@
+# Default PDL-on-OpenArm configuration.
+# Every value here is a field of the corresponding dataclass in
+# src/pdl_openarm/config.py; omitted fields keep their defaults.
+env:
+  render_size: 128
+  control_dt: 0.002
+  record_hz: 30.0
+  press_time: 0.80
+  hold_time: 0.60
+  hover_gap: 0.120
+  pregrasp_gap: 0.015
+  approach_speed: 0.020
+  admittance_gain: 0.012
+  max_descend_speed: 0.12
+  control_mode: pd_torque
+  stiffness_scale: 20.0
+  damping_ratio: 0.08
+  gravity_compensation: true
+  scene:
+    primary_camera: cam_side
+    pad:
+      x: 0.660
+      y: -0.165
+      z: 1.118
+    tool:
+      stiffness: 1500.0
+      damping: 30.0
+      stroke: 0.045
+
+data:
+  n_templates: 24
+  force_setpoints: [4.0, 5.6, 8.0, 11.0, 16.0, 22.0, 31.0, 45.0]
+  n_descend_frames: 6
+  n_press_frames: 12
+  n_hold_frames: 12
+  pad_jitter_xy: 0.012
+  seed: 20261129
+  out_dir: artifacts/data/tier1
+
+pdl:
+  n_dimensions: 1
+  beta: 0.1
+  lam: 1.0
+  gamma: 0.01
+  loss_kind: exact
+  init_kind: probe
+  reorthonormalize_every: 50
+
+model:
+  latent_dim: 64
+  image_size: 128
+  n_frames: 2
+  width: 20
+  task: onset
+  force_input: false
+
+train:
+  epochs: 24
+  batch_size: 48
+  lr_encoder: 0.0003
+  lr_direction: 0.01
+  weight_decay: 0.0001
+  seed: 0
+  grad_clip: 1.0
+  out_dir: artifacts/runs
+
+eval:
+  n_permutations: 100
+  n_bootstrap: 500
+  in_range_max: 22.0
+  n_train_templates: 18
+  n_val_templates: 3

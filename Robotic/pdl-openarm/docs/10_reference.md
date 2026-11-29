@@ -1,0 +1,93 @@
+# 10 · API and CLI reference
+
+## 1. CLI
+
+```
+pdl-openarm scene      --dump PATH --preview PATH [--camera NAME] [--config YAML]
+pdl-openarm sim-check  --out PATH [--force-points 4 8 16 31 45]
+pdl-openarm collect    --out DIR [--n-templates N] [--render-size N] [--camera NAME] [--seed N]
+pdl-openarm train      --variant {task_only,pdl_full,pdl_posthoc,oracle,force_inject}
+                       --data DIR --out DIR [--tag NAME] [--init-from CKPT]
+                       [--epochs N] [--batch-size N] [--beta B] [--lam L] [--gamma G]
+                       [--n-dimensions M] [--n-frames K] [--latent-dim D] [--width W]
+                       [--init-kind {random,pca,probe}] [--loss-kind {exact,rank}]
+                       [--device auto|cpu|mps|cuda]
+pdl-openarm eval       [--checkpoints CKPT...] [--runs DIR] --data DIR --out DIR
+pdl-openarm synthetic  --out PATH [--sigma S] [--sweep] [--steps N]
+pdl-openarm report     --results DIR --out MD [--figures DIR]
+```
+
+## 2. Main classes
+
+### `pdl_openarm.sim.env.PressEnv`
+
+| Method | Description |
+|---|---|
+| `__init__(cfg: EnvConfig, scene=None, render=True, camera=None)` | Build the model and low-level controller |
+| `reset(pad_offset=(dy,dz), yaw=0, variation=None)` | Reset to home and apply scene variation |
+| `run_episode(force_sp, record_frames=True, camera=None, template=0) -> Episode` | Run one episode |
+| `contact_force()`, `normal_force()`, `compression()`, `sea_force()` | Sensing |
+| `render(camera=None) -> uint8[H,W,3]` | Rendering |
+| `step_callback` | Debug hook `fn(env, phase)` |
+
+### `pdl_openarm.sim.kinematics.ArmKinematics`
+
+`joint_positions()`, `pose()`, `jacobian()`, `jacobian_at(q)`, `forward(q)`,
+`ik(q0, p, R, iters, damping, max_step)`, `ik_global(p, R)`, `ik_error(...)`,
+`press_axis()`, `set_command(q)`.
+
+### `pdl_openarm.pdl.directions.DimensionalDecomposition`
+
+`u (m,D)`, `project(z, i)`, `projections(z)`, `unit_vector(i)`,
+`reorthonormalize()`, `initialize_from_differences(deltas)`,
+`initialize_from_probe(weights)`, `numpy_directions()`.
+
+### `pdl_openarm.pdl.loss`
+
+`del_loss(delta_z, u, log_alpha, lam, kind, margin)`,
+`orthonormality_loss(u)`, `pdl_objective(task, del, reg, beta, gamma)`,
+`squared_hinge(x, target, margin)`.
+
+### `pdl_openarm.pdl.train`
+
+`train_variant(cfg, root, variant, out_dir, device, init_from, tag) -> dict`,
+`load_checkpoint(path, device) -> (encoder, head, u, ckpt)`,
+`template_split(n, n_train, n_val)`.
+
+### `pdl_openarm.eval`
+
+`dimensional_probing_benchmark(z, s, groups, u, ...)`,
+`zero_shot_extrapolation(z, s, groups, u, in_range_max)`,
+`piecewise_fit(x, y)`, `RidgeProbe`, `fit_probe`, `permutation_pvalue`,
+`bootstrap_ci`, `context_calibrated_probe(...)`,
+`evaluate_checkpoint(ckpt, root, cfg)`, `evaluate_many(...)`.
+
+### `pdl_openarm.data`
+
+`EpisodeStore.open(root)`, `build_pairs(template, frame_kind)`,
+`rank_pairs(...)`, `build_null_pairs(template_a, template_b)`, `PairDataset`
+(`null_pair_fraction`), `ProbeDataset`, `FrameDataset`,
+`collect_dataset(cfg, env_cfg, out_dir)`.
+
+## 3. Configuration (`RunConfig`)
+
+| Section | Key fields |
+|---|---|
+| `env` | `render_size`, `control_dt`, `record_hz`, phase durations, `admittance_gain`, `control_mode`, `stiffness_scale`, `damping_ratio` |
+| `data` | `force_setpoints`, `n_templates`, frame counts, `pad_jitter_xy`, `camera_jitter_*`, `light_jitter`, `seed` |
+| `pdl` | `n_dimensions`, `beta`, `lam`, `gamma`, `loss_kind`, `init_kind`, `beta_null`, `null_pair_fraction`, `reorthonormalize_every` |
+| `model` | `latent_dim`, `n_frames`, `width`, `force_input` |
+| `train` | `epochs`, `batch_size`, `lr_encoder`, `lr_direction`, `seed`, `out_dir` |
+| `eval` | `ridge_alphas`, `n_permutations`, `n_bootstrap`, `in_range_max`, `n_train_templates`, `n_val_templates` |
+
+## 4. Artifacts
+
+| Path | Contents |
+|---|---|
+| `artifacts/scene/scene.xml`, `preview.png` | Composed scene and preview |
+| `artifacts/sim/sim_check.json` | Force-tracking validation |
+| `artifacts/data/tier1/` | Dataset (manifest + templates) |
+| `artifacts/runs/<tag>/` | `checkpoint.pt`, `metrics.json`, `train_log.jsonl`, `config.json` |
+| `artifacts/results/results.json` | Evaluation results for all variants |
+| `artifacts/figures/*.png` | Report figures |
+| `docs/RESULTS.md` | Auto-generated results report |

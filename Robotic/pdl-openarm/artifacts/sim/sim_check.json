@@ -1,0 +1,232 @@
+{
+  "rows": [
+    {
+      "force_sp": 4.0,
+      "pad_offset": [
+        0.0,
+        0.0
+      ],
+      "hold_mean": 4.008444441280011,
+      "hold_std": 0.017599506110334125,
+      "rel_err": 0.0021111103200026626,
+      "peak": 4.258548049576038,
+      "sea_force": 0.21824469531494045,
+      "compression_mm": 1.6981526445194273,
+      "valid": true,
+      "notes": "rel_err=0.002 peak=4.3 ik_err_hold=0.0003 ik_err_max=0.0380 n=1775"
+    },
+    {
+      "force_sp": 4.0,
+      "pad_offset": [
+        0.008,
+        -0.006
+      ],
+      "hold_mean": 4.008500929941414,
+      "hold_std": 0.01755816954998374,
+      "rel_err": 0.0021252324853535676,
+      "peak": 4.258581650938209,
+      "sea_force": 0.21824479834550253,
+      "compression_mm": 1.6981735209046136,
+      "valid": true,
+      "notes": "rel_err=0.002 peak=4.3 ik_err_hold=0.0003 ik_err_max=0.0380 n=1775"
+    },
+    {
+      "force_sp": 4.0,
+      "pad_offset": [
+        -0.008,
+        0.006
+      ],
+      "hold_mean": 4.008443588834609,
+      "hold_std": 0.017616060630884126,
+      "rel_err": 0.002110897208652318,
+      "peak": 4.258538233529341,
+      "sea_force": 0.2182446845286398,
+      "compression_mm": 1.6981288576842795,
+      "valid": true,
+      "notes": "rel_err=0.002 peak=4.3 ik_err_hold=0.0003 ik_err_max=0.0380 n=1775"
+    },
+    {
+      "force_sp": 11.0,
+      "pad_offset": [
+        0.0,
+        0.0
+      ],
+      "hold_mean": 10.981093155593676,
+      "hold_std": 0.013845396260367637,
+      "rel_err": 0.001718804036938531,
+      "peak": 11.781671368648817,
+      "sea_force": 0.22392709126537408,
+      "compression_mm": 4.683679940604597,
+      "valid": true,
+      "notes": "rel_err=0.002 peak=11.8 ik_err_hold=0.0006 ik_err_max=0.0390 n=1775"
+    },
+    {
+      "force_sp": 11.0,
+      "pad_offset": [
+        0.008,
+        -0.006
+      ],
+      "hold_mean": 10.98034067778213,
+      "hold_std": 0.012590060271876476,
+      "rel_err": 0.001787211110715377,
+      "peak": 11.780534571030728,
+      "sea_force": 0.22392803818653303,
+      "compression_mm": 4.683303692021905,
+      "valid": true,
+      "notes": "rel_err=0.002 peak=11.8 ik_err_hold=0.0006 ik_err_max=0.0390 n=1775"
+    },
+    {
+      "force_sp": 11.0,
+      "pad_offset": [
+        -0.008,
+        0.006
+      ],
+      "hold_mean": 10.980168686907861,
+      "hold_std": 0.012737741070139601,
+      "rel_err": 0.0018028466447398922,
+      "peak": 11.78191759006641,
+      "sea_force": 0.22392786070415122,
+      "compression_mm": 4.683842120335867,
+      "valid": true,
+      "notes": "rel_err=0.002 peak=11.8 ik_err_hold=0.0006 ik_err_max=0.0390 n=1775"
+    },
+    {
+      "force_sp": 22.0,
+      "pad_offset": [
+        0.0,
+        0.0
+      ],
+      "hold_mean": 21.97456086181421,
+      "hold_std": 0.018731203701654146,
+      "rel_err": 0.00115632446299039,
+      "peak": 23.566301205833117,
+      "sea_force": 0.23250441829055762,
+      "compression_mm": 9.324284543939955,
+      "valid": true,
+      "notes": "rel_err=0.001 peak=23.6 ik_err_hold=0.0011 ik_err_max=0.0404 n=1775"
+    },
+    {
+      "force_sp": 22.0,
+      "pad_offset": [
+        0.008,
+        -0.006
+      ],
+      "hold_mean": 21.974470401346654,
+      "hold_std": 0.018660348134081732,
+      "rel_err": 0.0011604363024248247,
+      "peak": 23.566693856618762,
+      "sea_force": 0.23250438920834132,
+      "compression_mm": 9.324236546470189,
+      "valid": true,
+      "notes": "rel_err=0.001 peak=23.6 ik_err_hold=0.0011 ik_err_max=0.0404 n=1775"
+    },
+    {
+      "force_sp": 22.0,
+      "pad_offset": [
+        -0.008,
+        0.006
+      ],
+      "hold_mean": 21.97517529701585,
+      "hold_std": 0.02021619296512008,
+      "rel_err": 0.0011283955901887051,
+      "peak": 23.565440510262487,
+      "sea_force": 0.23250819944107626,
+      "compression_mm": 9.324300865256799,
+      "valid": true,
+      "notes": "rel_err=0.001 peak=23.6 ik_err_hold=0.0011 ik_err_max=0.0404 n=1775"
+    },
+    {
+      "force_sp": 31.0,
+      "pad_offset": [
+        0.0,
+        0.0
+      ],
+      "hold_mean": 30.982568992483586,
+      "hold_std": 0.028028003371215717,
+      "rel_err": 0.0005622905650456243,
+      "peak": 33.17274010446751,
+      "sea_force": 0.2393480499877329,
+      "compression_mm": 13.074769356320045,
+      "valid": true,
+      "notes": "rel_err=0.001 peak=33.2 ik_err_hold=0.0014 ik_err_max=0.0416 n=1775"
+    },
+    {
+      "force_sp": 31.0,
+      "pad_offset": [
+        0.008,
+        -0.006
+      ],
+      "hold_mean": 30.9815238355127,
+      "hold_std": 0.027398079339251417,
+      "rel_err": 0.0005960053060419336,
+      "peak": 33.17531184851541,
+      "sea_force": 0.2393478091728813,
+      "compression_mm": 13.076098652232533,
+      "valid": true,
+      "notes": "rel_err=0.001 peak=33.2 ik_err_hold=0.0014 ik_err_max=0.0416 n=1775"
+    },
+    {
+      "force_sp": 31.0,
+      "pad_offset": [
+        -0.008,
+        0.006
+      ],
+      "hold_mean": 30.98191257929576,
+      "hold_std": 0.02648091338405657,
+      "rel_err": 0.0005834651840077659,
+      "peak": 33.17458889222957,
+      "sea_force": 0.23934788357250683,
+      "compression_mm": 13.075376661359854,
+      "valid": true,
+      "notes": "rel_err=0.001 peak=33.2 ik_err_hold=0.0014 ik_err_max=0.0416 n=1775"
+    },
+    {
+      "force_sp": 45.0,
+      "pad_offset": [
+        0.0,
+        0.0
+      ],
+      "hold_mean": 44.98981284246993,
+      "hold_std": 0.02859984488197115,
+      "rel_err": 0.00022638127844598128,
+      "peak": 48.02939923783894,
+      "sea_force": 0.2501497510597571,
+      "compression_mm": 18.82053222179054,
+      "valid": true,
+      "notes": "rel_err=0.000 peak=48.0 ik_err_hold=0.0019 ik_err_max=0.0434 n=1775"
+    },
+    {
+      "force_sp": 45.0,
+      "pad_offset": [
+        0.008,
+        -0.006
+      ],
+      "hold_mean": 44.990151047760975,
+      "hold_std": 0.028186350071903853,
+      "rel_err": 0.00021886560531167258,
+      "peak": 48.028185794899066,
+      "sea_force": 0.2501488912450328,
+      "compression_mm": 18.82017619179114,
+      "valid": true,
+      "notes": "rel_err=0.000 peak=48.0 ik_err_hold=0.0019 ik_err_max=0.0434 n=1775"
+    },
+    {
+      "force_sp": 45.0,
+      "pad_offset": [
+        -0.008,
+        0.006
+      ],
+      "hold_mean": 44.98797119816069,
+      "hold_std": 0.02774496899172578,
+      "rel_err": 0.00026730670754015286,
+      "peak": 48.02686671420923,
+      "sea_force": 0.25015124799372307,
+      "compression_mm": 18.820012989488685,
+      "valid": true,
+      "notes": "rel_err=0.000 peak=48.0 ik_err_hold=0.0019 ik_err_max=0.0434 n=1775"
+    }
+  ],
+  "max_rel_err": 0.0021252324853535676,
+  "mean_rel_err": 0.00117037152055996,
+  "all_valid": true
+}

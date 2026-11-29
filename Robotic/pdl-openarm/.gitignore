@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# MuJoCo
+MUJOCO_LOG.TXT
+
+# Generated/local artifacts (regenerate with the CLI; see artifacts/README.md)
+artifacts/data/
+artifacts/runs/
+artifacts/logs/
+artifacts/scene/scene.xml
+work/
+
+# Model checkpoints and datasets
+*.pt
+*.ckpt
+*.npz

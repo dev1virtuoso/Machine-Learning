@@ -1,0 +1,7 @@
+PDL on OpenArm
+Copyright 2026 PDL-OpenArm contributors
+
+This product includes software developed by Enactic, Inc.:
+OpenArm MuJoCo description files (openarm-mujoco 2.3.0), licensed under the
+Apache License, Version 2.0. See src/pdl_openarm/vendor/NOTICE.md and
+src/pdl_openarm/vendor/openarm_v2/LICENSE.
