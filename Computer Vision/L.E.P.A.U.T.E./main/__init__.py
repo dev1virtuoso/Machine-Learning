@@ -4,6 +4,8 @@ from geometry import (
     se3_exp_map,
     se3_log_map,
     compose_poses,
+    lm_refine_sim3_pose_pyramid,
+    has_c_sim3_optimization,
 )
 from vision_tracking import (
     MonocularDirectTracker,
@@ -15,6 +17,52 @@ from models import (
     MonocularSE3Warping,
     SE3CrossAttentionBlock,
 )
+from real_geometry import (
+    # Sim(3): Sim(3) + Sim(3)-consistent synthetic training
+    sim3_exp,
+    sim3_log,
+    sim3_mul,
+    sim3_inv,
+    sim3_adjoint,
+    sim3_consistency_residual,
+    sim3_consistency_loss,
+    Sim3SyntheticDataset,
+    # deploymenta: LieBN
+    LieBNStats,
+    liebn_normalize_so3,
+    so3_geodesic_mean,
+    # Clifford: Clifford Cl(3,0)
+    clifford_product,
+    clifford_pool,
+    clifford_chirality,
+    # groupoid: Lie groupoid / algebroid
+    LieGroupoid,
+    build_groupoid_from_partitions,
+    # direction 3: flow equivariance
+    flow_propagate,
+    flow_equivariant_update,
+    flow_equivariance_residual,
+    # direction 2: tunable soft equivariance
+    soft_equivariance_blend,
+    soft_equivariance_bound,
+    project_weights_onto_equivariant_subspace,
+    # pruning: equivariance-aware structured pruning
+    structured_prune_equivariant,
+    HAS_C_REALGEOM,
+)
+from real_nets import (
+    CliffordFeatureLift,
+    CliffordPool,
+    CliffordEquivariantNet,
+    LieBatchNorm,
+    SoftEquivarianceGate,
+    TunableSoftEquivariance,
+    MoLieGroupGate,
+    LieGroupoidConv2d,
+    FlowEquivariantRNN,
+    MotionEquivariantConvLSTM,
+    SteerableNeuralODE,
+)
 from globals import logger, mps_safe
 from pipeline_and_config import (
     LepauteConfig,
@@ -25,6 +73,7 @@ from pipeline_and_config import (
     train_sequence_loop,
     load_data,
     CameraIOStream,
+    build_sim3_training_datasets,
 )
 
 __all__ = [
@@ -38,6 +87,8 @@ __all__ = [
     "se3_exp_map",
     "se3_log_map",
     "compose_poses",
+    "lm_refine_sim3_pose_pyramid",
+    "has_c_sim3_optimization",
     "CameraIOStream",
     "MonocularDirectTracker",
     "YOLOClassifier",
@@ -49,4 +100,41 @@ __all__ = [
     "SequenceDataCollector",
     "train_sequence_loop",
     "load_data",
+    "build_sim3_training_datasets",
+    # real-geometry layer
+    "sim3_exp",
+    "sim3_log",
+    "sim3_mul",
+    "sim3_inv",
+    "sim3_adjoint",
+    "sim3_consistency_residual",
+    "sim3_consistency_loss",
+    "Sim3SyntheticDataset",
+    "LieBNStats",
+    "liebn_normalize_so3",
+    "so3_geodesic_mean",
+    "clifford_product",
+    "clifford_pool",
+    "clifford_chirality",
+    "LieGroupoid",
+    "build_groupoid_from_partitions",
+    "flow_propagate",
+    "flow_equivariant_update",
+    "flow_equivariance_residual",
+    "soft_equivariance_blend",
+    "soft_equivariance_bound",
+    "project_weights_onto_equivariant_subspace",
+    "structured_prune_equivariant",
+    "HAS_C_REALGEOM",
+    "CliffordFeatureLift",
+    "CliffordPool",
+    "CliffordEquivariantNet",
+    "LieBatchNorm",
+    "SoftEquivarianceGate",
+    "TunableSoftEquivariance",
+    "MoLieGroupGate",
+    "LieGroupoidConv2d",
+    "FlowEquivariantRNN",
+    "MotionEquivariantConvLSTM",
+    "SteerableNeuralODE",
 ]

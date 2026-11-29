@@ -1,10 +1,30 @@
 [project]
 name = "lepaute"
-version = "0.1.0"
-description = "Add your description here"
+version = "2.0.0"
+description = "L.E.P.A.U.T.E. - Lie Equivariant Perception Algebraic Unified Transform Embedding: SE(3)/Sim(3) monocular pose estimation with real-geometry equivariance (Lie groupoid, soft equivariance, flow equivariance, Clifford features, Sim(3) synthetic training, LieBN and equivariance-aware structured pruning)."
 readme = "README.md"
+license = { text = "MIT" }
 authors = [
     { name = "dev1virtuoso", email = "carson.developer1125@gmail.com" }
+]
+keywords = [
+    "lie-groups",
+    "equivariance",
+    "sim3",
+    "monocular-pose-estimation",
+    "lie-groupoid",
+    "clifford-algebra",
+    "geometric-deep-learning",
+    "edge-deployment",
+]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: C",
+    "Programming Language :: C++",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Processing",
 ]
 requires-python = ">=3.13"
 dependencies = [

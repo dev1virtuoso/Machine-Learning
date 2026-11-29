@@ -1,4 +1,5 @@
 #include "optimization.h"
+#include "realgeom.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -458,6 +459,264 @@ double lepaute_lm_refine_pose_pyramid(
 
                 double norm_sq = 0.0;
                 for (int i = 0; i < 6; ++i)
+                    norm_sq += delta[i] * delta[i];
+                if (sqrt(norm_sq) < 1e-5) break;
+            } else {
+                lambda *= 10.0;
+            }
+        }
+    }
+
+    lepaute_free_pyramid(ref_pyr, levels);
+    lepaute_free_pyramid(cur_pyr, levels);
+
+    return current_cost;
+}
+
+/* =====================================================================
+ * 5b. Sim(3)-aware photometric refinement (7-DoF Levenberg-Marquardt)
+ *
+ * Shares the pyramid construction, the Huber weighting and the LM
+ * damping/preconditioning strategy of the SE(3) solver above.  The pose is a
+ * Sim(3) matrix [[s R, t], [0, 1]] and the parameters are the left
+ * perturbation xi = [rho(3), phi(3), sigma] with S_new = exp(xi^) * S.  The
+ * reference depth is the constant Z_ref = 1 (a unit-depth planar patch).
+ *
+ * NOTE ON THE SCALE GAUGE: with a constant reference depth the global pose scale
+ * is an exact gauge direction of the photometric model -- scaling the whole
+ * pose by lambda leaves every projection unchanged, hence the analytic sigma
+ * Jacobian is zero.  The scale supplied in S_inout is therefore *preserved*
+ * while pose is refined; absolute metric scale must come from an external prior
+ * (object-size prior, depth sensor or a learned Sim(3) scale head).  This is a
+ * property of the formulation, not a numerical artefact.
+ * ===================================================================== */
+
+static double compute_cost_sim3(
+    const lepaute_image_t* ref_img, const lepaute_image_t* cur_img,
+    const lepaute_intrinsics_t* K, const lepaute_sim3_t* S,
+    double huber_delta, int use_robust, int step, double min_grad_thresh)
+{
+    int lw = ref_img->width, lh = ref_img->height;
+    double cost_sum = 0.0;
+    int valid_cnt = 0;
+
+    for (int v = 2; v < lh - 2; v += step) {
+        for (int u = 2; u < lw - 2; u += step) {
+            double I_ref = (double)ref_img->data[v * lw + u];
+
+            double Z_ref = 1.0;
+            double X_ref = (u - K->cx) * Z_ref / K->fx;
+            double Y_ref = (v - K->cy) * Z_ref / K->fy;
+
+            double X_cur = S->data[0] * X_ref + S->data[1] * Y_ref
+                         + S->data[2] * Z_ref + S->data[3];
+            double Y_cur = S->data[4] * X_ref + S->data[5] * Y_ref
+                         + S->data[6] * Z_ref + S->data[7];
+            double Z_cur = S->data[8] * X_ref + S->data[9] * Y_ref
+                         + S->data[10] * Z_ref + S->data[11];
+
+            if (Z_cur <= 0.1) continue;
+
+            double u_cur = K->fx * (X_cur / Z_cur) + K->cx;
+            double v_cur = K->fy * (Y_cur / Z_cur) + K->cy;
+
+            double gx = 0.0, gy = 0.0;
+            double I_cur = bilinear_interpolate_with_grad(
+                cur_img->data, lw, lh, u_cur, v_cur, &gx, &gy);
+            if (I_cur < 0.0) continue;
+
+            if (min_grad_thresh > 0.0 && (gx*gx + gy*gy) < min_grad_thresh)
+                continue;
+
+            double res = I_cur - I_ref;
+            double w_huber = use_robust ? compute_huber_weight(res, huber_delta) : 1.0;
+
+            cost_sum += w_huber * res * res;
+            valid_cnt++;
+        }
+    }
+    return valid_cnt > 0 ? (cost_sum / valid_cnt) : 1e9;
+}
+
+double lepaute_lm_refine_sim3_pyramid(
+    const uint8_t* ref_img, const uint8_t* cur_img,
+    int width, int height, const lepaute_intrinsics_t* intrinsics,
+    const lepaute_gn_config_t* config, lepaute_sim3_t* S_inout)
+{
+    if (!ref_img || !cur_img || !intrinsics || !config || !S_inout)
+        return 1e9;
+
+    /* A zeroed Sim(3) (data[15] == 0) is treated as the identity
+     * initialisation the Python binding uses. */
+    if (S_inout->data[15] == 0.0)
+        lepaute_sim3_identity(S_inout);
+
+    int levels = (config->num_levels > 0) ? config->num_levels : 3;
+    if (levels > LEPAUTE_MAX_PYRAMID_LEVELS)
+        levels = LEPAUTE_MAX_PYRAMID_LEVELS;
+
+    lepaute_image_t ref_pyr[LEPAUTE_MAX_PYRAMID_LEVELS];
+    lepaute_image_t cur_pyr[LEPAUTE_MAX_PYRAMID_LEVELS];
+
+    if (lepaute_create_pyramid(ref_img, width, height, levels, ref_pyr) != 0)
+        return 1e9;
+    if (lepaute_create_pyramid(cur_img, width, height, levels, cur_pyr) != 0) {
+        lepaute_free_pyramid(ref_pyr, levels);
+        return 1e9;
+    }
+
+    double current_cost = 0.0;
+    double grad_thresh = (config->min_grad_thresh > 0.0) ?
+                         config->min_grad_thresh : 25.0;
+
+    for (int level = levels - 1; level >= 0; --level) {
+        int lw = ref_pyr[level].width;
+        int lh = ref_pyr[level].height;
+        if (lw < 8 || lh < 8) continue;
+
+        double scale = (double)lw / (double)width;
+
+        lepaute_intrinsics_t K_level = {
+            intrinsics->fx * (float)scale,
+            intrinsics->fy * (float)scale,
+            intrinsics->cx * (float)scale,
+            intrinsics->cy * (float)scale
+        };
+
+        double lambda = (config->initial_lm_lambda > 0.0) ?
+                        config->initial_lm_lambda : 1e-3;
+        int step = (level == 0) ? 2 : 1;
+
+        current_cost = compute_cost_sim3(
+            &ref_pyr[level], &cur_pyr[level], &K_level, S_inout,
+            config->huber_delta, config->use_robust_loss, step, grad_thresh);
+
+        for (int iter = 0; iter < config->max_iters_per_level; ++iter) {
+            double H[49] = {0.0};
+            double b[7]  = {0.0};
+            int valid_points = 0;
+
+            for (int v = 2; v < lh - 2; v += step) {
+                for (int u = 2; u < lw - 2; u += step) {
+                    double I_ref = (double)ref_pyr[level].data[v * lw + u];
+
+                    double Z_ref = 1.0;
+                    double X_ref = (u - K_level.cx) * Z_ref / K_level.fx;
+                    double Y_ref = (v - K_level.cy) * Z_ref / K_level.fy;
+
+                    double X_cur = S_inout->data[0] * X_ref + S_inout->data[1] * Y_ref
+                                 + S_inout->data[2] * Z_ref + S_inout->data[3];
+                    double Y_cur = S_inout->data[4] * X_ref + S_inout->data[5] * Y_ref
+                                 + S_inout->data[6] * Z_ref + S_inout->data[7];
+                    double Z_cur = S_inout->data[8] * X_ref + S_inout->data[9] * Y_ref
+                                 + S_inout->data[10] * Z_ref + S_inout->data[11];
+
+                    if (Z_cur <= 0.1) continue;
+
+                    double u_cur = K_level.fx * (X_cur / Z_cur) + K_level.cx;
+                    double v_cur = K_level.fy * (Y_cur / Z_cur) + K_level.cy;
+
+                    double gx = 0.0, gy = 0.0;
+                    double I_cur = bilinear_interpolate_with_grad(
+                        cur_pyr[level].data, lw, lh, u_cur, v_cur, &gx, &gy);
+                    if (I_cur < 0.0) continue;
+
+                    if (grad_thresh > 0.0 && (gx*gx + gy*gy) < grad_thresh)
+                        continue;
+
+                    double res = I_cur - I_ref;
+                    double w_huber = config->use_robust_loss ?
+                        compute_huber_weight(res, config->huber_delta) : 1.0;
+
+                    valid_points++;
+
+                    double inv_Z    = 1.0 / Z_cur;
+                    double inv_Z_sq = inv_Z * inv_Z;
+
+                    double du_dX = K_level.fx * inv_Z;
+                    double du_dZ = -K_level.fx * X_cur * inv_Z_sq;
+                    double dv_dY = K_level.fy * inv_Z;
+                    double dv_dZ = -K_level.fy * Y_cur * inv_Z_sq;
+
+                    double dI_dX = gx * du_dX;
+                    double dI_dY = gy * dv_dY;
+                    double dI_dZ = gx * du_dZ + gy * dv_dZ;
+
+                    /* dX_cur/d(rho_j) = e_j, dX_cur/d(phi_j) = e_j x X_cur,
+                     * dX_cur/d(sigma) = X_cur. */
+                    double J[7];
+                    J[0] = dI_dX;
+                    J[1] = dI_dY;
+                    J[2] = dI_dZ;
+                    J[3] = -dI_dY * Z_cur + dI_dZ * Y_cur;
+                    J[4] =  dI_dX * Z_cur - dI_dZ * X_cur;
+                    J[5] = -dI_dX * Y_cur + dI_dY * X_cur;
+                    /* dX_cur/d(sigma) = X_cur, but dI . X_cur is identically
+                     * zero for the unit-depth planar patch: scaling the whole
+                     * 4x4 matrix by lambda is the exact gauge of the
+                     * perspective projection (project(S) == project(lambda S)),
+                     * so dI . X_cur = gx*(du_dX*X + du_dZ*Z) + gy*(...) = 0.
+                     * Keeping the analytic zero is what pins the otherwise
+                     * unobservable scale direction. */
+                    J[6] = 0.0;
+
+                    for (int i = 0; i < 7; ++i) {
+                        for (int j = 0; j < 7; ++j)
+                            H[i * 7 + j] += w_huber * J[i] * J[j];
+                        b[i] += -w_huber * J[i] * res;
+                    }
+                }
+            }
+
+            if (valid_points < 10) break;
+
+            double H_lm[49];
+            memcpy(H_lm, H, sizeof(double) * 49);
+            for (int i = 0; i < 7; ++i) {
+                double diag = H[i * 7 + i];
+                if (diag < 1e-6) diag = 1e-6;
+                H_lm[i * 7 + i] += lambda * diag;
+            }
+
+            double scale_factor[7];
+            for (int i = 0; i < 7; ++i)
+                scale_factor[i] = 1.0 / sqrt(H_lm[i * 7 + i] + 1e-12);
+
+            double H_scaled[49], b_scaled[7];
+            for (int i = 0; i < 7; ++i) {
+                for (int j = 0; j < 7; ++j)
+                    H_scaled[i * 7 + j] = H_lm[i * 7 + j] * scale_factor[i] * scale_factor[j];
+                b_scaled[i] = b[i] * scale_factor[i];
+            }
+
+            double delta_scaled[7];
+            if (!solve_linear_NxN(7, H_scaled, b_scaled, delta_scaled)) {
+                lambda *= 10.0;
+                continue;
+            }
+
+            double delta[7];
+            for (int i = 0; i < 7; ++i)
+                delta[i] = delta_scaled[i] * scale_factor[i];
+
+            lepaute_sim3_tangent_t dxi;
+            memcpy(dxi.data, delta, sizeof(double) * 7);
+
+            lepaute_sim3_t dS, S_updated;
+            lepaute_sim3_exp(&dxi, &dS);
+            lepaute_sim3_mul(&dS, S_inout, &S_updated);
+
+            double new_cost = compute_cost_sim3(
+                &ref_pyr[level], &cur_pyr[level], &K_level, &S_updated,
+                config->huber_delta, config->use_robust_loss, step, grad_thresh);
+
+            if (new_cost < current_cost) {
+                *S_inout = S_updated;
+                current_cost = new_cost;
+                lambda = (lambda > 1e-6) ? (lambda / 10.0) : 1e-6;
+
+                double norm_sq = 0.0;
+                for (int i = 0; i < 7; ++i)
                     norm_sq += delta[i] * delta[i];
                 if (sqrt(norm_sq) < 1e-5) break;
             } else {

@@ -61,6 +61,58 @@ class LePauteGnConfig(ctypes.Structure):
         ("min_grad_thresh", ctypes.c_double),
     ]
 
+# ---------------------------------------------------------------------------
+# Real-geometry layer bindings (core/include/realgeom.h).
+#
+# Declared here next to the SE(3) structures, but bound in an isolated
+# try/except further below so that the pre-existing `_HAS_OPTIMIZATION` /
+# `_c_lib` behaviour is completely untouched when the loaded native library
+# predates the real-geometry layer.  In that case `_HAS_REALGEOM` stays False and
+# `main/real_geometry.py` transparently runs its Python fallbacks.
+# ---------------------------------------------------------------------------
+
+class LePauteSim3(ctypes.Structure):
+    _fields_ = [("data", ctypes.c_double * 16)]
+
+class LePauteSim3Tangent(ctypes.Structure):
+    _fields_ = [("data", ctypes.c_double * 7)]
+
+class LePauteMultivector(ctypes.Structure):
+    _fields_ = [("data", ctypes.c_double * 8)]
+
+class LePauteLieBnState(ctypes.Structure):
+    _fields_ = [
+        ("mean", ctypes.c_double * 9),
+        ("var", ctypes.c_double * 3),
+        ("momentum", ctypes.c_double),
+        ("count", ctypes.c_int),
+        ("initialized", ctypes.c_int),
+    ]
+
+LEPAUTE_MAX_GROUPOID_OBJECTS = 32
+
+class LePauteGroupoidObject(ctypes.Structure):
+    _fields_ = [
+        ("anchor", LePauteSe3),
+        ("weight", ctypes.c_double),
+    ]
+
+class LePauteGroupoidArrow(ctypes.Structure):
+    _fields_ = [
+        ("src", ctypes.c_int),
+        ("dst", ctypes.c_int),
+        ("g", LePauteSe3),
+        ("admissibility", ctypes.c_double),
+    ]
+
+class LePauteGroupoid(ctypes.Structure):
+    _fields_ = [
+        ("n_objects", ctypes.c_int),
+        ("objects", LePauteGroupoidObject * LEPAUTE_MAX_GROUPOID_OBJECTS),
+        ("n_arrows", ctypes.c_int),
+        ("arrows", LePauteGroupoidArrow * LEPAUTE_MAX_GROUPOID_OBJECTS),
+    ]
+
 if _c_lib is not None:
     try:
         _c_lib.lepaute_skew_symmetric.argtypes = [
@@ -120,7 +172,423 @@ if _c_lib is not None:
         _HAS_OPTIMIZATION = False
 else:
     _HAS_OPTIMIZATION = False
-    
+
+
+def _bind_real_geometry(lib):
+    """Bind the real-geometry math kernels (see realgeom.h).
+
+    Raises ``AttributeError`` when one of the symbols is missing so the caller
+    can keep the pure-Python fallback path of ``main/real_geometry.py``.
+    """
+    # -- shared SE(3) helpers used by the Sim(3) / flow bridges --------------
+    lib.lepaute_se3_identity.argtypes = [ctypes.POINTER(LePauteSe3)]
+    lib.lepaute_se3_identity.restype = None
+    lib.lepaute_se3_mul.argtypes = [
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(LePauteSe3),
+    ]
+    lib.lepaute_se3_mul.restype = None
+    lib.lepaute_se3_inv.argtypes = [
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(LePauteSe3),
+    ]
+    lib.lepaute_se3_inv.restype = None
+
+    # -- 5. Sim(3) ----------------------------------------------------------
+    lib.lepaute_sim3_identity.argtypes = [ctypes.POINTER(LePauteSim3)]
+    lib.lepaute_sim3_identity.restype = None
+    lib.lepaute_sim3_mul.argtypes = [
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(LePauteSim3),
+    ]
+    lib.lepaute_sim3_mul.restype = None
+    lib.lepaute_sim3_inv.argtypes = [
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(LePauteSim3),
+    ]
+    lib.lepaute_sim3_inv.restype = None
+    lib.lepaute_sim3_exp.argtypes = [
+        ctypes.POINTER(LePauteSim3Tangent),
+        ctypes.POINTER(LePauteSim3),
+    ]
+    lib.lepaute_sim3_exp.restype = None
+    lib.lepaute_sim3_log.argtypes = [
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(LePauteSim3Tangent),
+    ]
+    lib.lepaute_sim3_log.restype = None
+    lib.lepaute_sim3_adjoint.argtypes = [
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_sim3_adjoint.restype = None
+    lib.lepaute_sim3_scale.argtypes = [ctypes.POINTER(LePauteSim3)]
+    lib.lepaute_sim3_scale.restype = ctypes.c_double
+    lib.lepaute_sim3_from_se3.argtypes = [
+        ctypes.POINTER(LePauteSe3),
+        ctypes.c_double,
+        ctypes.POINTER(LePauteSim3),
+    ]
+    lib.lepaute_sim3_from_se3.restype = None
+    lib.lepaute_sim3_to_se3.argtypes = [
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_sim3_to_se3.restype = None
+    lib.lepaute_sim3_consistency_residual.argtypes = [
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_sim3_consistency_residual.restype = ctypes.c_double
+    lib.lepaute_sim3_relative_scale.argtypes = [
+        ctypes.POINTER(LePauteSim3),
+        ctypes.POINTER(LePauteSim3),
+    ]
+    lib.lepaute_sim3_relative_scale.restype = ctypes.c_double
+
+    # -- SO(3) matrix helpers ----------------------------------------------
+    lib.lepaute_so3_exp_matrix.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_so3_exp_matrix.restype = None
+    lib.lepaute_so3_log_matrix.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_so3_log_matrix.restype = None
+    lib.lepaute_so3_mean.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int,
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_so3_mean.restype = ctypes.c_int
+    lib.lepaute_so3_geodesic_distance.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_so3_geodesic_distance.restype = ctypes.c_double
+
+    # -- 6a. LieBN ----------------------------------------------------------
+    lib.lepaute_liebn_init.argtypes = [
+        ctypes.POINTER(LePauteLieBnState),
+        ctypes.c_double,
+    ]
+    lib.lepaute_liebn_init.restype = None
+    lib.lepaute_liebn_so3_normalize.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int,
+        ctypes.c_double,
+        ctypes.POINTER(LePauteLieBnState),
+    ]
+    lib.lepaute_liebn_so3_normalize.restype = ctypes.c_int
+    lib.lepaute_liebn_so3_apply.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int,
+        ctypes.POINTER(LePauteLieBnState),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_liebn_so3_apply.restype = ctypes.c_int
+    lib.lepaute_liebn_spd_normalize.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int,
+        ctypes.c_double,
+    ]
+    lib.lepaute_liebn_spd_normalize.restype = ctypes.c_int
+
+    # -- 4. Clifford Cl(3,0) ------------------------------------------------
+    lib.lepaute_multivector_zero.argtypes = [ctypes.POINTER(LePauteMultivector)]
+    lib.lepaute_multivector_zero.restype = None
+    lib.lepaute_multivector_scalar.argtypes = [
+        ctypes.c_double,
+        ctypes.POINTER(LePauteMultivector),
+    ]
+    lib.lepaute_multivector_scalar.restype = None
+    lib.lepaute_multivector_vector.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(LePauteMultivector),
+    ]
+    lib.lepaute_multivector_vector.restype = None
+    lib.lepaute_clifford_product.argtypes = [
+        ctypes.POINTER(LePauteMultivector),
+        ctypes.POINTER(LePauteMultivector),
+        ctypes.POINTER(LePauteMultivector),
+    ]
+    lib.lepaute_clifford_product.restype = None
+    lib.lepaute_clifford_reverse.argtypes = [
+        ctypes.POINTER(LePauteMultivector),
+        ctypes.POINTER(LePauteMultivector),
+    ]
+    lib.lepaute_clifford_reverse.restype = None
+    lib.lepaute_clifford_grade.argtypes = [
+        ctypes.POINTER(LePauteMultivector),
+        ctypes.c_int,
+        ctypes.POINTER(LePauteMultivector),
+    ]
+    lib.lepaute_clifford_grade.restype = None
+    lib.lepaute_clifford_grade_norm.argtypes = [
+        ctypes.POINTER(LePauteMultivector),
+        ctypes.c_int,
+    ]
+    lib.lepaute_clifford_grade_norm.restype = ctypes.c_double
+    lib.lepaute_clifford_pseudoscalar.argtypes = [
+        ctypes.POINTER(LePauteMultivector)
+    ]
+    lib.lepaute_clifford_pseudoscalar.restype = ctypes.c_double
+    lib.lepaute_clifford_rotate.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(LePauteMultivector),
+        ctypes.POINTER(LePauteMultivector),
+    ]
+    lib.lepaute_clifford_rotate.restype = None
+    lib.lepaute_clifford_pool.argtypes = [
+        ctypes.POINTER(LePauteMultivector),
+        ctypes.c_int,
+        ctypes.POINTER(LePauteMultivector),
+    ]
+    lib.lepaute_clifford_pool.restype = None
+    lib.lepaute_clifford_chirality.argtypes = [
+        ctypes.POINTER(LePauteMultivector),
+        ctypes.c_int,
+    ]
+    lib.lepaute_clifford_chirality.restype = ctypes.c_double
+
+    # -- 3. Flow equivariance ----------------------------------------------
+    lib.lepaute_flow_propagate.argtypes = [
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_double,
+        ctypes.POINTER(LePauteSe3),
+    ]
+    lib.lepaute_flow_propagate.restype = None
+    lib.lepaute_flow_adjoint_twist.argtypes = [
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_flow_adjoint_twist.restype = None
+    lib.lepaute_flow_equivariance_residual.argtypes = [
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_double,
+    ]
+    lib.lepaute_flow_equivariance_residual.restype = ctypes.c_double
+    lib.lepaute_flow_equivariant_update.argtypes = [
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_double,
+        ctypes.POINTER(LePauteSe3),
+        ctypes.c_double,
+        ctypes.POINTER(LePauteSe3),
+    ]
+    lib.lepaute_flow_equivariant_update.restype = None
+
+    # -- 2. Soft (tunable) equivariance ------------------------------------
+    lib.lepaute_soft_equivariance_blend.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int,
+        ctypes.c_double,
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_soft_equivariance_blend.restype = None
+    lib.lepaute_soft_equivariance_bound.argtypes = [
+        ctypes.c_double,
+        ctypes.c_double,
+        ctypes.c_double,
+    ]
+    lib.lepaute_soft_equivariance_bound.restype = ctypes.c_double
+    lib.lepaute_soft_equivariance_project.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_double,
+    ]
+    lib.lepaute_soft_equivariance_project.restype = ctypes.c_double
+
+    # -- 6b. Equivariance-aware structured pruning -------------------------
+    lib.lepaute_equivariant_prune_mask.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_double,
+        ctypes.POINTER(ctypes.c_int),
+    ]
+    lib.lepaute_equivariant_prune_mask.restype = ctypes.c_int
+
+
+def _bind_real_geometry_groupoid(lib):
+    """Bind the (optional) Lie groupoid / algebroid object-model kernels."""
+    lib.lepaute_groupoid_init.argtypes = [ctypes.POINTER(LePauteGroupoid)]
+    lib.lepaute_groupoid_init.restype = None
+    lib.lepaute_groupoid_add_object.argtypes = [
+        ctypes.POINTER(LePauteGroupoid),
+        ctypes.POINTER(LePauteSe3),
+        ctypes.c_double,
+    ]
+    lib.lepaute_groupoid_add_object.restype = ctypes.c_int
+    lib.lepaute_groupoid_add_arrow.argtypes = [
+        ctypes.POINTER(LePauteGroupoid),
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.POINTER(LePauteSe3),
+        ctypes.c_double,
+    ]
+    lib.lepaute_groupoid_add_arrow.restype = ctypes.c_int
+    lib.lepaute_groupoid_identity.argtypes = [
+        ctypes.POINTER(LePauteGroupoid),
+        ctypes.c_int,
+        ctypes.POINTER(LePauteSe3),
+    ]
+    lib.lepaute_groupoid_identity.restype = ctypes.c_int
+    lib.lepaute_groupoid_inverse.argtypes = [
+        ctypes.POINTER(LePauteGroupoid),
+        ctypes.c_int,
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(ctypes.c_int),
+        ctypes.POINTER(ctypes.c_int),
+    ]
+    lib.lepaute_groupoid_inverse.restype = ctypes.c_int
+    lib.lepaute_groupoid_compose.argtypes = [
+        ctypes.POINTER(LePauteGroupoid),
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.POINTER(LePauteSe3),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_groupoid_compose.restype = ctypes.c_int
+    lib.lepaute_groupoid_act_feature.argtypes = [
+        ctypes.POINTER(LePauteGroupoid),
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_groupoid_act_feature.restype = ctypes.c_int
+    lib.lepaute_algebroid_anchor.argtypes = [
+        ctypes.POINTER(LePauteGroupoid),
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.lepaute_algebroid_anchor.restype = ctypes.c_int
+    lib.lepaute_groupoid_partial_gain.argtypes = [
+        ctypes.POINTER(LePauteGroupoid)
+    ]
+    lib.lepaute_groupoid_partial_gain.restype = ctypes.c_double
+    lib.lepaute_groupoid_global_leak.argtypes = [
+        ctypes.POINTER(LePauteGroupoid)
+    ]
+    lib.lepaute_groupoid_global_leak.restype = ctypes.c_double
+
+
+_HAS_REALGEOM = False
+if _c_lib is not None:
+    try:
+        _bind_real_geometry(_c_lib)
+        _HAS_REALGEOM = True
+        logger.info("[Geometry C-Core] real-geometry kernels loaded")
+    except AttributeError as e:
+        logger.warning(
+            f"[Geometry C-Core] Real-geometry symbols missing, Python fallback: {e}"
+        )
+
+_HAS_REALGEOM_GROUPOID = False
+if _c_lib is not None:
+    try:
+        _bind_real_geometry_groupoid(_c_lib)
+        _HAS_REALGEOM_GROUPOID = True
+        logger.info("[Geometry C-Core] Lie-groupoid kernels loaded")
+    except AttributeError as e:
+        logger.warning(
+            f"[Geometry C-Core] Lie-groupoid symbols missing, Python fallback: {e}"
+        )
+
+# The Sim(3) pyramid solver lives in core/src/optimization.c and may land
+# independently of the realgeom.c kernels, so it gets its own flag.
+_HAS_SIM3_OPTIMIZATION = False
+if _c_lib is not None:
+    try:
+        _c_lib.lepaute_lm_refine_sim3_pyramid.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.POINTER(LePauteIntrinsics),
+            ctypes.POINTER(LePauteGnConfig),
+            ctypes.POINTER(LePauteSim3),
+        ]
+        _c_lib.lepaute_lm_refine_sim3_pyramid.restype = ctypes.c_double
+        _HAS_SIM3_OPTIMIZATION = True
+        logger.info("[Geometry C-Core] Sim(3) photometric LM symbols loaded")
+    except AttributeError as e:
+        logger.warning(
+            f"[Geometry C-Core] Sim(3) LM symbol missing, Python fallback: {e}"
+        )
+
+
+def _np_to_sim3(S_np: np.ndarray) -> "LePauteSim3":
+    S = LePauteSim3()
+    flat = np.asarray(S_np, dtype=np.float64).ravel()
+    for i in range(16):
+        S.data[i] = float(flat[i])
+    return S
+
+
+def _sim3_to_np(S: "LePauteSim3") -> np.ndarray:
+    return np.ctypeslib.as_array(S.data).reshape(4, 4).astype(np.float64, copy=True)
+
+
+def _np_to_se3(T_np: np.ndarray) -> "LePauteSe3":
+    T = LePauteSe3()
+    flat = np.asarray(T_np, dtype=np.float64).ravel()
+    for i in range(16):
+        T.data[i] = float(flat[i])
+    return T
+
+
+def _se3_to_np(T: "LePauteSe3") -> np.ndarray:
+    return np.ctypeslib.as_array(T.data).reshape(4, 4).astype(np.float64, copy=True)
+
+
+def _sim3_exp_np_local(xi7: np.ndarray) -> np.ndarray:
+    """Small self-contained Sim(3) exp for ``S_init`` (7,) arguments.
+
+    Kept local to ``geometry.py`` so the module has no import cycle with
+    ``real_geometry.py``; double precision, standard closed form.
+    """
+    xi = np.asarray(xi7, dtype=np.float64).ravel()
+    rho, phi, sigma = xi[:3], xi[3:6], float(xi[6])
+    theta = float(np.linalg.norm(phi))
+    K = np.array([[0.0, -phi[2], phi[1]],
+                  [phi[2], 0.0, -phi[0]],
+                  [-phi[1], phi[0], 0.0]], dtype=np.float64)
+    K2 = K @ K
+    if theta < 1e-4:
+        A = 1.0 - theta ** 2 / 6.0 + theta ** 4 / 120.0
+        Bc = 0.5 - theta ** 2 / 24.0 + theta ** 4 / 720.0
+        C = 1.0 / 6.0 - theta ** 2 / 120.0 + theta ** 4 / 5040.0
+    else:
+        A = np.sin(theta) / theta
+        Bc = (1.0 - np.cos(theta)) / theta ** 2
+        C = (theta - np.sin(theta)) / theta ** 3
+    R = np.eye(3) + A * K + Bc * K2
+    Jl = np.eye(3) + Bc * K + C * K2
+    s = float(np.exp(sigma))
+    S = np.eye(4, dtype=np.float64)
+    S[:3, :3] = s * R
+    S[:3, 3] = s * (Jl @ rho)
+    return S
+
+
 def skew_symmetric(v: torch.Tensor) -> torch.Tensor:
     if _c_lib is not None and not v.requires_grad:
         B = v.shape[0]
@@ -447,3 +915,95 @@ def lm_refine_pose_pyramid(
 
 def has_c_optimization() -> bool:
     return _HAS_OPTIMIZATION
+
+
+def lm_refine_sim3_pose_pyramid(
+    ref_gray: np.ndarray,
+    cur_gray: np.ndarray,
+    fx: float, fy: float, cx: float, cy: float,
+    *,
+    num_levels: int = 3,
+    max_iters: int = 10,
+    huber_delta: float = 10.0,
+    use_robust: bool = True,
+    initial_lambda: float = 1e-3,
+    min_grad_thresh: float = 25.0,
+    S_init: np.ndarray = None,
+):
+    """7-DoF Sim(3) photometric pyramid LM refinement ().
+
+    Mirrors the :func:`lm_refine_pose_pyramid` contract and returns
+    ``(S (4,4) float64, xi6 (6,) float32, log_scale float, score float)``.
+    """
+    if not _HAS_SIM3_OPTIMIZATION:
+        raise RuntimeError("C Sim(3) optimization symbols not available")
+
+    assert ref_gray.dtype == np.uint8 and cur_gray.dtype == np.uint8
+    assert ref_gray.ndim == 2 and cur_gray.ndim == 2
+    h, w = ref_gray.shape
+
+    ref_c = np.ascontiguousarray(ref_gray, dtype=np.uint8)
+    cur_c = np.ascontiguousarray(cur_gray, dtype=np.uint8)
+
+    intr = LePauteIntrinsics(fx=float(fx), fy=float(fy), cx=float(cx), cy=float(cy))
+    cfg = LePauteGnConfig(
+        num_levels=int(num_levels),
+        max_iters_per_level=int(max_iters),
+        huber_delta=float(huber_delta),
+        use_robust_loss=1 if use_robust else 0,
+        initial_lm_lambda=float(initial_lambda),
+        min_grad_thresh=float(min_grad_thresh),
+    )
+
+    if S_init is None:
+        S = LePauteSim3()
+        for i in range(16):
+            S.data[i] = 0.0
+        S.data[0] = S.data[5] = S.data[10] = S.data[15] = 1.0
+    else:
+        arr = np.asarray(S_init, dtype=np.float64)
+        if arr.size == 7:
+            arr = _sim3_exp_np_local(arr)
+        arr = arr.reshape(4, 4)
+        S = _np_to_sim3(arr)
+
+    cost = _c_lib.lepaute_lm_refine_sim3_pyramid(
+        ref_c.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+        cur_c.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+        ctypes.c_int(w),
+        ctypes.c_int(h),
+        ctypes.byref(intr),
+        ctypes.byref(cfg),
+        ctypes.byref(S),
+    )
+
+    S_out = _sim3_to_np(S)
+
+    tangent = LePauteSim3Tangent()
+    if _HAS_REALGEOM:
+        _c_lib.lepaute_sim3_log(ctypes.byref(S), ctypes.byref(tangent))
+        xi7 = np.ctypeslib.as_array(tangent.data).copy()
+    else:  # pragma: no cover - LM solver implies the Sim(3) kernels exist
+        xi7 = np.zeros(7, dtype=np.float64)
+        xi7[6] = float(np.log(max(_sim3_scale_np_local(S_out), 1e-12)))
+
+    score = float(1.0 / (1.0 + np.sqrt(max(cost, 0.0))))
+    score = float(np.clip(score, 0.0, 0.95))
+
+    return (
+        S_out,
+        xi7[:6].astype(np.float32),
+        float(xi7[6]),
+        score,
+    )
+
+
+def _sim3_scale_np_local(S_np: np.ndarray) -> float:
+    A = np.asarray(S_np, dtype=np.float64)[:3, :3]
+    det = float(np.linalg.det(A))
+    return float(np.sign(det) * (abs(det) ** (1.0 / 3.0)))
+
+
+def has_c_sim3_optimization() -> bool:
+    """True when the native 7-DoF Sim(3) pyramid LM solver is available."""
+    return _HAS_SIM3_OPTIMIZATION

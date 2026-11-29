@@ -1,10 +1,60 @@
+# ---------------- L.E.P.A.U.T.E. project ignores ----------------
+# (self-contained rules so this folder can also be pushed as its own repository)
+
 # Python-generated files
 __pycache__/
 *.py[oc]
+*.pyd
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+.coverage.*
+
+# Packaging / build trees
 build/
 dist/
 wheels/
-*.egg-info
+core/build/
+mcu/build/
 
 # Virtual environments
-.venv
+.venv/
+venv/
+
+# C/C++ objects and shared libraries
+*.o
+*.obj
+*.a
+*.lib
+*.dylib
+*.so
+*.dll
+
+# Runtime data, weights and checkpoints
+*.db
+*.db-wal
+*.db-shm
+*.pt
+*.pth
+*.onnx
+*.safetensors
+main/checkpoints/
+lepaute_data.db
+yolov8n.pt
+
+# Generated outputs
+trajectory.csv
+main/trajectory.csv
+lepaute_frame_*.png
+*.log
+
+# OS / editor noise
+.DS_Store
+**/.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

@@ -19,6 +19,7 @@ include_directories(include)
 add_library(lepaute_core SHARED
     src/se3.c
     src/optimization.c
+    src/realgeom.c
 )
 
 target_include_directories(lepaute_core PUBLIC
@@ -30,6 +31,8 @@ enable_testing()
 
 add_executable(unit_tests
     tests/test_se3.cpp
+    tests/test_realgeom.cpp
+    tests/test_sim3_refine.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
