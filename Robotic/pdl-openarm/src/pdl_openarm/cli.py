@@ -9,6 +9,7 @@ Commands
 ``eval``       probing benchmark + zero-shot extrapolation for checkpoints
 ``synthetic``  identifiability check on a synthetic latent space
 ``report``     build the markdown results report and figures
+``demo``       live MuJoCo demo of a trained (or currently training) model
 """
 from __future__ import annotations
 
@@ -151,6 +152,40 @@ def cmd_synthetic(args) -> int:
     return 0
 
 
+def cmd_demo(args) -> int:
+    from pdl_openarm.demo.runner import DemoOptions, run_demo
+
+    opts = DemoOptions(
+        mode=args.mode,
+        variant=args.variant,
+        checkpoint=args.checkpoint,
+        data=args.data,
+        run_dir=args.runs,
+        tag=args.tag,
+        config=args.config,
+        epochs=args.epochs,
+        max_steps_per_epoch=args.max_steps_per_epoch,
+        episodes=args.episodes,
+        speed=args.speed,
+        window=not args.headless,
+        renderer=args.renderer,
+        record=args.record,
+        record_fps=args.record_fps,
+        camera=args.camera,
+        display_camera=args.display_camera,
+        alternate_camera=args.alternate_camera,
+        setpoints=tuple(args.setpoints),
+        train_device=args.train_device,
+        inference_device=args.inference_device,
+        seed=args.seed,
+        display_fps=args.display_fps,
+        infer_hz=args.infer_hz,
+        out=args.out,
+    )
+    result = run_demo(opts)
+    return 0 if result.episodes > 0 else 1
+
+
 def cmd_report(args) -> int:
     from pdl_openarm.eval.report import build_report
 
@@ -231,6 +266,50 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--sweep", action="store_true")
     p.set_defaults(func=cmd_synthetic)
+
+    p = sub.add_parser("demo", help="live MuJoCo demo of a trained (or training) model",
+                       formatter_class=argparse.RawDescriptionHelpFormatter,
+                       description=(
+                           "Open the arm in MuJoCo and watch the model read the pressing\n"
+                           "force off the camera.  --mode trained uses an existing\n"
+                           "checkpoint; --mode train trains on screen and then switches to\n"
+                           "the freshly saved checkpoint."
+                       ))
+    p.add_argument("--mode", default="auto", choices=["auto", "train", "trained"],
+                   help="auto: trained if a checkpoint exists, else train")
+    p.add_argument("--variant", default="pdl_full",
+                   choices=["pdl_full", "task_only", "pdl_posthoc", "oracle", "force_inject"],
+                   help="which variant to demo / train live")
+    p.add_argument("--checkpoint", default=None, help="explicit checkpoint.pt path")
+    p.add_argument("--data", default="artifacts/data/tier1")
+    p.add_argument("--runs", default="artifacts/runs", help="run directory (checkpoints)")
+    p.add_argument("--tag", default=None, help="run name for a live training demo")
+    p.add_argument("--config", default="configs/default.yaml")
+    p.add_argument("--epochs", type=int, default=8,
+                   help="epochs for --mode train (8 x 100 steps ~ 3 min)")
+    p.add_argument("--max-steps-per-epoch", type=int, default=100,
+                   help="cap batches per epoch: an epoch is 210 batches, "
+                        "100 keeps a live epoch near 20 s")
+    p.add_argument("--episodes", type=int, default=0, help="stop after N episodes (0 = until quit)")
+    p.add_argument("--speed", type=float, default=1.0, help="1.0 = real time")
+    p.add_argument("--headless", action="store_true", help="no window (for recording / CI)")
+    p.add_argument("--renderer", default="auto", choices=["auto", "gl", "tk"],
+                   help="window backend: OpenGL (fast) or Tk (portable)")
+    p.add_argument("--record", default=None, help="write a .gif or .png of the demo")
+    p.add_argument("--record-fps", type=float, default=12.0)
+    p.add_argument("--camera", default="cam_side", help="camera fed to the model")
+    p.add_argument("--display-camera", default="cam_side", help="camera shown in the window")
+    p.add_argument("--alternate-camera", default="cam_above",
+                   help="camera the [w] key switches to")
+    p.add_argument("--setpoints", type=float, nargs="+", default=[4.0, 8.0, 16.0, 31.0, 45.0],
+                   help="force setpoints the demo cycles through (N)")
+    p.add_argument("--train-device", default="auto", help="auto | cpu | mps | cuda")
+    p.add_argument("--inference-device", default="cpu", help="device for live inference")
+    p.add_argument("--display-fps", type=float, default=20.0)
+    p.add_argument("--infer-hz", type=float, default=15.0, help="model evaluations per second")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out", default=None, help="write the demo summary JSON here")
+    p.set_defaults(func=cmd_demo)
 
     p = sub.add_parser("report", help="build the results report")
     p.add_argument("--results", default="artifacts/results")

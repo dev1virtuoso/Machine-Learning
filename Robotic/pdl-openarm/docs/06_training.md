@@ -67,6 +67,31 @@ so its representation is only required to "tell whether there is contact".
   config / history).
 * The test templates (3) are never used during training or model selection.
 
+## 4b. Live demo training (`on_epoch`, `max_steps_per_epoch`)
+
+`train_variant` accepts two optional arguments purely so the model can be watched
+while it trains (`pdl-openarm demo --mode train`):
+
+```python
+train_variant(cfg, root, variant,
+              on_epoch=cb,              # called once with epoch=-1 (untrained), then per epoch
+              max_steps_per_epoch=100)  # cap batches per epoch
+```
+
+* `on_epoch(entry, live)` receives the usual metrics dict plus `live`, a plain-data
+  snapshot: CPU clones of `encoder` / `head`, the raw `directions` tensor,
+  `model_cfg` and `variant`. Default `None`, so every existing call is unchanged.
+* The epoch `-1` call publishes the *initial* model (after the probe/PCA direction
+  init), which lets a demo show the untrained baseline and then the improvement.
+* `max_steps_per_epoch` only truncates the batch loop; losses, pairs and
+  hyperparameters are identical. One epoch is **210 batches** (10080 pairs, batch
+  48), which is why an uncapped epoch takes ~50 s and a demo caps it.
+
+A demo-sized run (defaults: `--epochs 8 --max-steps-per-epoch 100`, ~3 min) reaches
+**~2.5% median error** on the calibration scene; the full 24-epoch run reaches 0.4%.
+Live training demos write to `artifacts/runs/demo_<variant>/` so they can never
+overwrite the evaluated `artifacts/runs/<variant>/`.
+
 ## 5. Compute cost (measured, Apple M2 Max / MPS)
 
 | Item | Time |

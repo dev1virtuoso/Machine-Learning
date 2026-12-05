@@ -25,6 +25,7 @@ import json
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 import torch
@@ -140,6 +141,20 @@ def _init_directions(u: DimensionalDecomposition, encoder, cfg: RunConfig, root:
     return "random"
 
 
+def _live_state(encoder, head, u, model_cfg, variant: str, epoch: int, entry: dict) -> dict:
+    """CPU clones of everything a live consumer needs (see ``on_epoch``)."""
+    with torch.no_grad():
+        return {
+            "encoder": {k: v.detach().cpu().clone() for k, v in encoder.state_dict().items()},
+            "head": {k: v.detach().cpu().clone() for k, v in head.state_dict().items()},
+            "directions": u.u.detach().cpu().clone(),
+            "model_cfg": dict(model_cfg.__dict__),
+            "variant": variant,
+            "epoch": int(epoch),
+            "entry": dict(entry or {}),
+        }
+
+
 def train_variant(
     cfg: RunConfig,
     root: str,
@@ -149,8 +164,19 @@ def train_variant(
     init_from: str | None = None,
     tag: str | None = None,
     verbose: bool = True,
+    on_epoch: Callable[[dict, dict], None] | None = None,
+    max_steps_per_epoch: int | None = None,
 ) -> dict:
-    """Train one variant and return its metrics + checkpoint path."""
+    """Train one variant and return its metrics + checkpoint path.
+
+    ``on_epoch`` (used by ``pdl-openarm demo``) is called with
+    ``(entry, live)`` after every epoch, plus once *before* training with
+    ``entry["epoch"] == -1``, so a live consumer can show the untrained
+    baseline and then watch it improve.  ``live`` holds CPU clones of the
+    weights plus the raw direction tensor -- plain data, safe to cross threads.
+    ``max_steps_per_epoch`` caps the batches per epoch (a demo-sized training
+    run that uses the identical objective, just fewer steps).
+    """
     if variant not in VARIANTS:
         raise ValueError(f"unknown variant {variant!r}; expected one of {VARIANTS}")
     torch.manual_seed(cfg.train.seed)
@@ -189,6 +215,13 @@ def train_variant(
             p.requires_grad_(False)
         encoder.eval()
     init_kind = _init_directions(u, encoder, cfg, root, split, dev) if beta > 0 else "random"
+    if on_epoch is not None:
+        on_epoch(
+            {"epoch": -1, "steps": 0, "loss": float("nan"), "task": float("nan"),
+             "del": float("nan"), "reg": float("nan"), "aux": float("nan"),
+             "null": float("nan"), "val_r2": float("nan"), "elapsed_s": 0.0},
+            _live_state(encoder, head, u, model_cfg, variant, -1, {}),
+        )
 
     params = []
     if not frozen:
@@ -218,7 +251,11 @@ def train_variant(
         encoder.train(not frozen)
         head.train(not frozen)
         meters = {"loss": 0.0, "task": 0.0, "del": 0.0, "reg": 0.0, "aux": 0.0, "n": 0}
+        epoch_steps = 0
         for batch in loader:
+            if max_steps_per_epoch is not None and epoch_steps >= max_steps_per_epoch:
+                break
+            epoch_steps += 1
             images_a = frames_to_tensor(batch["image_a"].numpy()).to(dev)
             images_b = frames_to_tensor(batch["image_b"].numpy()).to(dev)
             forces_a = batch["force_a"].to(dev)
@@ -308,6 +345,8 @@ def train_variant(
                 f"task {entry['task']:.4f} del {entry['del']:.4f} valR2 {val_r2:.3f}",
                 flush=True,
             )
+        if on_epoch is not None:
+            on_epoch(entry, _live_state(encoder, head, u, model_cfg, variant, epoch, entry))
         score = val_r2 if np.isfinite(val_r2) else -np.inf
         if score > best["val_r2"]:
             best = {

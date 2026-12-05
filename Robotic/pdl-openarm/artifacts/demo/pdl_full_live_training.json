@@ -1,0 +1,31 @@
+{
+  "episodes": 60,
+  "samples": 1201,
+  "r2_log_force": 0.7621,
+  "mae_n": 3.04,
+  "onset_accuracy": 0.954,
+  "wall_seconds": 369.28,
+  "sim_seconds": 213.0,
+  "per_setpoint": {
+    "4.0": {
+      "episodes": 12,
+      "mean_abs_err_n": 0.268
+    },
+    "8.0": {
+      "episodes": 12,
+      "mean_abs_err_n": 0.221
+    },
+    "16.0": {
+      "episodes": 12,
+      "mean_abs_err_n": 0.582
+    },
+    "31.0": {
+      "episodes": 12,
+      "mean_abs_err_n": 1.376
+    },
+    "45.0": {
+      "episodes": 12,
+      "mean_abs_err_n": 2.95
+    }
+  }
+}

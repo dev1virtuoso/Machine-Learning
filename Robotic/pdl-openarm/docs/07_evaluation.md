@@ -46,6 +46,24 @@ merely that "the in-range fit looks good".
 | deployment monitor | `monitor` in `runner.evaluate_checkpoint` | Correlation of $u^\top z$ with $\ln F$, calibration interval, out-of-range fraction (report §7.4) |
 | Statistical test | `probe.permutation_pvalue` | Avoid small-sample false positives |
 
+## 3b. Live in-scene scoring (demo)
+
+The live demo scores itself on the fly, so the audience never has to trust a
+precomputed table. Two numbers appear in the HUD:
+
+| HUD field | Computed from | Comparable to |
+|---|---|---|
+| `R² in-scene` | 1-D ridge `ln F ~ u^T z` fitted on hold frames of 3 *training* templates, evaluated on the same set | "is the coordinate linear inside a context" (≈1.0 when PDL converges) |
+| `R² val` | the trainer's per-epoch probe on 3 unseen val templates | cross-context decodability, i.e. the model-selection signal |
+| `LIVE SCORE` | cumulative R² over every scored live estimate, `MAE` in newtons, onset accuracy | an online version of §1, on fresh MuJoCo pixels |
+
+Live scoring is restricted to the phases the dataset actually stores frames for
+(`advance`, `press`, `hold`); `settle`/`traverse`/`touch`/`retract` are shown but not
+scored, so the number stays comparable to the offline benchmark. Force is scored only
+while in contact (`F > 1 N`). The `R² in-scene` and `R² val` columns are expected to
+differ a lot (1.00 vs ~0.1-0.3): that gap *is* the cross-context offset discussed in
+§08.4, not a bug.
+
 ## 4. Protocol fairness
 
 * All variants use the **same** test templates, the same probe (ridge), and the same

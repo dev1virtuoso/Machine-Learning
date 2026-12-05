@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 export PYTHONPATH := src
 
-.PHONY: install test scene sim-check collect train eval report all clean
+.PHONY: install test scene sim-check collect train eval report demo demo-train all clean
 
 install:
 	pip install -e ".[dev]"
@@ -26,6 +26,12 @@ eval:
 
 report:
 	$(PY) -m pdl_openarm.cli report --results artifacts/results --out docs/RESULTS.md
+
+demo:
+	./demo.sh --mode trained
+
+demo-train:
+	./demo.sh --mode train
 
 all: test scene sim-check train report
 

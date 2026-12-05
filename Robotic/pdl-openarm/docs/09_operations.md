@@ -34,7 +34,16 @@ pdl-openarm report --results artifacts/results --out docs/RESULTS.md
 
 # 5) Reproduce everything
 python scripts/run_experiments.py --epochs 16
+
+# 6) Watch it run (live MuJoCo demo; see docs/DEMO.md)
+./demo.sh                     # trained model if a checkpoint exists, else train on screen
+./demo.sh --mode train        # train on screen, then demo the checkpoint it just saved
+./demo.sh --headless --episodes 5 --record artifacts/demo/demo.gif
 ```
+
+`./demo.sh` bootstraps the virtualenv and forwards everything to
+`pdl-openarm demo`. It is the only entry point that does not need
+`PYTHONPATH=src` set by hand.
 
 ## 3. Performance and tuning
 
@@ -46,6 +55,9 @@ python scripts/run_experiments.py --epochs 16
 | Images too dark | `light_jitter` / `<light>` intensity, or use `cam_wide` |
 | Training too slow | Compare `--batch-size 96`, `--epochs 12`, `--device cpu` |
 | Out of MPS memory | Lower `batch_size`, set `n_frames=1` |
+| Demo visibly slower than real time | `--display-fps 12`, `--headless`, or `--renderer gl`; rendering, not physics, is the cost (physics runs ~14× real time) |
+| Demo window is choppy | the Tk fallback costs ~30 ms per 960×560 frame; ensure GLFW/PyOpenGL are importable so the OpenGL window is used (`--renderer gl`) |
+| Live demo epoch drags | `--max-steps-per-epoch 50` (an uncapped epoch is 210 batches) |
 
 ## 4. Known pitfalls (all encountered, all now covered by tests)
 
@@ -71,6 +83,22 @@ python scripts/run_experiments.py --epochs 16
    `(template, episode)`.
 8. **MPS adaptive pool**: `AdaptiveAvgPool2d(3)` is unsupported on 8×8 feature maps; we
    use 4×4.
+9. **Config drifted from the data**: the shipped dataset was collected with
+   `ToolSpec.stiffness = 2500` (the dataclass default, because `collect` was run
+   without `--config`), while `configs/default.yaml` sets 1500. Building the demo
+   environment from the YAML made the foam compress 1.67× too far for the same force,
+   so every live reading came out ~1.6× high (4 N read as 6.7 N). `demo/runner.py`
+   now rebuilds `cfg.env` from `artifacts/data/tier1/manifest.json`, and the live demo
+   replays each template's exact collection-time scene (plate offset, camera jitter,
+   light, distractor) from `data.seed` / `data.seed + 7`. This is also why the demo
+   reports in-scene numbers: a model is only valid inside its data-generating scene.
+10. **Tk cannot animate at demo speed**: rebuilding a `PhotoImage` or pasting into it
+    costs ~30 ms per 960×560 frame on macOS (the pixels go through the Tcl
+    interpreter), capping the demo at ~10 fps. The window is now an OpenGL textured
+    quad via GLFW/PyOpenGL (both already MuJoCo dependencies) at ~3 ms, with Tk kept
+    as an automatic fallback. Writing the encoder view with `env.render()` at its own
+    cadence also ping-ponged two GL contexts (~26 ms per switch), fixed by rendering
+    it immediately after the display frame.
 
 ## 5. Path to the real robot
 

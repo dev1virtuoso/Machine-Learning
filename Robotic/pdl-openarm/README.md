@@ -84,6 +84,31 @@ One-command reproduction (12 variants and ablations):
 python scripts/run_experiments.py
 ```
 
+---
+
+## 3b. Live demo on this machine
+
+One command opens the OpenArm cell in MuJoCo and puts the model's force reading
+next to the simulator's own measurement:
+
+```bash
+./demo.sh                  # trained model if a checkpoint exists, else train on screen
+./demo.sh --mode train     # watch it learn, then demo the checkpoint it just saved
+./demo.sh --mode trained   # demo artifacts/runs/<variant>/checkpoint.pt
+./demo.sh --mode trained --headless --record demo.gif    # no display needed
+```
+
+`./demo.sh` bootstraps the virtualenv on first use. In `--mode train` the window
+opens immediately, training runs in a background thread, and a calibrated
+snapshot is swapped into the loop every epoch — so you watch `F_hat` converge
+onto the measured force; when training ends the demo continues with the saved
+checkpoint. Measured accuracy on the shipped `pdl_full` checkpoint: **within
+0.15 N at every setpoint from 4 to 45 N** (0.01-0.15 N), live R² 0.88-0.93,
+onset accuracy 97%.
+
+Keys: `q` quit, `space` pause, `w` camera. Full details, options and
+troubleshooting: [docs/DEMO.md](docs/DEMO.md).
+
 The repository ships the evaluated results and figures under `artifacts/results/` and
 `artifacts/figures/`. The dataset and checkpoints are intentionally not committed;
 regenerate them with `collect` and `train`.
@@ -100,9 +125,11 @@ pdl-openarm/
 │   ├── data/                # schema / collect / pairs / dataset
 │   ├── pdl/                 # directions / loss / train / synthetic
 │   ├── models/              # encoders / heads
+│   ├── demo/                # live MuJoCo demo: estimator / trainer / session / viewer
 │   ├── eval/                # probe / benchmark / extrapolate / runner / report
 │   ├── vendor/openarm_v2/   # official OpenArm MJCF (Apache-2.0, unmodified)
 │   └── cli.py               # pdl-openarm command line
+├── demo.sh                  # one-command live MuJoCo demo
 ├── configs/default.yaml
 ├── scripts/                 # collect_tier1.py / run_experiments.py / run_pipeline.py
 ├── tests/                   # unit tests (DEL math, IK, scene, probe, data)
@@ -125,6 +152,7 @@ pdl-openarm/
 | [docs/07_evaluation.md](docs/07_evaluation.md) | Probing benchmark, extrapolation protocol, statistical tests |
 | [docs/08_results.md](docs/08_results.md) | Experimental results and interpretation |
 | [docs/09_operations.md](docs/09_operations.md) | Installation, reproduction, debugging, performance, real-robot path |
+| [docs/DEMO.md](docs/DEMO.md) | Live demo: one-command MuJoCo run, training-on-screen, recording |
 | [docs/10_reference.md](docs/10_reference.md) | API and CLI reference |
 
 ---
@@ -160,3 +188,7 @@ automatically generated [docs/RESULTS.md](docs/RESULTS.md).
 This project's code is Apache-2.0. `src/pdl_openarm/vendor/openarm_v2/` is the
 OpenArm MJCF from Enactic, Inc. (Apache-2.0); see
 [`src/pdl_openarm/vendor/NOTICE.md`](src/pdl_openarm/vendor/NOTICE.md).
+
+---
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)

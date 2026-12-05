@@ -129,6 +129,24 @@ selection also uses the projected $R^2$.
 | $\Delta_{ext}$ | $MAE_{out}-MAE_{in}$ |
 | Piecewise linear | `piecewise_fit()`: single breakpoint, detects saturation |
 
+## 6b. Deployment form of the same estimator (live demo)
+
+Algorithm 2 is an offline procedure (encode a dataset, fit a ridge probe, report
+$R^2$). The live demo runs the *same* quantity online, which is the closest thing to
+the deployment form of report §7.1:
+
+$$\hat F = \exp\bigl(a\,(u^\top z) + b\bigr), \qquad z = E(2\times128^2\ \text{frames})$$
+
+with $(a,b)$ fitted once on a fixed set of hold frames and **never** on live data.
+For PDL variants the probe is the scalar $u^\top z$; for `task_only` / `oracle` /
+`force_inject` the encoded direction is meaningless, so the probe is fitted on the
+full latent — exactly the distinction `eval/runner.py` makes between "with direction"
+and "full-latent" probes. Contact onset is a separate head, $\sigma(w^\top z)$.
+
+The point of showing $u^\top z$ in the HUD is that it is *the* object PDL trains: a
+single linear coordinate of $\ln F$ inside a context. Watching it move 1:1 with
+$\ln F$ while the orthogonal residual carries the scene is the method, made visible.
+
 ## 7. Summary of implementation differences from the report
 
 | Item | Report | This project | Impact |

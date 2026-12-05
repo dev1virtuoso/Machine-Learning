@@ -15,7 +15,14 @@ pdl-openarm train      --variant {task_only,pdl_full,pdl_posthoc,oracle,force_in
 pdl-openarm eval       [--checkpoints CKPT...] [--runs DIR] --data DIR --out DIR
 pdl-openarm synthetic  --out PATH [--sigma S] [--sweep] [--steps N]
 pdl-openarm report     --results DIR --out MD [--figures DIR]
+pdl-openarm demo       [--mode {auto,train,trained}] [--variant V] [--checkpoint CKPT]
+                       [--episodes N] [--speed X] [--headless] [--record PATH.gif]
+                       [--epochs N] [--max-steps-per-epoch N] [--setpoints N...]
+                       [--camera NAME] [--display-camera NAME] [--out PATH.json]
 ```
+
+`demo` runs the live MuJoCo demo (see [docs/DEMO.md](DEMO.md)).  `./demo.sh` is
+the same command with the virtualenv handled for you.
 
 ## 2. Main classes
 
@@ -50,9 +57,29 @@ pdl-openarm report     --results DIR --out MD [--figures DIR]
 
 ### `pdl_openarm.pdl.train`
 
+`train_variant(cfg, root, variant, ...)` also accepts `on_epoch(entry, live)`
+and `max_steps_per_epoch` (the demo uses both): `live` carries CPU clones of
+`encoder`/`head` plus the raw `directions` tensor, so a consumer in another
+thread can rebuild the model without touching autograd state.
+
+
 `train_variant(cfg, root, variant, out_dir, device, init_from, tag) -> dict`,
 `load_checkpoint(path, device) -> (encoder, head, u, ckpt)`,
 `template_split(n, n_train, n_val)`.
+
+### `pdl_openarm.demo`
+
+`ForceEstimator(model_cfg, device)` wraps an encoder + onset head + calibrated
+probe; `apply(ModelState)` swaps weights between inferences and
+`predict(images)` takes `(n_frames, H, W, 3)` uint8 and returns a `Prediction`
+(`onset_prob`, `force_n`, `projection`).  `fit_calibration(...)` fits the scalar
+ridge `ln F ~ u^T z` on a fixed frame set.  `state_from_checkpoint(path, device,
+calib_root, calib_templates)` builds a `ModelState` from a saved run.
+`DemoSession` drives `PressEnv` with a step callback (inference cadence,
+display cadence, wall-clock pacing, live scoring); `LiveTrainer` runs
+`train_variant` in a daemon thread and publishes `ModelState`s through the new
+`on_epoch` hook; `HudCanvas` renders the composited frame, `LiveWindow` shows
+it, `Recorder` writes a gif.
 
 ### `pdl_openarm.eval`
 

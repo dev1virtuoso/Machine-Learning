@@ -24,6 +24,7 @@ artifacts/data/
 artifacts/runs/
 artifacts/logs/
 artifacts/scene/scene.xml
+artifacts/demo/*.gif
 work/
 
 # Model checkpoints and datasets

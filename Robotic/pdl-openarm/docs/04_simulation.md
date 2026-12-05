@@ -101,3 +101,32 @@ steady. Comparing 4 N and 45 N hold frames, the foam length differs by 16 mm and
 radius by ~7%; at 128×128 that is about 9 px, which together with lighting and the
 tool–plate gap is enough to learn from, but no longer "obvious at a glance" (see the
 variation design in §01).
+
+## 8. Real-time replay (the live demo)
+
+`demo/session.py` runs the *unmodified* `PressEnv` and hangs everything off
+`PressEnv.step_callback`, which fires after every 500 Hz control step:
+
+| Work | Cadence | Why |
+|---|---|---|
+| Physics + torque control + IK | 500 Hz | unchanged from collection |
+| 128×128 encoder frame | display cadence (~15 Hz) | the model reads every ~66 ms, close to the 50-70 ms spacing of the stored frame pairs |
+| `ForceEstimator.predict` | 10-15 Hz | ~1.3 ms per call on CPU; no need for 500 Hz |
+| 560×560 display render + HUD | 15-20 Hz, self-adjusting | presentation only |
+| Wall-clock pacing | every step | `--speed 1.0` == real time |
+
+Notes from measurement:
+
+* **Physics is not the bottleneck**: an episode (1775 control steps, 3.55 s of
+  simulation) computes in ~0.25 s, i.e. ~14× faster than real time. Rendering is.
+* **Two GL contexts cost more than the renders**: alternating a 560² and a 128²
+  `mujoco.Renderer` costs ~43 ms per pair versus ~17 ms for one 560² render, because
+  each `Renderer` rebinds its own context. The demo therefore renders the encoder
+  view immediately after the display frame (one switch per display frame) instead of
+  at its own cadence.
+* **The encoder view is rendered natively at 128×128**, not downscaled from the 560²
+  view: doing the latter was measured to shift the estimate by a median 5.6% (max
+  10%), because the encoder was trained on native 128px renders.
+* Net effect on an M2 Max at 960×560: ~0.85× real time at 15-20 fps. The display
+  cadence degrades gracefully (down to 5 fps) rather than letting the simulated time
+  drift behind the clock.

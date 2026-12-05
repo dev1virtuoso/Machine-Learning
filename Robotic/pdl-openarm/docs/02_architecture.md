@@ -49,11 +49,63 @@ flowchart TB
         E4 --> E5
     end
 
+    subgraph DEMO["demo/ — live MuJoCo demo"]
+        M1["estimator.py<br/>encoder + head + calibrated probe"]
+        M2["session.py<br/>step-callback loop: cadence, pacing, live score"]
+        M3["trainer.py<br/>background training, per-epoch snapshots"]
+        M4["viewer.py<br/>composited HUD / GL window / recorder"]
+        M5["runner.py<br/>mode resolution and wiring"]
+        M1 --> M2
+        M3 -->|"ModelState"| M1
+        M2 --> M4
+        M5 --> M2
+        M5 --> M3
+    end
+
     SIM -->|"npz"| DATA
     DATA --> PDL
     PDL -->|"checkpoint.pt"| EVAL
     EVAL -->|"results.json"| EVAL
+    EVAL -->|"checkpoint.pt"| DEMO
+    PDL -->|"on_epoch snapshots"| DEMO
+    SIM -->|"live pixels + contact force"| DEMO
+    CLI -->|"demo"| DEMO
 ```
+
+## 1b. The live demo layer
+
+`demo/` reuses every other layer without changing it; it adds no new science, only a
+deployment-shaped path from *pixels* to a *force reading* plus a presentation layer.
+
+```
+demo/estimator.py   checkpoint -> ForceEstimator
+                    z = encoder(2 x 128^2 frames)
+                    p = u^T z                     (PDL variants)
+                    ln F = probe(p)               (1-D ridge, fitted once)
+                    F = exp(ln F),  contact = sigmoid(head(z))
+
+demo/session.py     drives PressEnv via its step_callback:
+                    500 Hz control -> render 128^2 at display cadence, score every
+                    estimate against env.normal_force(), pace to wall clock
+
+demo/trainer.py     runs pdl.train.train_variant in a daemon thread; each epoch it
+                    emits CPU clones of encoder/head/directions (ModelState) that
+                    the loop swaps in between inferences
+
+demo/viewer.py      one composited PIL frame (scene + HUD) -> OpenGL window (or Tk),
+                    and the same frame -> gif recorder
+
+demo/runner.py      --mode auto|train|trained -> which of the above to wire
+```
+
+Two boundaries are deliberate:
+
+* **nothing crosses threads except plain data** — `ModelState` holds CPU tensors, a
+  numpy direction and a fitted probe; training keeps its autograd graph on its own
+  device.
+* **inference never sees the label** — the estimator's only inputs are camera frames
+  (plus a measured force for the `force_inject` baseline, which is its definition).
+  The simulator's contact force is read *after* the prediction, purely to score it.
 
 ## 2. Data flow of one experiment
 

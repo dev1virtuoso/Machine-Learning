@@ -114,6 +114,13 @@ makes PDL's gain meaningful.
 | `cam_wide` | (0.90, −0.72, 1.58) | Whole-cell context |
 | Official `camera_head_*` / `camera_wrist_right` | Built into the cell | Left available |
 
+`cam_side` is the *only* observation the model ever gets: in training it is the
+128×128 render stored by `collect`, and in the live demo ([DEMO.md](DEMO.md)) it is
+rendered natively at 128×128 so the encoder sees the same thing it was trained
+on. The demo shows it large on screen with a 128² inset labelled "model input",
+and the `w` key toggles to `cam_above` (`cam_wide` is mostly blocked by the
+lifter from the demo's viewpoint).
+
 ## 6. Risks and mitigations (simulation layer)
 
 | Risk | Mitigation |

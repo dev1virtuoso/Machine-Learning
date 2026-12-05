@@ -55,6 +55,13 @@ The keys and shapes of each npz are documented in the docstring of
 Each template yields $P(8,2)\times 12 = 672$ pairs; the 18 training templates give
 12 096 pairs.
 
+The live demo relies on this structure: it **replays a template**, regenerating that
+template's plate offset and its camera/light/distractor variation from the collection
+seeds (`data.seed`, `data.seed + 7`), and only changes the force setpoint. A demo
+episode is therefore a genuine Tier-1 scene — same context, new force — which is why
+its in-scene readings land within 0.15 N instead of carrying the cross-context offset
+reported in §08.4.
+
 ## 4. Splits
 
 ```python
