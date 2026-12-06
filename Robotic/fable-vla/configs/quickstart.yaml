@@ -1,0 +1,91 @@
+# FABLE -- default experiment (5 sequential manipulation tasks, ~2-3 min on an M-series GPU)
+name: quickstart
+seed: 0
+device: auto
+output_dir: results
+baseline: fable
+
+model:
+  image_size: 96
+  vision_width: 32
+  feat_dim: 128
+  head_hidden: 128
+  action_dim: 3
+  chunk_size: 8
+  n_tasks: 5
+  lora_rank: 16          # maximum rank the scheduler may use
+  lora_alpha: 32.0
+  lora_scope: last       # theory-exact: only the final linear layer is adapted
+  pretrained: null       # filled in automatically (results/checkpoints/pretrained.pt)
+
+data:
+  n_tasks: 5
+  train_per_task: 512
+  val_per_task: 128
+  test_episodes: 12
+  batch_size: 32
+  image_size: 96
+  episode_len: 8
+  data_seed: 1234
+
+train:
+  epochs: 10
+  lr: 0.02
+  weight_decay: 0.0
+  beta1: 0.9
+  beta2: 0.999
+  eps: 1.0e-8
+  grad_clip: 1.0
+  device: auto
+  dtype: float32
+  log_every: 40
+  deterministic: true
+  regularizer: none
+  ewc_lambda: 50.0
+  ewc_batches: 8
+  pretrain_epochs: 8
+  pretrain_lr: 0.004
+  pretrain_samples: 256
+  pretrain_dagger_rounds: 3
+  pretrain_dagger_episodes: 48
+  dagger_rounds: 1
+  dagger_epochs: 3
+  dagger_episodes: 16
+
+scheduler:
+  enabled: true
+  budget_frac: 2.0         # eps_t = budget_frac * L_t(W_ref);  the stability/plasticity knob
+  budget_floor: 1.0e-5
+  sketch_rank: 0           # 0 = exact covariance (the layer is small); k = top-k sketch
+  check_every: 1
+  rank_ladder: [16, 8, 4, 2, 1]
+  allow_rank_reduction: true
+  gate_frequency: true
+  anchor:
+    enabled: true
+    trigger: 0.55
+    lam: 0.5
+    steps: 4
+    cooldown: 8
+    release: 0.30
+  rank_controller:
+    enabled: false           # coarse safety loop; the per-step ladder already picks ranks
+    lo: 0.30
+    hi: 0.80
+    window: 25
+    step: 1
+    min_rank: 1
+    max_rank: 16
+    cooldown: 25
+    memory_trigger: 0.90
+  memory_guard: true
+  memory_budget_mb: 0.0    # 0 -> auto from the device's total memory
+  memory_frac: 0.85
+  record_trace: true
+  budget_adapt: false
+
+eval:
+  episodes: 12
+  max_steps: 20
+  success_tol: 0.08
+  compute_loss: true

@@ -1,0 +1,92 @@
+# FABLE -- edge deployment profile (8 GiB consumer GPU)
+#
+# Differences from quickstart.yaml:
+#   * larger vision tower and 128x128 observations (a more realistic VLA front-end)
+#   * 1024 demonstrations per task
+#   * the memory guard is armed at 85% of the device budget and the rank controller
+#     is allowed to shrink the adapter when the budget is approached
+#
+# Peak footprint of this profile is dominated by the frozen backbone and the
+# activations of the vision tower; the adapter itself is 3 * m * d * 4 bytes per
+# adapted layer (24 KiB for the default head), which is why FABLE can schedule the
+# rank without ever touching the memory budget.
+name: edge8gb
+seed: 0
+device: auto
+output_dir: results
+baseline: fable
+
+model:
+  image_size: 128
+  vision_width: 48
+  feat_dim: 192
+  head_hidden: 192
+  action_dim: 3
+  chunk_size: 8
+  n_tasks: 5
+  lora_rank: 24
+  lora_alpha: 32.0
+  lora_scope: last
+  pretrained: null
+
+data:
+  n_tasks: 5
+  train_per_task: 1024
+  val_per_task: 256
+  test_episodes: 24
+  batch_size: 32
+  image_size: 128
+  episode_len: 8
+  data_seed: 1234
+
+train:
+  epochs: 12
+  lr: 0.02
+  grad_clip: 1.0
+  device: auto
+  regularizer: none
+  ewc_lambda: 50.0
+  ewc_batches: 8
+  pretrain_epochs: 10
+  pretrain_lr: 0.004
+  pretrain_samples: 384
+  pretrain_dagger_rounds: 3
+  pretrain_dagger_episodes: 64
+
+scheduler:
+  enabled: true
+  budget_frac: 2.0
+  budget_floor: 1.0e-5
+  sketch_rank: 64          # top-64 sketch keeps the gate cheap at d=192+1
+  check_every: 1
+  rank_ladder: [24, 12, 6, 3, 1]
+  allow_rank_reduction: true
+  gate_frequency: true
+  anchor:
+    enabled: true
+    trigger: 0.55
+    lam: 0.5
+    steps: 4
+    cooldown: 8
+    release: 0.30
+  rank_controller:
+    enabled: false
+    lo: 0.30
+    hi: 0.80
+    window: 40
+    step: 2
+    min_rank: 1
+    max_rank: 24
+    cooldown: 40
+    memory_trigger: 0.90
+  memory_guard: true
+  memory_budget_mb: 0.0
+  memory_frac: 0.85
+  record_trace: true
+  budget_adapt: false
+
+eval:
+  episodes: 24
+  max_steps: 24
+  success_tol: 0.08
+  compute_loss: true

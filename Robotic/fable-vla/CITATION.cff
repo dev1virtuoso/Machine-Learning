@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use FABLE in your research, please cite this repository."
+title: "FABLE: Forgetting-Aware Bound-guided LoRA Scheduling for Edge VLA Continual Adaptation"
+abstract: >-
+  FABLE turns the linear-regression forgetting identity into an online admission
+  controller for low-rank adaptation of vision-language-action policies.  At every
+  optimiser step it evaluates the exact change in every previously learned task's
+  last-layer loss, from O(d^2 + md) per-task summaries and without storing any raw
+  data, and then decides whether to commit the update, at which rank, and whether to
+  trigger a cheap subspace anchor.
+authors:
+  - family-names: "FABLE Authors"
+version: 0.1.0
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/your-org/fable-vla"
+keywords:
+  - continual learning
+  - catastrophic forgetting
+  - LoRA
+  - vision-language-action
+  - edge robotics
+  - forgetting bound

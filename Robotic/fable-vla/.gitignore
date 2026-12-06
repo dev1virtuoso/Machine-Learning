@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv*/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Project outputs
+results/
+runs/
+checkpoints/
+*.pt
+*.pth
+docs/figures/tmp/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
