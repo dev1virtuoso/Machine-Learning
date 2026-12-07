@@ -1,0 +1,68 @@
+# Fast, CPU-friendly configuration used by `make quickstart` and CI.
+# Total runtime on an Apple M2 CPU: ~6-8 minutes.
+seed: 0
+device: auto
+output_dir: runs
+
+sim:
+  horizon: 40
+  init_jitter: 0.20
+  noise: 0.0
+  dq_max: 0.06
+  kp: 0.6
+  kw: 0.5
+
+data:
+  dir: data
+  n_goals_train: 140
+  n_goals_eval: 100
+  n_source: 700
+  n_target: 240
+  eval_episodes: 48
+  seed_goal_train: 0
+  seed_goal_eval: 1000
+  seed_source: 1
+  seed_target: 2
+  seed_eval: 3
+
+model:
+  image_size: 64
+  patch_size: 8
+  d_model: 64
+  depth: 2
+  n_heads: 4
+  mlp_ratio: 4
+  text_dim: 32
+  canonical_dim: 6
+  use_target_pose: true
+  dropout: 0.05
+  lora_scope: head
+
+pretrain:
+  epochs: 14
+  batch_size: 128
+  lr: 0.003
+  weight_decay: 0.0001
+  aux_z_weight: 0.5
+  aux_xy_weight: 0.5
+  eval_every: 5
+  eval_episodes: 24
+
+adapt:
+  epochs: 16
+  batch_size: 128
+  lr_projection: 0.01
+  lr_lora: 0.006
+  lr_gripper: 0.003
+  weight_decay: 0.0001
+  aux_z_weight: 0.2
+  aux_xy_weight: 0.0
+  eval_every: 5
+  eval_episodes: 24
+
+sweep:
+  rp: [0, 1, 2, 3, 4, 6]
+  rl: [0, 1, 2, 4, 8]
+  epochs: 16
+  eval_episodes: 48
+  scope: head

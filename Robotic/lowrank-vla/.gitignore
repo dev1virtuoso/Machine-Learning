@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+
+# Experiment runs are reproducible with `make quickstart`; the small
+# theory artifacts in results/ are committed because the README links to them.
+runs/
+
+# Data caches
+data/
+*.npz
+*.pt
+*.pth

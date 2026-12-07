@@ -1,0 +1,53 @@
+# Tiny configuration for CI: a few seconds per stage, no scientific value.
+seed: 0
+device: cpu
+output_dir: runs
+
+sim:
+  horizon: 40
+  init_jitter: 0.20
+  dq_max: 0.06
+  kp: 0.6
+  kw: 0.5
+
+data:
+  dir: data
+  n_goals_train: 24
+  n_goals_eval: 12
+  n_source: 16
+  n_target: 12
+  eval_episodes: 4
+  seed_goal_train: 0
+  seed_goal_eval: 1000
+
+model:
+  image_size: 64
+  patch_size: 8
+  d_model: 32
+  depth: 1
+  n_heads: 2
+  lora_scope: head
+
+pretrain:
+  epochs: 1
+  batch_size: 32
+  lr: 0.003
+  aux_z_weight: 0.5
+  aux_xy_weight: 0.5
+  eval_every: 1
+  eval_episodes: 2
+
+adapt:
+  epochs: 1
+  batch_size: 32
+  lr_projection: 0.01
+  lr_lora: 0.005
+  eval_every: 1
+  eval_episodes: 2
+
+sweep:
+  rp: [0, 6]
+  rl: [0, 4]
+  epochs: 1
+  eval_episodes: 2
+  scope: head

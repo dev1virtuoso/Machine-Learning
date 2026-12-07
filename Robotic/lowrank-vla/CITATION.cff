@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "LowRank-VLA: action-space low-rank linearization and LoRA rank budgets for cross-embodiment adaptation"
+message: "If you use this code or the theory, please cite it as below."
+type: software
+license: MIT
+year: 2026
+authors:
+  - name: "LowRank-VLA contributors"
+repository-code: "https://github.com/your-org/lowrank-vla"
+keywords:
+  - vision-language-action
+  - cross-embodiment
+  - low-rank adaptation
+  - LoRA
+  - robot learning
+abstract: >-
+  Theory and reproducible simulation for studying how a low-rank linear action
+  projection and a LoRA residual split the burden of cross-embodiment
+  adaptation, with closed-form rank-budget and bottleneck bounds.
