@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the repository and the ICL/LoRA references listed in docs/theory.md."
+title: "ICL-LoRA Control: translating in-context linear regression into a LoRA control primitive"
+version: 0.1.0
+date-released: "2026-12-06"
+license: MIT
+type: software
+authors:
+  - name: "ICL-LoRA Control contributors"
+keywords:
+  - in-context learning
+  - linear regression
+  - low-rank adaptation
+  - LoRA
+  - vision-language-action
+  - robot learning
+  - edge inference
+abstract: >-
+  A runnable reference system that solves the implicit ridge regression induced
+  by a demonstration context, projects the solution onto a rank-r LoRA
+  manifold with reduced-rank regression, and merges the adapter into a frozen
+  action head for O(1) per-query inference.
