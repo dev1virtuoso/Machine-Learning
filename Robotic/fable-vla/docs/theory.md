@@ -272,3 +272,66 @@ on `rank(D)`, not a soft preference.
 * Kirkpatrick et al. *Elastic weight consolidation* (the regularised baseline).
 * Brohan et al. *RT-2*, Kim et al. *OpenVLA*, and the Lifelong-VLA / CORAL / PhaseLoRA
   line (the application setting).
+
+---
+
+# v0.2: from the exact identity to a deployment certificate
+
+The derivations above are the *research* statement: exact, given the registered moments.
+A deployed robot does not have the registered moments — it has samples that drift. The
+deployment certificate is the same identity plus two additions, and it is worth being
+precise about what changes.
+
+## Sketch gap: the identity becomes an interval, not a heuristic
+
+Storing `Σ_t` exactly costs `8d²` bytes (128 MiB at `d = 4096`). Instead we store the
+top-`k` eigenpairs `U, λ` **and the exact trace** `tr Σ_t`. Then
+
+```
+pred_t   = tr(D U Λ Uᵀ Dᵀ) + 2 tr(D G_tᵀ)                  exact on the retained subspace
+residual = ‖D‖₂² · (tr Σ_t − Σ_i λ_i)                        valid: Σ − UΛUᵀ is PSD, trace bounded
+upper_t  = pred_t + residual + |2 tr(D G_tᵀ)|                valid even with the sign dropped
+gap_t    = upper_t − pred_t                                  reported per task, per decision
+```
+
+The residual term is *exact in the trace*, so the discarded mass cannot hide; `gap_t` is
+an explicit width. A sketch buys memory at the cost of a reported interval, not at the
+cost of soundness. At `d = 4096, k = 64` the certificate is 4.0 MiB/task measured
+(0.5 MiB sketch + two `m×d` matrices), against 128 MiB for the dense covariance.
+
+## Distribution shift: the identity is exact for the *registered* distribution
+
+`G_t` and `Σ_t` come from the demonstrations at registration. In deployment the head's
+inputs drift, so the analytic prediction has an error
+
+```
+residual_r = measured ΔL_t − predicted ΔL_t
+```
+
+measured on labelled deployment samples (the same `(h, y)` buffer the adapter trains
+from). The **adaptive conformal** update (Gibbs & Candès 2021) maintains a quantile of
+that error:
+
+```
+q ← q + γ · (1{residual_r > q} − α),        bound_t = pred_t + q
+```
+
+* the guarantee is **long-run coverage** `≥ 1 − α` over the deployment stream, under
+  approximately exchangeable residuals — not per-update validity, and not a theorem
+  under adversarial drift;
+* before `min_residuals` measurements exist, the gate uses `upper_t` (mode `bound`)
+  rather than pretending `q = 0` is calibrated;
+* coverage is recorded every update and a sustained shortfall invalidates the
+  certificate, which stops adaptation (the robot keeps running the last adapter).
+
+## What is still not proven
+
+* The identity is a statement about **one linear layer** with frozen features. The
+  deployment adapts exactly that layer and rejects multi-layer adaptation rather than
+  approximating it.
+* It bounds **regression loss**, not task success. Success is measured separately.
+* The drift monitor (`Σ`, mean, principal angles, CUSUM) is a detector, not a bound;
+  label drift is unobservable without fresh labels and is only absorbed by the
+  conformal quantile.
+* ACI's coverage claim needs exchangeability; abrupt covariate shift makes the quantile
+  chase the error with a lag. The invalidation rule is the safety net, not a proof.

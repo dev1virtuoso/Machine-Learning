@@ -1,0 +1,16 @@
+{
+  "optimizer": {
+    "t": 128,
+    "m": {},
+    "v": {},
+    "n_skipped": 0,
+    "n_accepted": 128
+  },
+  "rank_caps": {
+    "head_out": 16
+  },
+  "delta_ranks": {
+    "head_out": 16
+  },
+  "adapter_memory_mb": 0.011810302734375
+}

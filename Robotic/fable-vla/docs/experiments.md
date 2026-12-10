@@ -154,3 +154,80 @@ built from, and the held-out set is a different draw of the same distribution.
 
 The scheduler and the certificate do not change; the two engineering knobs are the sketch
 rank (memory) and the gate check interval (latency).
+
+---
+
+# v0.2: deployment-stack measurements
+
+These numbers come from the v0.2 deployment stack on the development machine (Apple
+M-series, arm64, Python 3.13, numpy 2.5, torch 2.5 CPU). None involves a VLA checkpoint
+or a physical arm. Reproduce each with the command in the caption.
+
+## Theory calibration (research core, unchanged math)
+
+`python -m fable validate-theory --config configs/quickstart.yaml`
+
+| check | result |
+|---|---|
+| Theorem 1 predicted vs measured ΔL (3 tasks) | mean abs error **0.0038**, max **0.0106** loss units |
+| rank bound is a valid upper bound | true |
+| angle-aware geometry bound is a valid upper bound | true |
+| rank bound monotone in rank | true |
+| truncated sketch stays a valid bound | true |
+
+## Gate latency and the sync-vs-async experiment
+
+`python -m fable latency-bench --dim 4096 --rank 64 --n-tasks 5 --control-hz 20 --gate-ms 25`
+
+| quantity | value |
+|---|---|
+| gate `decide()` at `d=4096`, `m=56`, `k=64`, 5 tasks, CPU float64 | p50 **52.3 ms** / p95 56.0 / p99 57.8 |
+| storage per registered task | **4.0 MiB** (sketch 0.5 MiB + `W_ref`/`G` 3.67 MiB) vs 128 MiB dense |
+| control loop, gate deferred | **0/40** servo deadline misses, p99 tick 3.1 ms |
+| control loop, gate synchronous (25 ms injected) | **39/40** misses, p99 tick 38.0 ms |
+
+## Closed-loop deployment on the digital twin
+
+`python -m fable deploy --config configs/deploy/mock.yaml --tasks 2 --episodes 2 --eval-episodes 2 --set adaptation.calibration_episodes=2 adaptation.min_samples=32 adaptation.warmup_passes=60 adaptation.lr=0.01`
+
+| metric | value |
+|---|---|
+| ACC (final) | 0.25 |
+| forgetting | **0.00** |
+| learn ACC | 0.25 (task 0: 1.00, task 1: 0.00) |
+| gate accept / skip rate | 0.50 / 0.50 |
+| gate latency | 1.7 ms (d=129 proxy head) |
+| certificate status | active after the run |
+| audit | task 0 PASS, task 1 WARN |
+
+The interesting number is not ACC — it is that task 0 was learned to 1.00, then the
+certificate blocked half of task 1's updates and task 0 was still at 0.50 after the
+stream (no measured forgetting), while task 1 could not be learned under the remaining
+budget. That is the stability/plasticity trade-off behaving as designed
+(`scheduler.budget_frac` / `gate.budget_frac` is the knob).
+
+## Semantic-conflict benchmark (pipeline validation)
+
+`python -m fable.bench.runner --suite semantic_conflict --quick --methods fable,fable_no_gate,ewc,fixed_lora_8 --episodes 3 --seeds 0`
+
+| quantity | value |
+|---|---|
+| protocol | 3 episodes/task × 1 seed, 16 steps, α=0.05, 500 bootstrap resamples |
+| per-task 95% half-width at p=0.5 | ±0.80 (explicitly underpowered) |
+| methods' final ACC | 0.000 for all methods at this budget (tiny backbone, 2 epochs) |
+| gate-necessity verdict | `no evidence the gate pays for itself at this protocol` |
+| wall time | 19 s |
+
+This run validates the harness, the CIs and the decision logic. It does not support a
+ranking, and the report says so in its protocol block.
+
+## OpenArm kinematics (offline)
+
+`python -m pytest tests/test_robot_kinematics.py -q`
+
+| check | result |
+|---|---|
+| analytic Jacobian vs central differences | max |Δ| = **1.9e-10** |
+| FK→IK round trip, ±0.15 rad seeds, 100 random reachable targets | **100/100**, mean 4.4 iterations |
+| unreachable / near-singular target | `ok=False`, finite output, no NaN |
+| IK in the mock twin closed loop | residual ≤ 1e-5 m |

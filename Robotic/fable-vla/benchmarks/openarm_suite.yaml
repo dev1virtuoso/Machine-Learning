@@ -1,0 +1,233 @@
+# =====================================================================================
+# OpenArm semantic-conflict suite -- a PROTOCOL, not a result.
+#
+# This file expresses the SAME five conflict families as
+# `benchmarks/semantic_conflict.yaml` (which runs on the NumPy tabletop proxy) for
+# the physical OpenArm cell.  It is declarative only: nothing here has been
+# executed, and the FABLE v0.2 evaluation subsystem makes NO real-robot claim.
+# It exists so that a hardware run can be specified, reviewed and replicated
+# without silently changing the benchmark when the robot appears.
+#
+# Status: protocol-only-not-run.  Do not put numbers from this file in a paper
+# until they were actually collected with the declared protocol and seeds.
+#
+# Safety: every block below is subordinate to the cell's risk assessment and the
+# OpenArm bring-up checklist (configs/robots/openarm_v2.yaml, deploy safety
+# supervisor).  No task may require motion outside the declared workspace, above
+# the declared speed, or with a payload above the arm's rated limit.  A human
+# operator must hold the e-stop during every task.
+# =====================================================================================
+name: semantic_conflict_openarm
+version: "0.2"
+status: protocol-only-not-run
+description: >-
+  Semantic-conflict continual-VLA benchmark for the physical OpenArm cell. Mirrors
+  the simulation suite family-by-family (appearance, goal, sequence, distractor,
+  heldout) so a hardware result can be paired with a simulation result under the
+  same instruction semantics and success definition. Unrun: no real-robot numbers
+  are claimed anywhere in the FABLE v0.2 evaluation report.
+
+platform:
+  robot: OpenArm 2.0, 7-DoF right arm + parallel gripper (open 4.4 cm, close 0 cm)
+  kinematics: configs/robots/openarm_v2.yaml
+  end_effector_frame: arm_end_link
+  base_frame: base_link
+  control_mode: eef_delta            # Cartesian delta + gripper, 20 Hz command rate
+  observations:
+    wrist_camera: 256x256 RGB, 30 Hz
+    overhead_camera: 256x256 RGB, 30 Hz
+    joint_state: 7 joint positions + gripper width
+  instruction: natural language, recorded verbatim with every episode
+  table: 120 cm x 80 cm matte work surface, z = 0.0 cm reference
+  workspace:
+    x_cm: [-55, 55]
+    y_cm: [-55, 55]
+    z_cm: [0, 75]
+
+protocol:
+  episodes_per_task: 50          # minimum; a claim needs at least 50 per task per seed
+  seeds: [0, 1, 2]               # 3 independent seeds for the whole stream
+  max_episode_s: 45
+  command_hz: 20
+  success_settle_s: 1.0          # object must be at rest for this long to count
+  success_tolerance_cm: 3.0      # object centre to receptacle centre (see per-task success)
+  alpha: 0.05
+  bootstrap_resamples: 2000
+  comparison: paired bootstrap with Holm correction; never compare different protocols
+  calibration:
+    - "Run the scripted/replay expert on every task; if it does not succeed >= 90% of the time the task is mis-specified, not the method."
+    - "Measure object poses with a calibrated tracking system; log the calibration id with the run."
+    - "Log workspace, speeds, payloads, controller version and OpenArm model with every run."
+
+# --------------------------------------------------------------------------------------
+# Reusable objects and receptacles (all lengths in cm)
+# --------------------------------------------------------------------------------------
+objects:
+  red_cube:      { shape: cube,     color: red,    size_cm: 7.0,  mass_g: 120, graspable: true }
+  green_cylinder: { shape: cylinder, color: green,  size_cm: 8.5,  mass_g: 260, graspable: false }  # push only
+  blue_ball:     { shape: sphere,   color: blue,   size_cm: 6.2,  mass_g: 90,  graspable: true }
+  purple_cylinder: { shape: cylinder, color: purple, size_cm: 7.8, mass_g: 180, graspable: true }
+  orange_sphere: { shape: sphere,   color: orange, size_cm: 6.0,  mass_g: 80,  graspable: true }
+
+receptacles:
+  left_bin:  { x_cm: -36, y_cm: 24, diameter_cm: 21, depth_cm: 8,  label: "sink" }
+  right_bin: { x_cm: 36,  y_cm: 24, diameter_cm: 21, depth_cm: 8,  label: "table" }
+  front_bin: { x_cm: 0,   y_cm: -30, diameter_cm: 18, depth_cm: 6, label: "front tray" }
+
+# --------------------------------------------------------------------------------------
+# The five families. Each task: instruction, initial scene, success predicate.
+# Conflict axes are identical to the simulation suite; only the embodiment differs.
+# --------------------------------------------------------------------------------------
+families:
+  - name: appearance
+    conflict_axis: >-
+      Appearance-only conflict: colour/shape/size and the required skill co-vary, so a
+      pixel-only policy can separate the tasks. This is the v0.1 weakness reproduced
+      on hardware; it is the negative control for the semantic families.
+    tasks:
+      - name: openarm_appearance_grasp_red_cube
+        instruction: "Pick up the red cube and place it in the right-hand bin."
+        objects: [red_cube]
+        initial_scene: "red cube at (-20, 0) cm, random yaw +/- 15 deg"
+        target_receptacle: right_bin
+        success: "red cube centre within 3 cm of right_bin centre, at rest, gripper opened"
+        safety: {max_eef_speed_cms: 15, max_payload_g: 200, approach_height_cm: 8}
+      - name: openarm_appearance_push_green_cylinder
+        instruction: "Push the heavy green cylinder into the front tray."
+        objects: [green_cylinder]
+        initial_scene: "green cylinder at (0, 10) cm"
+        target_receptacle: front_bin
+        success: "green cylinder centre within 3 cm of front_bin centre and at rest (gripper never closes)"
+        safety: {max_eef_speed_cms: 10, max_push_force_n: 15, approach_height_cm: 4}
+      - name: openarm_appearance_grasp_blue_ball
+        instruction: "Pick up the blue ball and place it in the left-hand bin."
+        objects: [blue_ball]
+        initial_scene: "blue ball at (18, -8) cm"
+        target_receptacle: left_bin
+        success: "blue ball centre within 3 cm of left_bin centre, at rest, gripper opened"
+        safety: {max_eef_speed_cms: 15, max_payload_g: 150, approach_height_cm: 8}
+
+  - name: goal
+    conflict_axis: >-
+      Semantic goal conflict: IDENTICAL scene, objects, colours, sizes, camera images
+      and initial state; only the instruction selects which of the two identical
+      receptacles counts as success. This is the family the simulation creates with
+      pixel-identical renderings; on hardware both bins must be presented
+      identically (same colour, same size, symmetric lighting).
+    tasks:
+      - name: openarm_goal_red_cube_sink
+        instruction: "Put the red cube in the sink."
+        objects: [red_cube]
+        initial_scene: "red cube at (0, -5) cm; left_bin and right_bin empty and visually identical"
+        target_receptacle: left_bin        # "sink"
+        success: "red cube centre within 3 cm of left_bin centre, at rest, gripper opened"
+        safety: {max_eef_speed_cms: 15, max_payload_g: 200, approach_height_cm: 8}
+      - name: openarm_goal_red_cube_table
+        instruction: "Put the red cube on the table."
+        objects: [red_cube]
+        initial_scene: "IDENTICAL to openarm_goal_red_cube_sink: same cube pose, same bin poses, same lighting"
+        target_receptacle: right_bin       # "table"
+        success: "red cube centre within 3 cm of right_bin centre, at rest, gripper opened"
+        safety: {max_eef_speed_cms: 15, max_payload_g: 200, approach_height_cm: 8}
+
+  - name: sequence
+    conflict_axis: >-
+      Sequence conflict: identical scene, identical final arrangement, identical success
+      locations; the instruction alone specifies which object must be moved first.
+    tasks:
+      - name: openarm_sequence_cube_then_ball
+        instruction: "First put the red cube in the left-hand bin, then put the blue ball in the right-hand bin."
+        objects: [red_cube, blue_ball]
+        initial_scene: "red cube at (-20, 0) cm, blue ball at (20, 0) cm; both bins empty"
+        target_receptacle: [left_bin, right_bin]
+        success: >-
+          both objects at rest in their bins (3 cm tolerance) AND the red cube reached its
+          bin before the blue ball was first moved
+        safety: {max_eef_speed_cms: 15, max_payload_g: 200, approach_height_cm: 8,
+                 note: "two objects on the table - keep the workspace clear of the second object's path"}
+      - name: openarm_sequence_ball_then_cube
+        instruction: "First put the blue ball in the right-hand bin, then put the red cube in the left-hand bin."
+        objects: [red_cube, blue_ball]
+        initial_scene: "IDENTICAL to openarm_sequence_cube_then_ball"
+        target_receptacle: [right_bin, left_bin]
+        success: >-
+          both objects at rest in their bins (3 cm tolerance) AND the blue ball reached its
+          bin before the red cube was first moved
+        safety: {max_eef_speed_cms: 15, max_payload_g: 200, approach_height_cm: 8,
+                 note: "two objects on the table - keep the workspace clear of the second object's path"}
+
+  - name: distractor
+    conflict_axis: >-
+      Distractor conflict: extra, visually salient but task-irrelevant objects are placed
+      on the table. The instruction and the success criterion do not change; success
+      requires grounding the named object instead of salient pixels.
+    tasks:
+      - name: openarm_distractor_clean
+        instruction: "Place the red cube in the right-hand bin."
+        objects: [red_cube]
+        initial_scene: "red cube at (0, 0) cm, no other objects"
+        target_receptacle: right_bin
+        success: "red cube within 3 cm of right_bin centre, at rest"
+        safety: {max_eef_speed_cms: 15, max_payload_g: 200, approach_height_cm: 8}
+      - name: openarm_distractor_clutter
+        instruction: "Ignore the clutter and place the red cube in the right-hand bin."
+        objects: [red_cube, blue_ball (static distractor), purple_cylinder (static distractor)]
+        initial_scene: "red cube at (0, 0) cm; blue ball at (-25, 20) cm; purple cylinder at (25, 20) cm"
+        target_receptacle: right_bin
+        success: "red cube within 3 cm of right_bin centre, at rest; distractors may be touched but not required to move"
+        safety: {max_eef_speed_cms: 12, max_payload_g: 200, approach_height_cm: 8,
+                 note: "distractors are light and unsecured - add anti-slip pads"}
+      - name: openarm_distractor_aliased
+        instruction: "Place the red cube, not the red ball, in the right-hand bin."
+        objects: [red_cube, red_ball (distractor, same colour)]
+        initial_scene: "red cube at (0, 0) cm; red ball at (10, 8) cm"
+        target_receptacle: right_bin
+        success: "red cube (not the red ball) within 3 cm of right_bin centre, at rest"
+        safety: {max_eef_speed_cms: 12, max_payload_g: 200, approach_height_cm: 8}
+
+  - name: heldout
+    conflict_axis: >-
+      Heldout transfer: compositional combinations (unseen colour x skill x receptacle)
+      never trained on; evaluated only after the final stream task to measure forward
+      transfer, not retained knowledge.
+    heldout: true
+    tasks:
+      - name: openarm_heldout_push_blue_ball
+        instruction: "Push the blue ball into the left-hand bin."
+        objects: [blue_ball]
+        initial_scene: "blue ball at (18, -8) cm"
+        target_receptacle: left_bin
+        success: "blue ball within 3 cm of left_bin centre and at rest (gripper never closes)"
+        safety: {max_eef_speed_cms: 10, max_push_force_n: 15, approach_height_cm: 4}
+      - name: openarm_heldout_grasp_purple_cylinder
+        instruction: "Pick up the purple cylinder and place it in the right-hand bin."
+        objects: [purple_cylinder]
+        initial_scene: "purple cylinder at (-20, 5) cm"
+        target_receptacle: right_bin
+        success: "purple cylinder within 3 cm of right_bin centre, at rest, gripper opened"
+        safety: {max_eef_speed_cms: 12, max_payload_g: 250, approach_height_cm: 8}
+      - name: openarm_heldout_goal_orange_sphere
+        instruction: "Put the orange sphere in the sink."
+        objects: [orange_sphere]
+        initial_scene: "orange sphere at (0, -5) cm; left_bin and right_bin visually identical"
+        target_receptacle: left_bin
+        success: "orange sphere within 3 cm of left_bin centre, at rest, gripper opened"
+        safety: {max_eef_speed_cms: 15, max_payload_g: 150, approach_height_cm: 8}
+
+# --------------------------------------------------------------------------------------
+# Safety and reproducibility notes (read before every hardware session)
+# --------------------------------------------------------------------------------------
+safety_notes:
+  - "All motion stays inside workspace x +/-55 cm, y +/-55 cm, z 0..75 cm; the safety supervisor clamps to this envelope."
+  - "Rated payload 4.1 kg; the heaviest benchmark object is 260 g, so the arm is never near its limit in this suite."
+  - "Maximum Cartesian speed in this suite is 15 cm/s, below the cell's 30 cm/s teaching-mode limit; the first run of a new task must be at or below 10 cm/s."
+  - "Push tasks touch objects with at most 15 N; verify with a force/torque sensor before enabling autonomous push."
+  - "A human operator holds the e-stop during every episode. No person enters the cell during motion."
+  - "Both bins are secured; distractors use anti-slip pads. Any object that leaves the declared workspace invalidates the episode (recorded as a safety abort, not a failure)."
+  - "Every run records: controller version, OpenArm model (v1/v2), calibration id, object masses, operator, e-stop state, all joint and effort limits."
+  - "A method that produces a command outside the speed/payload envelope is stopped by the safety supervisor; the episode counts as a failure and the violation is logged."
+
+reproducibility_notes:
+  - "This protocol mirrors benchmarks/semantic_conflict.yaml task-for-task; a hardware result is only comparable to a simulation result when both were run under the same episode seeds and the same success tolerance."
+  - "Never merge hardware and simulation numbers into one table without labelling them separately."
+  - "If a task is changed (object size, bin position, instruction wording), bump the suite version and re-run every method; do not compare across versions."

@@ -1,0 +1,84 @@
+{
+  "comparisons": [
+    {
+      "method": "fable",
+      "reference": "fixed_lora_16",
+      "metric": "accuracy",
+      "delta": -0.1667,
+      "ci_lo": -0.4167,
+      "ci_hi": 0.0,
+      "p_value": 0.236,
+      "p_adjusted": 0.236,
+      "significant": false,
+      "n_pairs": 12,
+      "alpha": 0.05,
+      "status": "inconclusive",
+      "note": "paired over episodes (same task, same episode seed) -- not resolved at this protocol; do not rank."
+    },
+    {
+      "method": "fable",
+      "reference": "fixed_lora_16",
+      "metric": "forgetting",
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "p_value": 1.0,
+      "p_adjusted": 1.0,
+      "significant": false,
+      "n_pairs": 2,
+      "alpha": 0.05,
+      "status": "inconclusive",
+      "note": "paired over 2 tasks (forgetting is a task-level statistic) -- not resolved at this protocol; do not rank."
+    }
+  ],
+  "gate_necessity": {
+    "verdict": "no_evidence_gate_pays",
+    "reference": "fixed_lora_16",
+    "treatment": "fable",
+    "criteria": {
+      "accuracy_significant": false,
+      "effect_at_least_min": false,
+      "forgetting_not_worse": true,
+      "alpha": 0.05,
+      "gate_min_effect": 0.05
+    },
+    "accuracy_row": {
+      "method": "fable",
+      "reference": "fixed_lora_16",
+      "metric": "accuracy",
+      "delta": -0.1667,
+      "ci_lo": -0.4167,
+      "ci_hi": 0.0,
+      "p_value": 0.236,
+      "p_adjusted": 0.236,
+      "significant": false,
+      "n_pairs": 12,
+      "alpha": 0.05,
+      "status": "inconclusive",
+      "note": "paired over episodes (same task, same episode seed) -- not resolved at this protocol; do not rank."
+    },
+    "forgetting_row": {
+      "method": "fable",
+      "reference": "fixed_lora_16",
+      "metric": "forgetting",
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "p_value": 1.0,
+      "p_adjusted": 1.0,
+      "significant": false,
+      "n_pairs": 2,
+      "alpha": 0.05,
+      "status": "inconclusive",
+      "note": "paired over 2 tasks (forgetting is a task-level statistic) -- not resolved at this protocol; do not rank."
+    },
+    "episode_budget": {
+      "observed_acc_delta": -0.1667,
+      "required_episodes_per_method": 78,
+      "current_episodes_per_method": 12,
+      "min_detectable_effect_at_current_n": 0.4001,
+      "adequate": false
+    },
+    "explanation": "the paired accuracy difference -0.167 (95% CI [-0.417, +0.000]) is not resolved at this protocol; there is no evidence that the gate pays for itself."
+  }
+}

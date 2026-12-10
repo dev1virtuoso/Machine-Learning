@@ -1,0 +1,84 @@
+# OpenArm 1.0 — right arm kinematic model.
+#
+# Transcribed from `openarm_description` assets/arm/openarm_v1.0 (Apache-2.0,
+# Enactic Inc.).  v1.0 differs from v2.0 in its axes, joint-2 range and its
+# base offsets; keep the two model files separate rather than "fixing" one.
+#
+# ROS 2 joint names are produced as <joint_prefix><ros_suffix>, with
+# joint_prefix = "openarm_right_" (or "openarm_left_").
+
+name: openarm_v1
+dof: 7
+base_frame: base_link
+eef_frame: arm_end_link
+source: "enactic/openarm_description @ assets/arm/openarm_v1.0 (Apache-2.0)"
+
+joints:
+  - name: joint1
+    ros_suffix: joint1
+    parent: base_link
+    child: link1
+    origin: { x: 0.0, y: 0.0, z: 0.0625, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, 0.0, 1.0]
+    limit: { lower: -1.396263, upper: 3.490659, velocity: 16.754666, effort: 40.0 }
+  - name: joint2
+    ros_suffix: joint2
+    parent: link1
+    child: link2
+    origin: { x: 0.0, y: 0.0, z: 0.06, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [-1.0, 0.0, 0.0]
+    limit: { lower: -1.745329, upper: 1.745329, velocity: 16.754666, effort: 40.0 }
+  - name: joint3
+    ros_suffix: joint3
+    parent: link2
+    child: link3
+    origin: { x: 0.0, y: 0.0, z: 0.06625, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, 0.0, 1.0]
+    limit: { lower: -1.570796, upper: 1.570796, velocity: 5.445426, effort: 27.0 }
+  - name: joint4
+    ros_suffix: joint4
+    parent: link3
+    child: link4
+    origin: { x: 0.0, y: 0.0, z: 0.15375, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, 1.0, 0.0]
+    limit: { lower: 0.0, upper: 2.443461, velocity: 5.445426, effort: 27.0 }
+  - name: joint5
+    ros_suffix: joint5
+    parent: link4
+    child: link5
+    origin: { x: 0.0, y: 0.0, z: 0.0955, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, 0.0, 1.0]
+    limit: { lower: -1.570796, upper: 1.570796, velocity: 20.943946, effort: 7.0 }
+  - name: joint6
+    ros_suffix: joint6
+    parent: link5
+    child: link6
+    origin: { x: 0.0, y: 0.0, z: 0.1205, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [1.0, 0.0, 0.0]
+    limit: { lower: -0.785398, upper: 0.785398, velocity: 20.943946, effort: 7.0 }
+  - name: joint7
+    ros_suffix: joint7
+    parent: link6
+    child: link7
+    origin: { x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, 1.0, 0.0]
+    limit: { lower: -1.570796, upper: 1.570796, velocity: 20.943946, effort: 7.0 }
+
+nominal_posture: [0.0, 0.4, 0.0, 1.0, 0.0, 0.0, 0.0]
+
+gripper:
+  ros_suffix: finger_joint1
+  mimic_suffix: finger_joint2
+  open_m: 0.044
+  closed_m: 0.0
+  limit: { lower: -0.7854, upper: 0.0, velocity: 5.0, effort: 7.0 }
+  normalised_lower: -0.7854
+  normalised_upper: 0.0
+
+workspace:
+  min: [-0.55, -0.55, -0.05]
+  max: [0.55, 0.55, 0.75]
+  table_z: -0.02
+
+payload_kg: 4.1
+payload_peak_kg: 6.0

@@ -1,0 +1,25 @@
+{"event":"task_begin","task":0,"instruction":"Pick the red cube and place it in the top-right bin.","wall_ns":1796738831892442000}
+{"event":"task_registered","task":0,"certificate_id":"f6e897288a946a32","ref_loss":32.64063633913383,"budget":32.64063633913383,"n_samples":64,"wall_ns":1796738833512477000}
+{"event":"loop_event","tick":0,"timestamp_ns":450693148816375,"from":"idle","to":"armed","reason":"run","wall_ns":1796738834256690000}
+{"event":"loop_event","tick":0,"timestamp_ns":450693155124125,"from":"armed","to":"running","reason":"armed","wall_ns":1796738834262999000}
+{"event":"loop_event","tick":200,"timestamp_ns":450697144680791,"from":"idle","to":"armed","reason":"run","wall_ns":1796738838252977000}
+{"event":"loop_event","tick":200,"timestamp_ns":450697150662958,"from":"armed","to":"running","reason":"armed","wall_ns":1796738838258963000}
+{"event":"loop_event","tick":400,"timestamp_ns":450701151428291,"from":"idle","to":"armed","reason":"run","wall_ns":1796738842260064000}
+{"event":"loop_event","tick":400,"timestamp_ns":450701161172458,"from":"armed","to":"running","reason":"armed","wall_ns":1796738842269811000}
+{"event":"loop_event","tick":600,"timestamp_ns":450705142955000,"from":"idle","to":"armed","reason":"run","wall_ns":1796738846251848000}
+{"event":"loop_event","tick":600,"timestamp_ns":450705150511333,"from":"armed","to":"running","reason":"armed","wall_ns":1796738846259405000}
+{"event":"task_begin","task":1,"instruction":"Pick the blue ball and place it in the bottom-left bin.","wall_ns":1796738850243126000}
+{"event":"task_registered","task":1,"certificate_id":"fc72dab79f8386b2","ref_loss":5.974576197693967,"budget":5.974576197693967,"n_samples":64,"wall_ns":1796738851938153000}
+{"event":"loop_event","tick":800,"timestamp_ns":450710978977125,"from":"idle","to":"armed","reason":"run","wall_ns":1796738852088152000}
+{"event":"loop_event","tick":800,"timestamp_ns":450710984701750,"from":"armed","to":"running","reason":"armed","wall_ns":1796738852093877000}
+{"event":"loop_event","tick":1000,"timestamp_ns":450714983843541,"from":"idle","to":"armed","reason":"run","wall_ns":1796738856093165000}
+{"event":"loop_event","tick":1000,"timestamp_ns":450714990023041,"from":"armed","to":"running","reason":"armed","wall_ns":1796738856099347000}
+{"event":"loop_event","tick":1200,"timestamp_ns":450718994595000,"from":"idle","to":"armed","reason":"run","wall_ns":1796738860104038000}
+{"event":"loop_event","tick":1200,"timestamp_ns":450719001609708,"from":"armed","to":"running","reason":"armed","wall_ns":1796738860111048000}
+{"event":"loop_event","tick":1400,"timestamp_ns":450722984108208,"from":"idle","to":"armed","reason":"run","wall_ns":1796738864093639000}
+{"event":"loop_event","tick":1400,"timestamp_ns":450722989789083,"from":"armed","to":"running","reason":"armed","wall_ns":1796738864099320000}
+{"event":"loop_event","tick":1600,"timestamp_ns":450726977035916,"from":"idle","to":"armed","reason":"run","wall_ns":1796738868086644000}
+{"event":"loop_event","tick":1600,"timestamp_ns":450726982362666,"from":"armed","to":"running","reason":"armed","wall_ns":1796738868091969000}
+{"event":"loop_event","tick":1800,"timestamp_ns":450730970684208,"from":"idle","to":"armed","reason":"run","wall_ns":1796738872080354000}
+{"event":"loop_event","tick":1800,"timestamp_ns":450730978052541,"from":"armed","to":"running","reason":"armed","wall_ns":1796738872087728000}
+{"event":"conformal_update","q":0.008,"coverage":0.0,"status":"uncalibrated","alpha":0.2,"residuals":{"0":30.387796674942017},"wall_ns":1796738876077430000}

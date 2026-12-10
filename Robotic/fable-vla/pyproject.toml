@@ -4,13 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fable-vla"
-version = "0.1.0"
-description = "FABLE: Forgetting-Aware Bound-guided LoRA scheduling for edge VLA continual adaptation"
+version = "0.2.0"
+description = "FABLE: certified continual adaptation of VLA action heads on real robot arms (OpenArm)"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "FABLE Authors" }]
-keywords = ["continual-learning", "VLA", "LoRA", "edge-robotics", "forgetting-bound", "catastrophic-forgetting"]
+keywords = [
+    "continual-learning",
+    "VLA",
+    "LoRA",
+    "edge-robotics",
+    "forgetting-bound",
+    "conformal-prediction",
+    "openarm",
+    "robot-learning",
+]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -27,7 +36,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Real VLA backbones (OpenVLA / SmolVLA / pi0 through transformers).
+hf = ["transformers>=4.45", "accelerate>=0.30", "safetensors>=0.4"]
+# LeRobot policies (SmolVLA, pi0) and datasets.
+lerobot = ["lerobot>=0.3"]
 dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.1"]
+plot = ["matplotlib>=3.6"]
+# ROS 2 is not installable from PyPI; see docs/OPENARM.md for the apt/colcon setup.
 
 [project.scripts]
 fable = "fable.cli:main"
@@ -43,8 +58,20 @@ include = ["fable*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-markers = ["slow: long running end-to-end tests"]
+markers = [
+    "slow: long running end-to-end tests",
+    "hardware: requires a physical robot (never runs in CI)",
+    "gpu: requires a CUDA/MPS device",
+]
 
 [tool.ruff]
 line-length = 110
 target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "UP006", "UP007", "UP035", "B008"]
+
+[tool.coverage.run]
+source = ["fable"]
+omit = ["*/tests/*"]

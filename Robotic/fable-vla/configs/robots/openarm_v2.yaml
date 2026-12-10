@@ -1,0 +1,101 @@
+# OpenArm 2.0 — right arm kinematic model.
+#
+# Joint origins, axes and limits are transcribed from the upstream
+# `openarm_description` package (assets/arm/openarm_v2.0/config/joint/*.yaml,
+# Apache-2.0, Enactic Inc.).  They are duplicated here so that FABLE can run
+# forward/inverse kinematics with no ROS 2 installation — useful for desk-side
+# development and for the mock backend — and so that a deployment pins exactly
+# which kinematic model it was validated against.
+#
+# !! Verify before first hardware run !!
+#   python -m fable robot-check --robot openarm --config configs/robots/openarm_v2.yaml
+# compares this model's FK against /joint_states + TF on the real controller and
+# fails loudly if the URDF you built differs from the one transcribed here.
+#
+# ROS 2 joint names are produced at runtime as  <joint_prefix><ros_suffix>  with
+# joint_prefix = "openarm_right_" (or "openarm_left_") from the deployment config.
+
+name: openarm_v2
+dof: 7
+base_frame: base_link
+eef_frame: arm_end_link
+source: "enactic/openarm_description @ assets/arm/openarm_v2.0 (Apache-2.0)"
+
+joints:
+  - name: joint1
+    ros_suffix: joint1
+    parent: base_link
+    child: link1
+    origin: { x: 0.0, y: -0.0625, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, -1.0, 0.0]
+    limit: { lower: -1.3963, upper: 3.4907, velocity: 16.755, effort: 40.0 }
+  - name: joint2
+    ros_suffix: joint2
+    parent: link1
+    child: link2
+    origin: { x: 0.0, y: -0.06, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [-1.0, 0.0, 0.0]
+    limit: { lower: -0.17453, upper: 3.3161, velocity: 16.755, effort: 40.0 }
+  - name: joint3
+    ros_suffix: joint3
+    parent: link2
+    child: link3
+    origin: { x: 0.0, y: 0.0, z: -0.06625, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, 0.0, -1.0]
+    limit: { lower: -1.5708, upper: 1.5708, velocity: 5.4454, effort: 27.0 }
+  - name: joint4
+    ros_suffix: joint4
+    parent: link3
+    child: link4
+    origin: { x: 0.0, y: 0.0, z: -0.15375, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, -1.0, 0.0]
+    limit: { lower: 0.0, upper: 2.4435, velocity: 5.4454, effort: 27.0 }
+  - name: joint5
+    ros_suffix: joint5
+    parent: link4
+    child: link5
+    origin: { x: 0.0, y: 0.0, z: -0.0955, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, 0.0, -1.0]
+    limit: { lower: -1.5708, upper: 1.5708, velocity: 20.944, effort: 7.0 }
+  - name: joint6
+    ros_suffix: joint6
+    parent: link5
+    child: link6
+    origin: { x: 0.0, y: 0.0, z: -0.1205, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [0.0, 1.0, 0.0]
+    limit: { lower: -0.7854, upper: 0.7854, velocity: 20.944, effort: 7.0 }
+  - name: joint7
+    ros_suffix: joint7
+    parent: link6
+    child: link7
+    origin: { x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0 }
+    axis: [1.0, 0.0, 0.0]
+    limit: { lower: -1.5708, upper: 1.5708, velocity: 20.944, effort: 7.0 }
+
+# A mid-range posture used as the null-space bias of the IK solver (keeps the
+# elbow out of the singular fully-extended configuration) and as the safe hold
+# pose.  It is inside every joint limit by a comfortable margin.
+nominal_posture: [0.0, 0.6, 0.0, 1.0, 0.0, 0.0, 0.0]
+
+gripper:
+  # openarm_description/assets/end_effector/pinch_gripper: two coupled fingers,
+  # finger_joint2 mimics finger_joint1 (multiplier 1, offset 0).
+  ros_suffix: finger_joint1
+  mimic_suffix: finger_joint2
+  open_m: 0.044          # fully open finger separation, metres
+  closed_m: 0.0
+  limit: { lower: -0.7854, upper: 0.0, velocity: 5.0, effort: 7.0 }
+  # Normalised gripper command g in [0, 1] maps to joint angle  g * lower_limit.
+  normalised_lower: -0.7854
+  normalised_upper: 0.0
+
+# Conservative Cartesian envelope for the right arm mounted at the table edge.
+# The supervisor rejects (and clamps) commands outside this box.  Adjust to your
+# cell after `fable robot-check --envelope-sweep`.
+workspace:
+  min: [-0.55, -0.55, -0.05]
+  max: [0.55, 0.55, 0.75]
+  table_z: -0.02
+
+payload_kg: 4.1
+payload_peak_kg: 6.0

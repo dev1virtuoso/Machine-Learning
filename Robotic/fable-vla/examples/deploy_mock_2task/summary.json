@@ -1,0 +1,198 @@
+{
+  "run_dir": "runs/mock-deploy/mock-deploy-20261208-220711",
+  "tasks": [
+    {
+      "task_index": 0,
+      "name": "grasp_red_cube",
+      "instruction": "Pick the red cube and place it in the top-right bin.",
+      "episodes": 2,
+      "success": 1.0,
+      "success_ci95": [
+        0.3424,
+        1.0
+      ],
+      "mean_episode_ticks": 200.0,
+      "ref_loss": 32.64063634,
+      "budget": 32.64063634,
+      "certificate_id": "f6e897288a946a32",
+      "certificate_status": "active",
+      "gate": {
+        "proposals": 68,
+        "accepted": 68,
+        "skipped": 0,
+        "throttled": 0,
+        "projected": 0,
+        "accept_rate": 1.0,
+        "skip_rate": 0.0,
+        "throttle_rate": 0.0,
+        "last_elapsed_ms": 0.3705
+      },
+      "adaptations": {
+        "accepted": 68,
+        "skipped": 0,
+        "published": 68
+      },
+      "audit": null,
+      "failure_reason": "",
+      "wall_s": 18.35
+    },
+    {
+      "task_index": 1,
+      "name": "grasp_blue_ball",
+      "instruction": "Pick the blue ball and place it in the bottom-left bin.",
+      "episodes": 2,
+      "success": 0.0,
+      "success_ci95": [
+        0.0,
+        0.6576
+      ],
+      "mean_episode_ticks": 200.0,
+      "ref_loss": 5.9745762,
+      "budget": 5.9745762,
+      "certificate_id": "fc72dab79f8386b2",
+      "certificate_status": "active",
+      "gate": {
+        "proposals": 136,
+        "accepted": 68,
+        "skipped": 68,
+        "throttled": 0,
+        "projected": 68,
+        "accept_rate": 0.5,
+        "skip_rate": 0.5,
+        "throttle_rate": 0.0,
+        "last_elapsed_ms": 2.216
+      },
+      "adaptations": {
+        "accepted": 68,
+        "skipped": 68,
+        "published": 68
+      },
+      "audit": {
+        "tasks": [
+          {
+            "task_id": 0,
+            "pred": -31.707864804655145,
+            "upper": 101.37928581770453,
+            "bound": 101.37928581770453,
+            "measured": -1.3200681297131294,
+            "error": 102.69935394741766,
+            "abs_error": 102.69935394741766,
+            "rel_error": 77.79852542136274,
+            "covered": true,
+            "verdict": "WARN"
+          }
+        ],
+        "coverage": 1.0,
+        "mean_abs_error": 102.69935394741766,
+        "max_abs_error": 102.69935394741766,
+        "verdict": "WARN",
+        "alpha": 0.2,
+        "n": 1
+      },
+      "failure_reason": "",
+      "wall_s": 25.85
+    }
+  ],
+  "acc_matrix": [
+    [
+      0.5,
+      null
+    ],
+    [
+      0.5,
+      0.0
+    ]
+  ],
+  "success_matrix": [
+    [
+      0.5,
+      null
+    ],
+    [
+      0.5,
+      0.0
+    ]
+  ],
+  "summary": {
+    "acc": 0.25,
+    "forgetting": 0.0,
+    "learn_acc": 0.25,
+    "composite": 0.25,
+    "n_tasks": 2,
+    "gate": {
+      "proposals": 136,
+      "accepted": 68,
+      "skipped": 68,
+      "throttled": 0,
+      "projected": 68,
+      "accept_rate": 0.5,
+      "skip_rate": 0.5,
+      "throttle_rate": 0.0,
+      "last_elapsed_ms": 2.216
+    },
+    "certificate": {
+      "n_tasks": 1,
+      "per_task": [
+        {
+          "task_id": 0,
+          "layer": "head_out",
+          "dim": 129,
+          "rank": 32,
+          "storage_dtype": "float32",
+          "sketch_bytes": 16648,
+          "aux_bytes": 49536,
+          "total_bytes": 66184,
+          "dense_covariance_bytes": 133128,
+          "ratio": 7.9966362325804905
+        }
+      ],
+      "sketch_bytes": 16648,
+      "aux_bytes": 49536,
+      "total_bytes": 66184,
+      "dense_covariance_bytes": 133128,
+      "compression_ratio": 7.9966362325804905,
+      "total_compression_ratio": 2.01148313791853
+    },
+    "adaptation": {
+      "enabled": true,
+      "mode": "gated",
+      "task": 1,
+      "step": 136,
+      "accepted": 68,
+      "skipped": 68,
+      "published": 68,
+      "violations": 0,
+      "samples": 128,
+      "certificate_id": "ab449482c8950b15",
+      "certificate_status": "active",
+      "gate": {
+        "proposals": 136,
+        "accepted": 68,
+        "skipped": 68,
+        "throttled": 0,
+        "projected": 68,
+        "accept_rate": 0.5,
+        "skip_rate": 0.5,
+        "throttle_rate": 0.0,
+        "last_elapsed_ms": 2.216
+      },
+      "last": {
+        "step": 136,
+        "accepted": false,
+        "loss": 0.13724299,
+        "grad_norm": 0.971723,
+        "rank": 0,
+        "step_scale": 0.0,
+        "utilisation": 3.105922,
+        "reason": "budget",
+        "gate_ms": 2.7342,
+        "version": 68,
+        "residuals": {}
+      }
+    },
+    "state": "ok"
+  },
+  "started_ns": 450690511587916,
+  "elapsed_s": 44.2,
+  "certificate_path": "runs/mock-deploy/certificate.json"
+}

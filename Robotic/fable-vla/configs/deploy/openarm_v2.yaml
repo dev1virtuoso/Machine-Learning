@@ -1,0 +1,158 @@
+# FABLE deployment on an OpenArm 2.0 (7-DoF, ROS 2 + ros2_control).
+#
+#   # 1. bring up the arm (real hardware; see docs/OPENARM.md)
+#   ros2 launch openarm_bringup openarm.bimanual.launch.py \
+#       arm_type:=v2.0 use_fake_hardware:=false right_can_interface:=can0
+#   # 2. verify the whole stack without moving anything
+#   python -m fable preflight --config configs/deploy/openarm_v2.yaml
+#   python -m fable robot-check --config configs/deploy/openarm_v2.yaml       # dry run
+#   python -m fable robot-check --config configs/deploy/openarm_v2.yaml --execute  # moves ±0.02 rad
+#   # 3. run the deployment (start with ONE task, one episode, slow rates)
+#   python -m fable deploy --config configs/deploy/openarm_v2.yaml --tasks 1 --episodes 1
+#
+# Everything here is a *starting point* to be re-validated on your cell: joint
+# limits come from configs/robots/openarm_v2.yaml, the workspace box must be
+# measured, and the policy checkpoint must be trained on YOUR camera/action space.
+
+name: openarm-v2-deploy
+seed: 0
+output_dir: runs
+
+robot:
+  backend: openarm
+  arm_model: openarm_v2
+  side: right
+  can_interface: can0
+  joint_prefix: openarm_right_
+  state_topic: /joint_states
+  # Either the trajectory controller (default) or the forward position controller.
+  controller_topic: /right_arm_controller/joint_trajectory
+  command_topic: ""                     # e.g. /right_arm_controller/commands for forward_position_controller
+  gripper_topic: /right_gripper_controller/joint_trajectory
+  gripper_open_m: 0.044
+  camera_topics:
+    wrist: /camera/wrist/image_raw
+    scene: /camera/scene/image_raw
+  image_size: 224
+  control_mode: eef_delta               # or joint_position if your policy emits 7 joint targets
+  connect_timeout_s: 10.0
+  read_timeout_ms: 250.0
+  command_frame: world
+  tf_tool_frame: arm_end_link
+
+policy:
+  # Start with the mock policy to validate the plumbing, then swap in the real VLA:
+  #   kind: lerobot  + lerobot_policy: smolvla  + checkpoint: <your finetuned policy>
+  #   kind: openvla  + checkpoint: openvla/openvla-7b
+  kind: sim
+  checkpoint: results/deploy/openarm_sim_handoff.pt
+  device: auto
+  dtype: float16
+  action_dim: 3
+  chunk_size: 8
+  action_space: eef_delta
+  action_scale: [0.02, 0.02, 0.02]      # metres per normalised action unit
+  adapter_scope: last
+  lora_rank: 16
+  max_action_step: 4.0                  # sanity bound on the normalised chunk row (metres from action_scale)
+  image_key: wrist
+  lerobot_policy: smolvla
+
+runtime:
+  control_hz: 5.0                       # policy rate: conservative first run
+  servo_hz: 100.0                       # ros2_control update_rate from openarm_ros2
+  deadline_ms: 400.0
+  max_overruns: 3
+  watchdog_ms: 800.0
+  stop_ms: 2000.0
+  max_episode_steps: 300
+  warmup_ticks: 5
+  telemetry_every: 1
+  sync_gate: false
+  estop_file: /tmp/fable.estop          # `touch /tmp/fable.estop` aborts the run
+  nice: 0
+  cpu_affinity: []
+
+safety:
+  enabled: true
+  max_eef_speed: 0.05                   # m/s: much slower than the mock cell
+  max_eef_step: 0.005                   # m per servo tick at 100 Hz
+  max_joint_step: 0.02                  # rad per servo tick
+  max_joint_velocity_scale: 0.25
+  max_gripper_rate: 2.0
+  workspace_min: [-0.45, -0.45, -0.02]
+  workspace_max: [0.45, 0.45, 0.55]
+  table_z: -0.02
+  state_freshness_ms: 200.0
+  max_tracking_error_rad: 0.40
+  require_eef_inside_workspace: true
+  estop_latched: true
+  joint_margin_rad: 0.05                # stay 0.05 rad away from every hard limit
+
+gate:
+  enabled: true
+  mode: conformal
+  budget_frac: 1.0
+  budget_floor: 1.0e-4
+  rank_ladder: [16, 8, 4, 2, 1]
+  step_scales: [1.0, 0.5, 0.25]
+  safe_projection: true
+  safe_dims: 8
+  max_gate_ms: 100.0
+  prune_tasks: true
+
+certificate:
+  sketch_rank: 64                       # 2 MiB/task at d=4096, see docs/LATENCY.md
+  projection_rank: 128
+  storage_dtype: float16
+  seed: 0
+  audit_every_n_episodes: 5
+  audit_min_samples: 64
+  rollback_on_violation: true
+  max_violations: 3
+  drift:
+    enabled: true
+    window: 256
+    projection_rank: 128
+    mean_shift_warn: 0.25
+    mean_shift_alarm: 0.50
+    cov_shift_warn: 0.20
+    cov_shift_alarm: 0.50
+    cusum_slack: 0.5
+    cusum_threshold: 8.0
+    staleness_ms: 30000.0
+    inflate_per_stale: 0.10
+  conformal:
+    enabled: true
+    alpha: 0.10
+    gamma: 0.005
+    window: 200
+    min_residuals: 30
+    initial_quantile: 0.0
+    staleness_ms: 60000.0
+    max_quantile_frac: 1.0
+
+adaptation:
+  enabled: true
+  mode: gated                           # use `fable decide-gate` to check it is warranted
+  task_index: 0
+  lr: 0.0005
+  batch_size: 16
+  min_samples: 32
+  buffer_size: 4096
+  buffer_ttl_s: 900.0
+  update_every: 16
+  update_passes: 2
+  label_delay_ms: 500.0
+  calibration_episodes: 10
+  calibration_alpha: 0.10
+  auto_min_improvement: 0.05
+  auto_max_forgetting: 0.10
+
+telemetry:
+  enabled: true
+  jsonl: true
+  prometheus: true
+  prometheus_port: 9464
+  decision_log: true
+  heartbeat_s: 5.0

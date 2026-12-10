@@ -1,61 +1,72 @@
 # Contributing
 
-Thanks for helping.  FABLE is a research artifact: correctness of the *certificate*
-matters more than benchmark points, so changes that touch `fable/theory/` or
-`fable/continual/gated_optim.py` need a test and a short argument in the PR.
+FABLE is a research artefact **and** a deployment stack. Contributions are judged on
+both: a change that improves a number but weakens the audit trail will be rejected, and
+so will a change that adds engineering without a test.
 
-## Setup
+## The one rule
+
+**Every claim must be reproducible by a command in the repository, and every document
+must say what its numbers do not show.**
+
+Practically:
+
+* If you report a metric, paste the command (and the run directory, for deployments).
+* If you add a doc claim, add the "what this does not show" sentence next to it.
+* If a number is from a proxy (MiniVLA, simulated twin, fake ROS 2), say so in the same
+  paragraph. This repo has a `docs/LIMITATIONS.md` for a reason.
+
+## Setting up
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest tests/ -q
-python -m fable smoke
+python -m pytest tests/ -q          # 492 tests, ~20 s, CPU, no network
+ruff check fable tests scripts
 ```
 
-## Ground rules
+Optional extras: `.[hf]` for HuggingFace backbones, `.[lerobot]` for LeRobot policies.
+ROS 2 is not a pip extra; see `docs/OPENARM.md`.
 
-1. **The gate must stay exact.**  Any change to `RiskLedger.evaluate` must keep
-   `tests/test_theory.py::test_theorem1_identity_is_exact` passing at `1e-10`.
-2. **A rejected step is a no-op.**  `GatedAdam.step()` may not advance Adam's step
-   counter or touch parameters when the gate rejects.
-3. **No silent config fallbacks.**  Unknown keys raise; unknown devices raise; a missing
-   pretrained checkpoint is *created*, never silently replaced by random weights.
-4. **Everything reported must be regenerable from artifacts.**  Figures read
-   `results.json` / `trace.jsonl`; never plot from in-memory state.
-5. **English in code, docs and commit messages.**
+## Where things go
 
-## Adding a baseline
+| you are adding | put it in | test it in |
+|---|---|---|
+| a VLA backend | `fable/deploy/policy/<name>.py` + register in `registry.py` | `tests/test_policy_<name>.py` with an injected backbone |
+| a robot backend | `fable/robot/<name>.py` + register in `base.py` | `tests/test_robot_<name>.py` with a fake transport |
+| a benchmark method | internal: `fable/baselines/registry.py`; external: manifest in `fable/bench/external.py` | `tests/test_bench_external.py` |
+| a certificate component | `fable/certify/*.py` | adversarial tests: bounds must stay valid, integrity must detect tampering |
+| a doc | `docs/*.md` + link it from `README.md` | n/a |
 
-Add an entry to `BASELINES` in `fable/baselines/registry.py`:
+## Non-negotiables
 
-```python
-"my_regulariser": BaselineSpec(
-    name="my_regulariser",
-    overrides=["scheduler.enabled=false", "train.regularizer=my_regulariser"],
-    family="regularised",
-    description="One sentence on what it does.",
-),
-```
+1. **No dependency on the control path.** `fable/deploy/api.py` and
+   `fable/deploy/config.py` stay numpy-only. Torch is imported lazily inside modules
+   that need it. Nothing in the servo tick may block, allocate unboundedly, or log
+   synchronously.
+2. **Fail closed.** Any new failure mode in the robot path must default to hold/stop,
+   not to "continue with the last decision". Document the failure in `docs/SAFETY.md`.
+3. **Certificate arithmetic is float64.** Sketches may be stored in lower precision, but
+   the bound must remain valid; if you quantise something, charge the error and report
+   the gap.
+4. **Determinism.** Seed everything (`np.random.default_rng(seed)`). Tests must not
+   depend on wall-clock timing (inject `FakeClock`).
+5. **No invented numbers.** External baselines are manifests with
+   `status: external-not-run`; nothing in the repo may import a score it did not compute.
+6. **Backwards compatibility of the certificate JSON.** Bump the certificate `version`
+   and keep `from_dict` able to read the previous one, or write a migration.
 
-then implement the regulariser as a small class with `update(model, dataset)` and
-`penalty(model)` (see `fable/continual/ewc.py`) and wire it in
-`fable/continual/stream.py::_build_ewc`.  The comparison is then automatically fair:
-every method runs through the same runner, data, seeds and evaluation episodes.
+## Pull requests
 
-## Adding a task
+* One logical change per PR; explain which claim it affects.
+* Include `pytest` output and, for deployment changes, the run directory name.
+* If you touched the control path or safety, say what you tested adversarially.
+* If you touched a published number, update the doc *and* the report that contains it.
 
-Append a `TaskSpec` to `STREAM_TASKS` in `fable/data/spec.py`.  `tests/test_data.py`
-parametrises over the stream and asserts that the scripted expert solves the new task
-with ≥ 90% success -- if it does not, the task is not a valid benchmark.
+## Reporting problems
 
-## Style
+Bugs: issue template. Safety problems: title the issue `SAFETY:` and attach the run
+directory and config fingerprint (see `docs/SAFETY.md` §9). Security: see `SECURITY.md`.
 
-* `ruff check fable tests scripts` must pass (line length 110).
-* Public functions get type hints and a docstring that says what is *measured*.
-* Keep the dependency set small: numpy, torch, matplotlib, pyyaml, tqdm.  No
-  simulator, no dataset, no network access at import time.
+## Code of conduct
 
-## Reporting a result
-
-Please include the exact command, the `config.json` of the run, and the seed.  Runs
-whose `config.json` cannot be found in the PR are not reproducible by definition.
+Be precise, be kind, and assume the other person has read the limitations section.

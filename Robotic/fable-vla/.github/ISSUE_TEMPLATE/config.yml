@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Safety question before running on hardware
+    url: https://github.com/your-org/fable-vla/blob/main/docs/SAFETY.md
+    about: Read the safety checklist first; open an issue if anything is unclear.

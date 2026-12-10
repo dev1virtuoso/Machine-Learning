@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "check": "python",
+      "ok": true,
+      "detail": "3.13.12",
+      "critical": true
+    },
+    {
+      "check": "torch",
+      "ok": true,
+      "detail": "2.15.0",
+      "critical": true
+    },
+    {
+      "check": "torch_cuda",
+      "ok": false,
+      "detail": "cuda=False",
+      "critical": false
+    },
+    {
+      "check": "servo_hz_multiple",
+      "ok": true,
+      "detail": "servo=50.0 control=10.0",
+      "critical": true
+    },
+    {
+      "check": "action_space_matches_robot",
+      "ok": true,
+      "detail": "eef_delta vs eef_delta",
+      "critical": true
+    },
+    {
+      "check": "telemetry_dir",
+      "ok": true,
+      "detail": "runs/mock-deploy",
+      "critical": true
+    },
+    {
+      "check": "checkpoint",
+      "ok": true,
+      "detail": "assets/checkpoints/minivla_pretrained.pt",
+      "critical": false
+    },
+    {
+      "check": "policy_kind",
+      "ok": true,
+      "detail": "sim",
+      "critical": true
+    },
+    {
+      "check": "mode_consistent",
+      "ok": true,
+      "detail": "adaptation.mode=gated gate.mode=conformal",
+      "critical": false
+    }
+  ],
+  "config_fingerprint": "46232cff9e23d154",
+  "backend": "mock",
+  "policy": "sim"
+}

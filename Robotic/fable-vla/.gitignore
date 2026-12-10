@@ -15,8 +15,9 @@ htmlcov/
 # Project outputs
 results/
 runs/
-checkpoints/
+/checkpoints/
 *.pt
+!assets/checkpoints/*.pt
 *.pth
 docs/figures/tmp/
 

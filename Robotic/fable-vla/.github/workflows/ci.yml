@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -e ".[dev]"
+      - name: Lint (advisory)
+        # Style is advisory until the repo's lint baseline is clean; correctness is the
+        # test suite, which is required.
+        continue-on-error: true
+        run: ruff check fable tests scripts
+      - name: Test
+        run: pytest tests/ -q
+      - name: Doctor
+        run: python -m fable doctor --config configs/deploy/mock.yaml
+
+  deploy-smoke:
+    name: mock deployment smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -e ".[dev]"
+      - name: Preflight (no hardware)
+        run: python -m fable preflight --config configs/deploy/mock.yaml
+      - name: Closed-loop deployment on the mock arm
+        # 2 tasks, 1 episode, tiny budget: proves the whole stack wires up and runs.
+        run: |
+          python -m fable deploy --config configs/deploy/mock.yaml \
+            --tasks 2 --episodes 1 --eval-episodes 1 \
+            --set runtime.max_episode_steps=16 \
+                  adaptation.calibration_episodes=1 adaptation.min_samples=8 \
+                  adaptation.update_passes=1 --quiet
+      - name: Upload run artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mock-deploy-run
+          path: runs/
+          if-no-files-found: warn
+
+  research-smoke:
+    name: research smoke (fast)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -e ".[dev]"
+      - name: Research smoke
+        run: python -m fable smoke --out results/ci

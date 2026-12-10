@@ -1,0 +1,15 @@
+{
+  "episodes_per_task": 6,
+  "seeds": [
+    0
+  ],
+  "horizon": 16,
+  "success_tolerance": 0.08,
+  "alpha": 0.05,
+  "bootstrap": 500,
+  "power": 0.8,
+  "rigorous": false,
+  "gate_min_effect": 0.05,
+  "name": "quick",
+  "half_width_per_task": 0.5658
+}

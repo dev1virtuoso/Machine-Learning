@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use FABLE in your research, please cite this repository."
-title: "FABLE: Forgetting-Aware Bound-guided LoRA Scheduling for Edge VLA Continual Adaptation"
+title: "FABLE: certified continual adaptation of VLA action heads on real robot arms"
 abstract: >-
   FABLE turns the linear-regression forgetting identity into an online admission
   controller for low-rank adaptation of vision-language-action policies.  At every
@@ -10,8 +10,8 @@ abstract: >-
   trigger a cheap subspace anchor.
 authors:
   - family-names: "FABLE Authors"
-version: 0.1.0
-date-released: "2026-12-06"
+version: 0.2.0
+date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/your-org/fable-vla"
 keywords:

@@ -1,0 +1,56 @@
+{
+  "task_index": 1,
+  "name": "grasp_blue_ball",
+  "instruction": "Pick the blue ball and place it in the bottom-left bin.",
+  "episodes": 2,
+  "success": 0.0,
+  "success_ci95": [
+    0.0,
+    0.6576
+  ],
+  "mean_episode_ticks": 200.0,
+  "ref_loss": 5.9745762,
+  "budget": 5.9745762,
+  "certificate_id": "fc72dab79f8386b2",
+  "certificate_status": "active",
+  "gate": {
+    "proposals": 136,
+    "accepted": 68,
+    "skipped": 68,
+    "throttled": 0,
+    "projected": 68,
+    "accept_rate": 0.5,
+    "skip_rate": 0.5,
+    "throttle_rate": 0.0,
+    "last_elapsed_ms": 2.216
+  },
+  "adaptations": {
+    "accepted": 68,
+    "skipped": 68,
+    "published": 68
+  },
+  "audit": {
+    "tasks": [
+      {
+        "task_id": 0,
+        "pred": -31.707864804655145,
+        "upper": 101.37928581770453,
+        "bound": 101.37928581770453,
+        "measured": -1.3200681297131294,
+        "error": 102.69935394741766,
+        "abs_error": 102.69935394741766,
+        "rel_error": 77.79852542136274,
+        "covered": true,
+        "verdict": "WARN"
+      }
+    ],
+    "coverage": 1.0,
+    "mean_abs_error": 102.69935394741766,
+    "max_abs_error": 102.69935394741766,
+    "verdict": "WARN",
+    "alpha": 0.2,
+    "n": 1
+  },
+  "failure_reason": "",
+  "wall_s": 25.85
+}

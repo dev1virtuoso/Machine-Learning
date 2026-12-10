@@ -1,0 +1,94 @@
+name: fixed_lora_16
+seed: 0
+device: auto
+output_dir: results/bench/semantic_conflict/seed0
+baseline: fixed_lora_16
+model:
+  image_size: 64
+  vision_width: 32
+  feat_dim: 128
+  head_hidden: 128
+  action_dim: 3
+  chunk_size: 8
+  n_tasks: 2
+  lora_rank: 16
+  lora_alpha: 32.0
+  lora_dropout: 0.0
+  lora_scope: last
+  pretrained: null
+data:
+  n_tasks: 2
+  train_per_task: 256
+  val_per_task: 32
+  test_episodes: 24
+  batch_size: 32
+  image_size: 64
+  episode_len: 8
+  data_seed: 1234
+train:
+  epochs: 8
+  lr: 0.02
+  weight_decay: 0.0
+  beta1: 0.9
+  beta2: 0.999
+  eps: 1.0e-08
+  grad_clip: 1.0
+  device: auto
+  dtype: float32
+  log_every: 40
+  num_threads: 0
+  deterministic: true
+  regularizer: none
+  ewc_lambda: 50.0
+  ewc_batches: 8
+  pretrain_epochs: 8
+  pretrain_lr: 0.004
+  pretrain_samples: 256
+  pretrain_dagger_rounds: 1
+  pretrain_dagger_episodes: 12
+  dagger_rounds: 0
+  dagger_epochs: 1
+  dagger_episodes: 16
+scheduler:
+  enabled: false
+  budget_frac: 2.0
+  budget_floor: 1.0e-05
+  sketch_rank: 0
+  check_every: 1
+  rank_ladder:
+  - 16
+  - 8
+  - 4
+  - 2
+  - 1
+  allow_rank_reduction: true
+  gate_frequency: true
+  safe_projection: true
+  safe_dims: 8
+  anchor:
+    enabled: true
+    trigger: 0.55
+    lam: 1.0
+    steps: 4
+    cooldown: 8
+    release: 0.3
+  rank_controller:
+    enabled: true
+    lo: 0.3
+    hi: 0.8
+    window: 4
+    step: 1
+    min_rank: 1
+    max_rank: 16
+    cooldown: 4
+    memory_trigger: 0.9
+  memory_guard: true
+  memory_budget_mb: 0.0
+  memory_frac: 0.85
+  record_trace: true
+  budget_adapt: false
+eval:
+  episodes: 6
+  max_steps: 16
+  success_tol: 0.08
+  compute_loss: true

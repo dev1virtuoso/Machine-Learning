@@ -1,0 +1,113 @@
+{
+  "method": "fixed_lora_16",
+  "suite": "semantic_conflict",
+  "status": "run",
+  "reason": "",
+  "protocol": {
+    "episodes_per_task": 6,
+    "seeds": [
+      0
+    ],
+    "horizon": 16,
+    "success_tolerance": 0.08,
+    "alpha": 0.05,
+    "bootstrap": 500,
+    "power": 0.8,
+    "rigorous": false,
+    "gate_min_effect": 0.05,
+    "name": "quick",
+    "half_width_per_task": 0.5658
+  },
+  "overall_accuracy": 0.25,
+  "overall_accuracy_ci": [
+    0.0833,
+    0.4167
+  ],
+  "forgetting": 0.0,
+  "forgetting_ci": [
+    0.0,
+    0.0
+  ],
+  "plasticity": 0.25,
+  "plasticity_ci": [
+    0.0833,
+    0.4167
+  ],
+  "composite": 0.25,
+  "n_tasks": 2,
+  "n_episodes": 12,
+  "heldout": {
+    "family": "heldout",
+    "n_tasks": 3,
+    "n_episodes": 18,
+    "accuracy": 0.0,
+    "accuracy_ci": [
+      0.0,
+      0.0
+    ],
+    "forgetting": 0.0,
+    "forgetting_ci": [
+      0.0,
+      0.0
+    ],
+    "plasticity": 0.0,
+    "plasticity_ci": [
+      0.0,
+      0.0
+    ],
+    "composite": 0.0
+  },
+  "per_family": {
+    "appearance": {
+      "family": "appearance",
+      "n_tasks": 2,
+      "n_episodes": 12,
+      "accuracy": 0.25,
+      "accuracy_ci": [
+        0.0833,
+        0.4167
+      ],
+      "forgetting": 0.0,
+      "forgetting_ci": [
+        0.0,
+        0.0
+      ],
+      "plasticity": 0.25,
+      "plasticity_ci": [
+        0.0833,
+        0.4167
+      ],
+      "composite": 0.25
+    }
+  },
+  "per_task": [
+    {
+      "task": "appearance_grasp_red_cube",
+      "family": "appearance",
+      "instruction": "Pick up the red cube and place it in the top-right bin.",
+      "final_success": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.3903,
+      "forgetting": 0.0,
+      "n_episodes": 6,
+      "stage_success": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "appearance_push_green_cylinder",
+      "family": "appearance",
+      "instruction": "Push the heavy green cylinder into the right-hand bin.",
+      "final_success": 0.5,
+      "ci_lo": 0.1876,
+      "ci_hi": 0.8124,
+      "forgetting": 0.0,
+      "n_episodes": 6,
+      "stage_success": [
+        0.5
+      ]
+    }
+  ],
+  "elapsed_s": 4.98
+}

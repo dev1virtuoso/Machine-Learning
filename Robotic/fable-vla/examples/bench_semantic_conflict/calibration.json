@@ -1,0 +1,30 @@
+{
+  "calibration_grasp_red_cube": {
+    "expert_success": 1.0,
+    "family": "calibration"
+  },
+  "calibration_push_green_cylinder": {
+    "expert_success": 1.0,
+    "family": "calibration"
+  },
+  "appearance_grasp_red_cube": {
+    "expert_success": 1.0,
+    "family": "appearance"
+  },
+  "appearance_push_green_cylinder": {
+    "expert_success": 1.0,
+    "family": "appearance"
+  },
+  "heldout_push_blue_ball": {
+    "expert_success": 1.0,
+    "family": "heldout"
+  },
+  "heldout_grasp_purple_cylinder": {
+    "expert_success": 1.0,
+    "family": "heldout"
+  },
+  "heldout_goal_orange_sphere": {
+    "expert_success": 1.0,
+    "family": "heldout"
+  }
+}

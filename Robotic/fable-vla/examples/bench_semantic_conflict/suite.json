@@ -1,0 +1,54 @@
+{
+  "name": "semantic_conflict",
+  "version": "0.2",
+  "description": "Semantic-conflict continual-VLA benchmark on the NumPy tabletop simulator: five conflict families (appearance, goal, sequence, distractor, heldout) with natural-language instructions, deterministic scene seeds and closed-loop success.",
+  "n_families": 2,
+  "n_tasks": 2,
+  "n_heldout": 3,
+  "n_calibration": 2,
+  "slot_count": 7,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "families": [
+    {
+      "name": "appearance",
+      "conflict_axis": "appearance-only conflict: colour/shape/size and the grasp-vs-push skill co-vary, so a pixel-only policy can separate the tasks. This is the v0.1 weakness.",
+      "heldout": false,
+      "tasks": [
+        "appearance_grasp_red_cube",
+        "appearance_push_green_cylinder"
+      ],
+      "instructions": [
+        "Pick up the red cube and place it in the top-right bin.",
+        "Push the heavy green cylinder into the right-hand bin."
+      ]
+    },
+    {
+      "name": "heldout",
+      "conflict_axis": "heldout transfer: compositional combinations (unseen colour x skill x receptacle) that are never trained on; evaluated only after the stream to measure forward transfer.",
+      "heldout": true,
+      "tasks": [
+        "heldout_push_blue_ball",
+        "heldout_grasp_purple_cylinder",
+        "heldout_goal_orange_sphere"
+      ],
+      "instructions": [
+        "Push the blue ball into the top-left bin.",
+        "Pick up the purple cylinder and place it in the bottom-right bin.",
+        "Put the orange sphere in the sink."
+      ]
+    }
+  ],
+  "tasks": [
+    "appearance_grasp_red_cube",
+    "appearance_push_green_cylinder"
+  ],
+  "heldout_tasks": [
+    "heldout_push_blue_ball",
+    "heldout_grasp_purple_cylinder",
+    "heldout_goal_orange_sphere"
+  ]
+}

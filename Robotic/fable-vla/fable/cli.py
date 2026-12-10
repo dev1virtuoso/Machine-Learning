@@ -227,6 +227,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("baselines", help="list available baselines")
     p.set_defaults(func=cmd_baselines)
+
+    # Deployment commands (mock arm, OpenArm, certificates, latency, audits).
+    from .deploy.cli import add_deploy_commands
+
+    add_deploy_commands(sub)
     return parser
 
 

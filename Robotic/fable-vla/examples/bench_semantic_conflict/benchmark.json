@@ -1,0 +1,491 @@
+{
+  "suite": {
+    "name": "semantic_conflict",
+    "version": "0.2",
+    "description": "Semantic-conflict continual-VLA benchmark on the NumPy tabletop simulator: five conflict families (appearance, goal, sequence, distractor, heldout) with natural-language instructions, deterministic scene seeds and closed-loop success.",
+    "n_families": 2,
+    "n_tasks": 2,
+    "n_heldout": 3,
+    "n_calibration": 2,
+    "slot_count": 7,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "families": [
+      {
+        "name": "appearance",
+        "conflict_axis": "appearance-only conflict: colour/shape/size and the grasp-vs-push skill co-vary, so a pixel-only policy can separate the tasks. This is the v0.1 weakness.",
+        "heldout": false,
+        "tasks": [
+          "appearance_grasp_red_cube",
+          "appearance_push_green_cylinder"
+        ],
+        "instructions": [
+          "Pick up the red cube and place it in the top-right bin.",
+          "Push the heavy green cylinder into the right-hand bin."
+        ]
+      },
+      {
+        "name": "heldout",
+        "conflict_axis": "heldout transfer: compositional combinations (unseen colour x skill x receptacle) that are never trained on; evaluated only after the stream to measure forward transfer.",
+        "heldout": true,
+        "tasks": [
+          "heldout_push_blue_ball",
+          "heldout_grasp_purple_cylinder",
+          "heldout_goal_orange_sphere"
+        ],
+        "instructions": [
+          "Push the blue ball into the top-left bin.",
+          "Pick up the purple cylinder and place it in the bottom-right bin.",
+          "Put the orange sphere in the sink."
+        ]
+      }
+    ],
+    "tasks": [
+      "appearance_grasp_red_cube",
+      "appearance_push_green_cylinder"
+    ],
+    "heldout_tasks": [
+      "heldout_push_blue_ball",
+      "heldout_grasp_purple_cylinder",
+      "heldout_goal_orange_sphere"
+    ]
+  },
+  "protocol": {
+    "episodes_per_task": 6,
+    "seeds": [
+      0
+    ],
+    "horizon": 16,
+    "success_tolerance": 0.08,
+    "alpha": 0.05,
+    "bootstrap": 500,
+    "power": 0.8,
+    "rigorous": false,
+    "gate_min_effect": 0.05,
+    "name": "quick",
+    "half_width_per_task": 0.5658
+  },
+  "methods": [
+    "fixed_lora_16",
+    "fable"
+  ],
+  "summaries": {
+    "fixed_lora_16": {
+      "method": "fixed_lora_16",
+      "suite": "semantic_conflict",
+      "status": "run",
+      "reason": "",
+      "protocol": {
+        "episodes_per_task": 6,
+        "seeds": [
+          0
+        ],
+        "horizon": 16,
+        "success_tolerance": 0.08,
+        "alpha": 0.05,
+        "bootstrap": 500,
+        "power": 0.8,
+        "rigorous": false,
+        "gate_min_effect": 0.05,
+        "name": "quick",
+        "half_width_per_task": 0.5658
+      },
+      "overall_accuracy": 0.25,
+      "overall_accuracy_ci": [
+        0.0833,
+        0.4167
+      ],
+      "forgetting": 0.0,
+      "forgetting_ci": [
+        0.0,
+        0.0
+      ],
+      "plasticity": 0.25,
+      "plasticity_ci": [
+        0.0833,
+        0.4167
+      ],
+      "composite": 0.25,
+      "n_tasks": 2,
+      "n_episodes": 12,
+      "heldout": {
+        "family": "heldout",
+        "n_tasks": 3,
+        "n_episodes": 18,
+        "accuracy": 0.0,
+        "accuracy_ci": [
+          0.0,
+          0.0
+        ],
+        "forgetting": 0.0,
+        "forgetting_ci": [
+          0.0,
+          0.0
+        ],
+        "plasticity": 0.0,
+        "plasticity_ci": [
+          0.0,
+          0.0
+        ],
+        "composite": 0.0
+      },
+      "per_family": {
+        "appearance": {
+          "family": "appearance",
+          "n_tasks": 2,
+          "n_episodes": 12,
+          "accuracy": 0.25,
+          "accuracy_ci": [
+            0.0833,
+            0.4167
+          ],
+          "forgetting": 0.0,
+          "forgetting_ci": [
+            0.0,
+            0.0
+          ],
+          "plasticity": 0.25,
+          "plasticity_ci": [
+            0.0833,
+            0.4167
+          ],
+          "composite": 0.25
+        }
+      },
+      "per_task": [
+        {
+          "task": "appearance_grasp_red_cube",
+          "family": "appearance",
+          "instruction": "Pick up the red cube and place it in the top-right bin.",
+          "final_success": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.3903,
+          "forgetting": 0.0,
+          "n_episodes": 6,
+          "stage_success": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "task": "appearance_push_green_cylinder",
+          "family": "appearance",
+          "instruction": "Push the heavy green cylinder into the right-hand bin.",
+          "final_success": 0.5,
+          "ci_lo": 0.1876,
+          "ci_hi": 0.8124,
+          "forgetting": 0.0,
+          "n_episodes": 6,
+          "stage_success": [
+            0.5
+          ]
+        }
+      ],
+      "elapsed_s": 4.98
+    },
+    "fable": {
+      "method": "fable",
+      "suite": "semantic_conflict",
+      "status": "run",
+      "reason": "",
+      "protocol": {
+        "episodes_per_task": 6,
+        "seeds": [
+          0
+        ],
+        "horizon": 16,
+        "success_tolerance": 0.08,
+        "alpha": 0.05,
+        "bootstrap": 500,
+        "power": 0.8,
+        "rigorous": false,
+        "gate_min_effect": 0.05,
+        "name": "quick",
+        "half_width_per_task": 0.5658
+      },
+      "overall_accuracy": 0.0833,
+      "overall_accuracy_ci": [
+        0.0,
+        0.25
+      ],
+      "forgetting": 0.0,
+      "forgetting_ci": [
+        0.0,
+        0.0
+      ],
+      "plasticity": 0.0833,
+      "plasticity_ci": [
+        0.0,
+        0.25
+      ],
+      "composite": 0.0833,
+      "n_tasks": 2,
+      "n_episodes": 12,
+      "heldout": {
+        "family": "heldout",
+        "n_tasks": 3,
+        "n_episodes": 18,
+        "accuracy": 0.0,
+        "accuracy_ci": [
+          0.0,
+          0.0
+        ],
+        "forgetting": 0.0,
+        "forgetting_ci": [
+          0.0,
+          0.0
+        ],
+        "plasticity": 0.0,
+        "plasticity_ci": [
+          0.0,
+          0.0
+        ],
+        "composite": 0.0
+      },
+      "per_family": {
+        "appearance": {
+          "family": "appearance",
+          "n_tasks": 2,
+          "n_episodes": 12,
+          "accuracy": 0.0833,
+          "accuracy_ci": [
+            0.0,
+            0.25
+          ],
+          "forgetting": 0.0,
+          "forgetting_ci": [
+            0.0,
+            0.0
+          ],
+          "plasticity": 0.0833,
+          "plasticity_ci": [
+            0.0,
+            0.25
+          ],
+          "composite": 0.0833
+        }
+      },
+      "per_task": [
+        {
+          "task": "appearance_grasp_red_cube",
+          "family": "appearance",
+          "instruction": "Pick up the red cube and place it in the top-right bin.",
+          "final_success": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.3903,
+          "forgetting": 0.0,
+          "n_episodes": 6,
+          "stage_success": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "task": "appearance_push_green_cylinder",
+          "family": "appearance",
+          "instruction": "Push the heavy green cylinder into the right-hand bin.",
+          "final_success": 0.1667,
+          "ci_lo": 0.0301,
+          "ci_hi": 0.5635,
+          "forgetting": 0.0,
+          "n_episodes": 6,
+          "stage_success": [
+            0.1667
+          ]
+        }
+      ],
+      "elapsed_s": 5.16
+    }
+  },
+  "comparisons": [
+    {
+      "method": "fable",
+      "reference": "fixed_lora_16",
+      "metric": "accuracy",
+      "delta": -0.1667,
+      "ci_lo": -0.4167,
+      "ci_hi": 0.0,
+      "p_value": 0.236,
+      "p_adjusted": 0.236,
+      "significant": false,
+      "n_pairs": 12,
+      "alpha": 0.05,
+      "status": "inconclusive",
+      "note": "paired over episodes (same task, same episode seed) -- not resolved at this protocol; do not rank."
+    },
+    {
+      "method": "fable",
+      "reference": "fixed_lora_16",
+      "metric": "forgetting",
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "p_value": 1.0,
+      "p_adjusted": 1.0,
+      "significant": false,
+      "n_pairs": 2,
+      "alpha": 0.05,
+      "status": "inconclusive",
+      "note": "paired over 2 tasks (forgetting is a task-level statistic) -- not resolved at this protocol; do not rank."
+    }
+  ],
+  "gate_necessity": {
+    "verdict": "no_evidence_gate_pays",
+    "reference": "fixed_lora_16",
+    "treatment": "fable",
+    "criteria": {
+      "accuracy_significant": false,
+      "effect_at_least_min": false,
+      "forgetting_not_worse": true,
+      "alpha": 0.05,
+      "gate_min_effect": 0.05
+    },
+    "accuracy_row": {
+      "method": "fable",
+      "reference": "fixed_lora_16",
+      "metric": "accuracy",
+      "delta": -0.1667,
+      "ci_lo": -0.4167,
+      "ci_hi": 0.0,
+      "p_value": 0.236,
+      "p_adjusted": 0.236,
+      "significant": false,
+      "n_pairs": 12,
+      "alpha": 0.05,
+      "status": "inconclusive",
+      "note": "paired over episodes (same task, same episode seed) -- not resolved at this protocol; do not rank."
+    },
+    "forgetting_row": {
+      "method": "fable",
+      "reference": "fixed_lora_16",
+      "metric": "forgetting",
+      "delta": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "p_value": 1.0,
+      "p_adjusted": 1.0,
+      "significant": false,
+      "n_pairs": 2,
+      "alpha": 0.05,
+      "status": "inconclusive",
+      "note": "paired over 2 tasks (forgetting is a task-level statistic) -- not resolved at this protocol; do not rank."
+    },
+    "episode_budget": {
+      "observed_acc_delta": -0.1667,
+      "required_episodes_per_method": 78,
+      "current_episodes_per_method": 12,
+      "min_detectable_effect_at_current_n": 0.4001,
+      "adequate": false
+    },
+    "explanation": "the paired accuracy difference -0.167 (95% CI [-0.417, +0.000]) is not resolved at this protocol; there is no evidence that the gate pays for itself."
+  },
+  "per_task": [
+    {
+      "method": "fixed_lora_16",
+      "task": "appearance_grasp_red_cube",
+      "family": "appearance",
+      "instruction": "Pick up the red cube and place it in the top-right bin.",
+      "final_success": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.3903,
+      "forgetting": 0.0,
+      "n_episodes": 6,
+      "stage_success": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "method": "fixed_lora_16",
+      "task": "appearance_push_green_cylinder",
+      "family": "appearance",
+      "instruction": "Push the heavy green cylinder into the right-hand bin.",
+      "final_success": 0.5,
+      "ci_lo": 0.1876,
+      "ci_hi": 0.8124,
+      "forgetting": 0.0,
+      "n_episodes": 6,
+      "stage_success": [
+        0.5
+      ]
+    },
+    {
+      "method": "fable",
+      "task": "appearance_grasp_red_cube",
+      "family": "appearance",
+      "instruction": "Pick up the red cube and place it in the top-right bin.",
+      "final_success": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.3903,
+      "forgetting": 0.0,
+      "n_episodes": 6,
+      "stage_success": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "method": "fable",
+      "task": "appearance_push_green_cylinder",
+      "family": "appearance",
+      "instruction": "Push the heavy green cylinder into the right-hand bin.",
+      "final_success": 0.1667,
+      "ci_lo": 0.0301,
+      "ci_hi": 0.5635,
+      "forgetting": 0.0,
+      "n_episodes": 6,
+      "stage_success": [
+        0.1667
+      ]
+    }
+  ],
+  "calibration": {
+    "calibration_grasp_red_cube": {
+      "expert_success": 1.0,
+      "family": "calibration"
+    },
+    "calibration_push_green_cylinder": {
+      "expert_success": 1.0,
+      "family": "calibration"
+    },
+    "appearance_grasp_red_cube": {
+      "expert_success": 1.0,
+      "family": "appearance"
+    },
+    "appearance_push_green_cylinder": {
+      "expert_success": 1.0,
+      "family": "appearance"
+    },
+    "heldout_push_blue_ball": {
+      "expert_success": 1.0,
+      "family": "heldout"
+    },
+    "heldout_grasp_purple_cylinder": {
+      "expert_success": 1.0,
+      "family": "heldout"
+    },
+    "heldout_goal_orange_sphere": {
+      "expert_success": 1.0,
+      "family": "heldout"
+    }
+  },
+  "artifacts": {
+    "suite": "results/bench/semantic_conflict/suite.json",
+    "protocol": "results/bench/semantic_conflict/protocol.json",
+    "fixed_lora_16/summary": "results/bench/semantic_conflict/fixed_lora_16/bench_summary.json",
+    "fixed_lora_16/episodes": "results/bench/semantic_conflict/fixed_lora_16/episodes.json",
+    "fable/summary": "results/bench/semantic_conflict/fable/bench_summary.json",
+    "fable/episodes": "results/bench/semantic_conflict/fable/episodes.json",
+    "summary_csv": "results/bench/semantic_conflict/summary.csv",
+    "comparisons": "results/bench/semantic_conflict/comparisons.json"
+  },
+  "elapsed_s": 34.74,
+  "quick": true,
+  "seeds": [
+    0
+  ],
+  "external_not_run": {}
+}

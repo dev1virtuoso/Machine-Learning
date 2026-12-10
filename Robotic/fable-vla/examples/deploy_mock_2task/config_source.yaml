@@ -1,0 +1,140 @@
+# FABLE deployment on the mock arm (the digital twin of the tabletop cell).
+#
+#   python -m fable preflight --config configs/deploy/mock.yaml
+#   python -m fable deploy    --config configs/deploy/mock.yaml --tasks 5 --episodes 2
+#
+# This is the runnable demonstration of the *deployment* stack: the same control
+# loop, safety supervisor, certificate, gate and telemetry that run on the OpenArm,
+# with the NumPy tabletop simulator standing in for the arm.  It needs no hardware
+# and no VLA checkpoint (a pretrained MiniVLA checkpoint is used when present, so
+# the closed-loop success numbers are the proxy's, not a 3B VLA's).
+
+name: mock-deploy
+seed: 0
+output_dir: runs
+
+robot:
+  backend: mock
+  arm_model: openarm_v2
+  side: right
+  control_mode: eef_delta
+  image_size: 96
+  mock:
+    task: grasp_red_cube        # initial task; the engine resets per task from the stream
+    image_size: 96
+    seed: 7
+    servo_hz: 100.0
+    state_noise_std: 0.0
+    action_noise_std: 0.0
+    latency_ms: 0.0
+    dropout_prob: 0.0
+
+policy:
+  kind: sim
+  # The v0.1 pretrained backbone.  If the file is absent the policy runs with random
+  # weights: the pipeline works, success will be ~0, which is the honest outcome.
+  checkpoint: assets/checkpoints/minivla_pretrained.pt
+  device: cpu
+  dtype: float32
+  action_dim: 3                 # MiniVLA emits [dx, dy, gripper]
+  chunk_size: 8
+  action_space: eef_delta       # must equal robot.control_mode
+  action_scale: [0.02, 0.02, 1.0]
+  adapter_scope: last           # theory-exact: the action head's final linear only
+  lora_rank: 16
+  max_action_step: 4.0     # sanity bound on the normalised chunk row (metres are clamped by action_scale)
+  image_key: scene
+
+runtime:
+  control_hz: 10.0
+  servo_hz: 50.0    # the digital twin renders a camera frame per read; 50 Hz keeps the tick honest
+  deadline_ms: 150.0
+  max_overruns: 3
+  watchdog_ms: 700.0
+  stop_ms: 2000.0
+  max_episode_steps: 240   # 24 control steps at 10 Hz over a 100 Hz servo
+  telemetry_every: 1
+  sync_gate: false              # true = gate on the control path (measurement mode only)
+
+safety:
+  enabled: true
+  max_eef_speed: 0.20
+  max_eef_step: 0.02
+  max_joint_step: 0.04
+  max_joint_velocity_scale: 0.5
+  workspace_min: [-0.55, -0.55, -0.05]
+  workspace_max: [0.55, 0.55, 0.75]
+  table_z: -0.02
+  state_freshness_ms: 300.0
+  joint_margin_rad: 0.02
+
+gate:
+  enabled: true
+  mode: conformal               # analytic | bound | conformal | off
+  budget_frac: 1.0
+  budget_floor: 1.0e-4
+  rank_ladder: [16, 8, 4, 2, 1]
+  step_scales: [1.0, 0.5, 0.25, 0.125]
+  safe_projection: true
+  safe_dims: 8
+  max_gate_ms: 50.0
+  prune_tasks: true
+  record_decisions: true
+
+certificate:
+  sketch_rank: 32               # d=129 here, so the sketch is effectively exact
+  projection_rank: 64
+  storage_dtype: float32
+  seed: 0
+  audit_every_n_episodes: 1
+  audit_min_samples: 24
+  rollback_on_violation: true
+  max_violations: 3
+  drift:
+    enabled: true
+    window: 128
+    projection_rank: 64
+    mean_shift_warn: 0.25
+    mean_shift_alarm: 0.50
+    cov_shift_warn: 0.25
+    cov_shift_alarm: 0.60
+    cusum_slack: 0.5
+    cusum_threshold: 8.0
+    staleness_ms: 30000.0
+    inflate_per_stale: 0.10
+  conformal:
+    enabled: true
+    alpha: 0.20
+    gamma: 0.01
+    window: 100
+    min_residuals: 8
+    initial_quantile: 0.0
+    staleness_ms: 60000.0
+    max_quantile_frac: 1.0
+
+adaptation:
+  enabled: true
+  mode: gated
+  task_index: 0
+  lr: 0.005
+  weight_decay: 0.0
+  batch_size: 16
+  max_grad_norm: 1.0
+  min_samples: 24
+  buffer_size: 1024
+  buffer_ttl_s: 900.0
+  update_every: 8
+  update_passes: 4
+  label_delay_ms: 0.0
+  calibration_episodes: 2
+  calibration_alpha: 0.20
+  auto_min_improvement: 0.05
+  auto_max_forgetting: 0.10
+
+telemetry:
+  enabled: true
+  jsonl: true
+  prometheus: false
+  prometheus_port: 9464
+  decision_log: true
+  heartbeat_s: 5.0

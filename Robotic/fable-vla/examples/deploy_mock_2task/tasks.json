@@ -1,0 +1,12 @@
+[
+  {
+    "index": 0,
+    "name": "grasp_red_cube",
+    "instruction": "Pick the red cube and place it in the top-right bin."
+  },
+  {
+    "index": 1,
+    "name": "grasp_blue_ball",
+    "instruction": "Pick the blue ball and place it in the bottom-left bin."
+  }
+]

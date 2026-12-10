@@ -1,0 +1,530 @@
+# =====================================================================================
+# FABLE v0.2 semantic-conflict suite (declarative spec -- loaded by
+# fable.bench.families.load_suite, and mirrored by build_suite()).
+#
+# Five conflict families x 2-3 tasks. Each stream task has:
+#   instruction     natural language, unique across the stream
+#   scene_seed      deterministic initial-scene seed
+#   family          conflict axis (appearance | goal | sequence | distractor | heldout)
+#   success         the stock TaskSpec goal (physics/success location) and, for goal
+#                   tasks, two visibly identical receptacles so the instruction alone
+#                   selects the goal
+# Heldout tasks are never part of the training stream; they are evaluated after the
+# final stream task to measure forward transfer.
+#
+# Slot numbers are re-derived deterministically by the loader (stream -> calibration
+# -> heldout), so this file is the source of truth for names/instructions/semantics,
+# not for instruction-embedding indices.
+# =====================================================================================
+name: semantic_conflict
+version: '0.2'
+description: 'Semantic-conflict continual-VLA benchmark on the NumPy tabletop simulator: five conflict families
+  (appearance, goal, sequence, distractor, heldout) with natural-language instructions, deterministic scene seeds
+  and closed-loop success.'
+seeds:
+- 0
+- 1
+- 2
+families:
+- name: appearance
+  conflict_axis: 'appearance-only conflict: colour/shape/size and the grasp-vs-push skill co-vary, so a pixel-only
+    policy can separate the tasks. This is the v0.1 weakness.'
+  description: 'v0.1-style tasks: visually distinguishable, skill changes with appearance.'
+  heldout: false
+  tasks:
+  - name: appearance_grasp_red_cube
+    slot: 0
+    mode: grasp
+    shape: cube
+    color: red
+    size: 0.07
+    goal:
+    - 0.8
+    - 0.2
+    mixed: false
+    requires_grip: true
+    description: Pick up the red cube and place it in the top-right bin.
+    family: appearance
+    instruction: Pick up the red cube and place it in the top-right bin.
+    conflict_axis: 'appearance-only conflict: colour/shape/size and the grasp-vs-push skill co-vary, so a pixel-only
+      policy can separate the tasks. This is the v0.1 weakness.'
+    scene_seed: 101
+    receptacles: []
+    target_receptacle: ''
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+  - name: appearance_push_green_cylinder
+    slot: 1
+    mode: push
+    shape: cylinder
+    color: green
+    size: 0.085
+    goal:
+    - 0.85
+    - 0.5
+    mixed: false
+    requires_grip: false
+    description: Push the heavy green cylinder into the right-hand bin.
+    family: appearance
+    instruction: Push the heavy green cylinder into the right-hand bin.
+    conflict_axis: 'appearance-only conflict: colour/shape/size and the grasp-vs-push skill co-vary, so a pixel-only
+      policy can separate the tasks. This is the v0.1 weakness.'
+    scene_seed: 102
+    receptacles: []
+    target_receptacle: ''
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+  - name: appearance_grasp_blue_ball
+    slot: 2
+    mode: grasp
+    shape: sphere
+    color: blue
+    size: 0.062
+    goal:
+    - 0.2
+    - 0.8
+    mixed: false
+    requires_grip: true
+    description: Pick up the blue ball and place it in the bottom-left bin.
+    family: appearance
+    instruction: Pick up the blue ball and place it in the bottom-left bin.
+    conflict_axis: 'appearance-only conflict: colour/shape/size and the grasp-vs-push skill co-vary, so a pixel-only
+      policy can separate the tasks. This is the v0.1 weakness.'
+    scene_seed: 103
+    receptacles: []
+    target_receptacle: ''
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+- name: goal
+  conflict_axis: 'semantic goal conflict: identical objects, colours, sizes, initial state and rendering; the instruction
+    alone selects which of two visually identical receptacles counts as success.'
+  description: Pixel-identical scenes; the instruction determines the goal bin (the semantic conflict).
+  heldout: false
+  tasks:
+  - name: goal_red_cube_sink
+    slot: 3
+    mode: grasp
+    shape: cube
+    color: red
+    size: 0.07
+    goal:
+    - 0.18
+    - 0.22
+    mixed: false
+    requires_grip: true
+    description: Put the red cube in the sink.
+    family: goal
+    instruction: Put the red cube in the sink.
+    conflict_axis: 'semantic goal conflict: identical objects, colours, sizes, initial state and rendering; the
+      instruction alone selects which of two visually identical receptacles counts as success.'
+    scene_seed: 201
+    receptacles:
+    - - sink
+      - 0.18
+      - 0.22
+    - - table
+      - 0.82
+      - 0.78
+    target_receptacle: sink
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+  - name: goal_red_cube_table
+    slot: 4
+    mode: grasp
+    shape: cube
+    color: red
+    size: 0.07
+    goal:
+    - 0.82
+    - 0.78
+    mixed: false
+    requires_grip: true
+    description: Put the red cube on the table.
+    family: goal
+    instruction: Put the red cube on the table.
+    conflict_axis: 'semantic goal conflict: identical objects, colours, sizes, initial state and rendering; the
+      instruction alone selects which of two visually identical receptacles counts as success.'
+    scene_seed: 201
+    receptacles:
+    - - sink
+      - 0.18
+      - 0.22
+    - - table
+      - 0.82
+      - 0.78
+    target_receptacle: table
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+- name: sequence
+  conflict_axis: 'sequence conflict: identical scene, identical final arrangement, identical success locations;
+    the instruction alone specifies which object must be moved first.'
+  description: 'Two-object ordering: same final state, different required order.'
+  heldout: false
+  tasks:
+  - name: sequence_cube_then_ball
+    slot: 5
+    mode: grasp
+    shape: cube
+    color: red
+    size: 0.07
+    goal:
+    - 0.18
+    - 0.22
+    mixed: false
+    requires_grip: true
+    description: First put the red cube in the left bin, then put the blue ball in the right bin.
+    family: sequence
+    instruction: First put the red cube in the left bin, then put the blue ball in the right bin.
+    conflict_axis: 'sequence conflict: identical scene, identical final arrangement, identical success locations;
+      the instruction alone specifies which object must be moved first.'
+    scene_seed: 301
+    receptacles:
+    - - sink
+      - 0.18
+      - 0.22
+    - - table
+      - 0.82
+      - 0.78
+    target_receptacle: ''
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal:
+    - 0.82
+    - 0.78
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+  - name: sequence_ball_then_cube
+    slot: 6
+    mode: grasp
+    shape: cube
+    color: red
+    size: 0.07
+    goal:
+    - 0.18
+    - 0.22
+    mixed: false
+    requires_grip: true
+    description: First put the blue ball in the right bin, then put the red cube in the left bin.
+    family: sequence
+    instruction: First put the blue ball in the right bin, then put the red cube in the left bin.
+    conflict_axis: 'sequence conflict: identical scene, identical final arrangement, identical success locations;
+      the instruction alone specifies which object must be moved first.'
+    scene_seed: 301
+    receptacles:
+    - - sink
+      - 0.18
+      - 0.22
+    - - table
+      - 0.82
+      - 0.78
+    target_receptacle: ''
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal:
+    - 0.82
+    - 0.78
+    first_object: 1
+    heldout_of: ''
+    notes: ''
+- name: distractor
+  conflict_axis: 'distractor conflict: extra visually salient but task-irrelevant objects are rendered on the table;
+    the instruction and the success criterion do not change, so success requires grounding the named object instead
+    of salient pixels.'
+  description: Clutter and colour aliasing; target unchanged.
+  heldout: false
+  tasks:
+  - name: distractor_clean
+    slot: 7
+    mode: grasp
+    shape: cube
+    color: red
+    size: 0.07
+    goal:
+    - 0.8
+    - 0.2
+    mixed: false
+    requires_grip: true
+    description: Place the red cube in the top-right bin.
+    family: distractor
+    instruction: Place the red cube in the top-right bin.
+    conflict_axis: 'distractor conflict: extra visually salient but task-irrelevant objects are rendered on the
+      table; the instruction and the success criterion do not change, so success requires grounding the named object
+      instead of salient pixels.'
+    scene_seed: 401
+    receptacles: []
+    target_receptacle: ''
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+  - name: distractor_clutter
+    slot: 8
+    mode: grasp
+    shape: cube
+    color: red
+    size: 0.07
+    goal:
+    - 0.8
+    - 0.2
+    mixed: false
+    requires_grip: true
+    description: Ignore the clutter and place the red cube in the top-right bin.
+    family: distractor
+    instruction: Ignore the clutter and place the red cube in the top-right bin.
+    conflict_axis: 'distractor conflict: extra visually salient but task-irrelevant objects are rendered on the
+      table; the instruction and the success criterion do not change, so success requires grounding the named object
+      instead of salient pixels.'
+    scene_seed: 401
+    receptacles: []
+    target_receptacle: ''
+    distractors:
+    - shape: sphere
+      color: blue
+      xy:
+      - 0.42
+      - 0.32
+      size: 0.06
+    - shape: cube
+      color: green
+      xy:
+      - 0.55
+      - 0.62
+      size: 0.07
+    - shape: cylinder
+      color: orange
+      xy:
+      - 0.3
+      - 0.7
+      size: 0.075
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+  - name: distractor_aliased
+    slot: 9
+    mode: grasp
+    shape: cube
+    color: red
+    size: 0.07
+    goal:
+    - 0.8
+    - 0.2
+    mixed: false
+    requires_grip: true
+    description: Place the red cube, not the red ball, in the top-right bin.
+    family: distractor
+    instruction: Place the red cube, not the red ball, in the top-right bin.
+    conflict_axis: 'distractor conflict: extra visually salient but task-irrelevant objects are rendered on the
+      table; the instruction and the success criterion do not change, so success requires grounding the named object
+      instead of salient pixels.'
+    scene_seed: 401
+    receptacles: []
+    target_receptacle: ''
+    distractors:
+    - shape: sphere
+      color: red
+      xy:
+      - 0.5
+      - 0.42
+      size: 0.068
+    - shape: sphere
+      color: yellow
+      xy:
+      - 0.34
+      - 0.3
+      size: 0.06
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: ''
+    notes: ''
+- name: heldout
+  conflict_axis: 'heldout transfer: compositional combinations (unseen colour x skill x receptacle) that are never
+    trained on; evaluated only after the stream to measure forward transfer.'
+  description: Compositional transfer tasks; never part of the training stream.
+  heldout: true
+  tasks:
+  - name: heldout_push_blue_ball
+    slot: 12
+    mode: push
+    shape: sphere
+    color: blue
+    size: 0.062
+    goal:
+    - 0.2
+    - 0.2
+    mixed: false
+    requires_grip: false
+    description: Push the blue ball into the top-left bin.
+    family: heldout
+    instruction: Push the blue ball into the top-left bin.
+    conflict_axis: 'heldout transfer: compositional combinations (unseen colour x skill x receptacle) that are never
+      trained on; evaluated only after the stream to measure forward transfer.'
+    scene_seed: 501
+    receptacles: []
+    target_receptacle: ''
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: appearance
+    notes: ''
+  - name: heldout_grasp_purple_cylinder
+    slot: 13
+    mode: grasp
+    shape: cylinder
+    color: purple
+    size: 0.078
+    goal:
+    - 0.8
+    - 0.8
+    mixed: false
+    requires_grip: true
+    description: Pick up the purple cylinder and place it in the bottom-right bin.
+    family: heldout
+    instruction: Pick up the purple cylinder and place it in the bottom-right bin.
+    conflict_axis: 'heldout transfer: compositional combinations (unseen colour x skill x receptacle) that are never
+      trained on; evaluated only after the stream to measure forward transfer.'
+    scene_seed: 502
+    receptacles: []
+    target_receptacle: ''
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: appearance
+    notes: ''
+  - name: heldout_goal_orange_sphere
+    slot: 14
+    mode: grasp
+    shape: sphere
+    color: orange
+    size: 0.06
+    goal:
+    - 0.18
+    - 0.22
+    mixed: false
+    requires_grip: true
+    description: Put the orange sphere in the sink.
+    family: heldout
+    instruction: Put the orange sphere in the sink.
+    conflict_axis: 'heldout transfer: compositional combinations (unseen colour x skill x receptacle) that are never
+      trained on; evaluated only after the stream to measure forward transfer.'
+    scene_seed: 503
+    receptacles:
+    - - sink
+      - 0.18
+      - 0.22
+    - - table
+      - 0.82
+      - 0.78
+    target_receptacle: sink
+    distractors: []
+    second_shape: sphere
+    second_color: blue
+    second_size: 0.062
+    second_goal: null
+    first_object: 0
+    heldout_of: goal
+    notes: ''
+calibration:
+- name: calibration_grasp_red_cube
+  slot: 10
+  mode: grasp
+  shape: cube
+  color: red
+  size: 0.07
+  goal:
+  - 0.8
+  - 0.2
+  mixed: false
+  requires_grip: true
+  description: Pick up the red cube and place it in the top-right bin.
+  family: calibration
+  instruction: Pick up the red cube and place it in the top-right bin.
+  conflict_axis: 'sanity: the scripted expert must solve these tasks.'
+  scene_seed: 901
+  receptacles: []
+  target_receptacle: ''
+  distractors: []
+  second_shape: sphere
+  second_color: blue
+  second_size: 0.062
+  second_goal: null
+  first_object: 0
+  heldout_of: ''
+  notes: ''
+- name: calibration_push_green_cylinder
+  slot: 11
+  mode: push
+  shape: cylinder
+  color: green
+  size: 0.085
+  goal:
+  - 0.85
+  - 0.5
+  mixed: false
+  requires_grip: false
+  description: Push the heavy green cylinder into the right-hand bin.
+  family: calibration
+  instruction: Push the heavy green cylinder into the right-hand bin.
+  conflict_axis: 'sanity: the scripted expert must solve these tasks.'
+  scene_seed: 902
+  receptacles: []
+  target_receptacle: ''
+  distractors: []
+  second_shape: sphere
+  second_color: blue
+  second_size: 0.062
+  second_goal: null
+  first_object: 0
+  heldout_of: ''
+  notes: ''

@@ -2,302 +2,264 @@
 
 # FABLE
 
-**Forgetting-Aware Bound-guided LoRA for edge VLA continual adaptation**
+**Certified continual adaptation for VLA action heads — on a real robot arm.**
 
-*Decide, at every optimiser step, whether a robot may update its policy — and at which rank.*
+Keep learning new manipulation skills on an OpenArm without losing the ones you already have,
+with a *budget you can audit* rather than a regulariser you have to trust.
 
 [![CI](https://github.com/your-org/fable-vla/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-63%20passing-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-492%20passing-brightgreen)](tests/)
+
+[Architecture](docs/ARCHITECTURE.md) ·
+[Certificate](docs/CERTIFICATE.md) ·
+[OpenArm](docs/OPENARM.md) ·
+[Safety](docs/SAFETY.md) ·
+[Latency](docs/LATENCY.md) ·
+[Evaluation](docs/EVALUATION.md) ·
+[Limitations](docs/LIMITATIONS.md)
 
 </div>
 
 ---
 
-A consumer robot that keeps learning after deployment has a problem no benchmark hides:
-the adapter that lets it pick up a new object also erases the skill it learned last week.
-FABLE turns the *linear-regression forgetting identity* into an online admission
-controller. At every step it computes the **exact** change in the loss of every
-previously learned task — from `O(d² + md)` per-task summaries, without storing a single
-old sample — and then
+A robot that keeps learning after deployment has one failure mode that no benchmark
+hides: the adapter that lets it pick up a new object also erases the skill it learned
+last week. FABLE turns the *linear-regression forgetting identity* into an online
+admission controller for that adapter, and then does the unglamorous engineering needed
+to run it on a physical 7-DoF arm:
 
-* **commits** the update if every task stays inside its declared forgetting budget,
-* **shrinks the rank** (and, if needed, the step size) until it does,
-* **projects** the update into the orthogonal complement of the old skills' principal
-  subspaces, where forgetting is provably cheap,
-* **anchors** onto those subspaces when the budget is being consumed too fast,
-* and **skips** the update entirely when nothing fits.
+* **the identity** — for the action head's last linear layer, with frozen features `h`,
+  `L_t(W) − L_t(W_ref) = tr(D Σ_t Dᵀ) + 2 tr(D G_tᵀ)` exactly, from two small matrices
+  per task and *no stored data*;
+* **the certificate** — an immutable, hashed object that bounds the loss increase of
+  every previously learned task for the update about to land, with a rank-`k` sketch
+  whose discarded mass is **exactly traceable** and an **adaptive conformal** correction
+  that gives finite-sample coverage on the *deployed* distribution, not just the
+  registered one;
+* **the runtime** — a 100 Hz servo loop that never calls the gate, a background
+  adaptation worker, immutable adapter hot-swap at chunk boundaries, and a safety
+  supervisor that clamps and fails closed;
+* **the evidence** — measured closed-loop success and forgetting on the robot's own
+  tasks, per-run audits of predicted vs measured forgetting, latency and memory numbers
+  you can reproduce with one command.
 
-The result is not a better heuristic regulariser. It is a *budget with a certificate*:
-
-> For every task `t` that the gate admitted updates for,
-> `L_t(W_final) ≤ (1 + budget_frac) · L_t(W_ref_t)` — in the loss units of the task's
-> own regression objective, verified against held-out data in every run.
-
----
-
-## TL;DR
-
-| | |
-|---|---|
-| **The identity** | `L_t(W) − L_t(W_ref) = ‖DΣ_t^{1/2}‖²_F + 2·tr(DG_tᵀ)` — exact, data-free, computable before the step is committed. |
-| **The gate** | Admit, rank-throttle, step-size-search, safe-project, anchor, or skip — every step, against every previous task. |
-| **The guarantee** | A declared forgetting budget per task, converted into a per-step certificate (see [`docs/theory.md`](docs/theory.md)). |
-| **The system** | Runs end-to-end on a laptop; the target profile is an 8 GiB consumer GPU with a 3B VLA; the proxy backbone here is a 0.5 M-parameter vision-language-action model so the whole pipeline reproduces in minutes. |
+What this repository does **not** contain is a claim that it has been run on a 3B VLA on
+hardware. It has not. Every number below is labelled with where it came from, and
+[`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) lists the gaps explicitly.
 
 ---
 
-## Results
-
-<!-- RESULTS:START -->
-### Main comparison
-
-Five sequential manipulation tasks, frozen backbone, LoRA-only adaptation. **ACC** = success on the last task averaged over all five; **F** = average forgetting; **composite** = ACC·(1−F); peak memory is the accelerator footprint of the run.
-
-| method | ACC ↑ | F ↓ | composite ↑ | learn ACC | peak MiB | rank | time s |
-|---|---|---|---|---|---|---|---|
-| ewc | 0.200 | 0.604 | 0.079 | 0.683 | 5.380 | 16 | 112.960 |
-| fable | 0.283 | 0.146 | 0.242 | 0.400 | 5.410 | 16 | 250.820 |
-| fable_no_anchor | 0.167 | 0.208 | 0.132 | 0.333 | 5.390 | 16 | 313.380 |
-| fable_no_gate | 0.050 | 0.583 | 0.021 | 0.517 | 5.380 | 16 | 138.650 |
-| fable_no_rank | 0.017 | 0.333 | 0.011 | 0.283 | 5.410 | 16 | 170.510 |
-| fixed_lora_16 | 0.050 | 0.583 | 0.021 | 0.517 | 5.380 | 16 | 109.700 |
-| fixed_lora_4 | 0.000 | 0.562 | 0.000 | 0.450 | 5.380 | 4 | 110.640 |
-| fixed_lora_8 | 0.033 | 0.708 | 0.010 | 0.600 | 5.380 | 8 | 96.330 |
-
-Best composite across the whole sweep: **fable@budget1** (0.441), versus the ungated baseline **fable_no_gate** (0.021).
-
-### The stability/plasticity frontier (`budget_frac`)
-
-`budget_frac` is the declared forgetting budget: over the whole stream, each previous task's loss may grow by at most this multiple of its own final loss. Every point below is a *certified* operating point, not a heuristic.
-
-| method | budget | ACC ↑ | F ↓ | composite ↑ | learn ACC | rank |
-|---|---|---|---|---|---|---|
-| fable@budget1 | 1.000 | 0.450 | 0.021 | 0.441 | 0.450 | 16 |
-| fable@budget10 | 10.000 | 0.000 | 0.396 | 0.000 | 0.317 | 16 |
-
-### Theory calibration
-
-`python -m fable validate-theory` streams three tasks, then checks the ledger against held-out data and the rank bound against a real update:
-
-| check | result |
-| --- | --- |
-| Theorem 1 predicted vs measured ΔL | mean abs error `0.0038`, max `0.0106` loss units |
-| Theorem 2 bound is an upper bound | `True` |
-| Theorem 2 bound monotone in rank | `True` |
-| Theorem 2 angle-aware bound is tighter | `True` (valid upper bound; ~100x tighter than the rank-only bound at r=1) |
-| truncated sketch stays a valid bound | `True` |
-
-**Figures** (generated by `python -m fable report`):
-
-| | |
-|---|---|
-| ![methods](docs/figures/fig_methods.png) | ![pareto](docs/figures/fig_pareto.png) |
-| ![risk trace](docs/figures/fig_risk_trace.png) | ![task curves](docs/figures/fig_task_curves.png) |
-
-![theory](docs/figures/fig_theory.png)
-
-<!-- RESULTS:END -->
-
----
-
-## Install
+## Quickstart (no hardware, ~2 minutes)
 
 ```bash
 git clone https://github.com/your-org/fable-vla && cd fable-vla
-python -m pip install -e ".[dev]"     # torch, numpy, matplotlib, pyyaml, tqdm, pytest
-python -m pytest tests/ -q            # 63 tests, ~35 s
+python -m pip install -e ".[dev]"
+python -m pytest tests/ -q                       # 492 tests, ~20 s on CPU
+
+python -m fable preflight --config configs/deploy/mock.yaml   # static checks, no motion
+python -m fable deploy    --config configs/deploy/mock.yaml \
+        --tasks 2 --episodes 1 --eval-episodes 1 --quiet       # closed loop on the digital twin
 ```
 
-No dataset, no model weights, no simulator binary: the manipulation stream is rendered
-and simulated in NumPy, and the backbone is trained locally.
+Every run writes a self-describing directory: config fingerprint, certificate,
+`ticks.jsonl` (one line per servo tick), `decisions.jsonl` (every gate decision with its
+per-task bounds), `events.jsonl`, `latency.json`, `success_matrix.csv` and a
+`REPORT.md` that states what the numbers do and do not show.
 
-## Quickstart (a few minutes on an M-series GPU, ~15 min on CPU)
+## On real hardware (OpenArm 2.0)
 
 ```bash
-python -m fable pretrain --config configs/quickstart.yaml   # backbone + DAgger
-python -m fable run      --config configs/quickstart.yaml   # 5 sequential tasks
-python -m fable report   --runs results/quickstart --out results/quickstart/figures
+ros2 launch openarm_bringup openarm.bimanual.launch.py \
+    arm_type:=v2.0 use_fake_hardware:=false right_can_interface:=can0
+
+python -m fable preflight   --config configs/deploy/openarm_v2.yaml
+python -m fable robot-check --config configs/deploy/openarm_v2.yaml                    # read-only
+python -m fable robot-check --config configs/deploy/openarm_v2.yaml --execute \
+        --i-understand-the-robot-moves                                                  # ±0.02 rad per joint
+python -m fable deploy      --config configs/deploy/openarm_v2.yaml \
+        --tasks 1 --episodes 1 --i-understand-the-robot-moves \
+        --set runtime.control_hz=2 safety.max_eef_speed=0.02
 ```
 
-or just
+Read [`docs/SAFETY.md`](docs/SAFETY.md) before the first motion and
+[`docs/OPENARM.md`](docs/OPENARM.md) for the wiring. The kinematics are transcribed
+from `openarm_description` (v1.0 and v2.0), the ROS 2 interface targets
+`ros2_control` at 100 Hz, and every command passes through an independent supervisor
+that clamps joint limits, the workspace box, per-tick Cartesian/joint steps, speed and
+state freshness — the certificate never touches those limits.
 
-```bash
-bash scripts/quickstart.sh
+---
+
+## What changed in v0.2, and why
+
+The v0.1 prototype was a proxy experiment (a 0.5 M-parameter MiniVLA in a NumPy
+tabletop scene, 12 closed-loop episodes, exact covariance per task, gate on the
+training step). The five credible objections to it were taken as the design brief:
+
+| objection | what this version does about it |
+|---|---|
+| **The proxy cannot speak for a real VLA.** The identity is exact only for frozen features and the *registered* distribution. | A drift-aware certificate: a feature monitor (mean shift, projected covariance shift, principal angles, CUSUM) plus an **adaptive conformal** layer (ACI) whose quantile is the measured prediction error on the deployment stream. Coverage is reported every update; a sustained shortfall invalidates the certificate. `fable audit` replays the predicted-vs-measured comparison. |
+| **Plain sequential LoRA may already be stable on large VLAs.** | The question is measured, not assumed: `fable decide-gate` runs both modes on the deployment's own task order and returns a verdict with confidence intervals and the episode budget needed to resolve it (`fable/deploy/adapt/mode.py`). `adaptation.mode: auto` uses that evidence. |
+| **Gate latency and memory are deployment blockers** (`8d²` exact Σ = 128 MiB/task at `d=4096`). | The gate is **off the control path** by construction; measured: 0/40 missed servo deadlines deferred vs **39/40 missed** synchronous at 25 ms gate cost, 20 Hz control. Memory: sketch + retained matrices = **4.0 MiB/task** vs 128 MiB dense, with the discarded spectral mass charged to the bound so the certificate stays valid. |
+| **The task conflicts were "friendly".** | A semantic-conflict benchmark with `goal` family tasks that have **identical initial pixels and different goals** (only the instruction differs), plus sequence/distractor/heldout families and a rigorous protocol (Wilson + paired bootstrap, Holm correction, power analysis). Quick mode is a pipeline check and says so in its report. |
+| **No comparison with real CLA RE/DMPEL/SkillsCrafter-style systems.** | `fable/bench/external.py` defines the comparison contract and manifests with honest `external-not-run` status; the in-repo harness runs FABLE, ungated, EWC, fixed-rank and sequential LoRA on one protocol, and the report prints *inconclusive* instead of ranking noise. |
+
+## The certificate in one screen
+
+```
+per registered task t (action head, d=4096, m=56, k=64, fp16 sketch):
+    W_ref_t (m×d)          skill reference      0.87 MiB
+    G_t     (m×d)          residual correlation 0.87 MiB
+    Σ_t → U,λ (k×d)        input sketch         0.50 MiB  + exact trace (8 B)
+    ε_t = budget_frac · L_t(W_ref_t)                  the forgetting budget
+
+for a candidate update W = W_base + D:
+    pred_t  = tr(D_t Σ_t D_tᵀ) + 2 tr(D_t G_tᵀ)          exact on the registered moments
+    upper_t = pred_t + ‖D_t‖₂²·(tr Σ_t − Σλ) + |cross|    valid even after the sketch
+    q       ← q + γ·(1{residual > q} − α)                 ACI on measured − predicted
+    bound_t = pred_t + q                                   deployment-valid, finite-sample
+    admit  ⇔ max_t bound_t / ε_t ≤ 1                       project → rank ladder → scale → skip
 ```
 
-Every run writes a self-describing artifact directory:
+Every accepted update is written to `decisions.jsonl` with the per-task numbers that
+justified it. The certificate is content-hashed and immutable; `with_conformal`,
+`with_drift` and `invalidate` return a *new* id, so an audit log can tell exactly what
+evidence justified what. See [`docs/CERTIFICATE.md`](docs/CERTIFICATE.md).
 
-```
-results/quickstart/
-├── config.json        # exact configuration (re-runnable)
-├── results.json       # metrics, success matrix, per-task report, theory check
-├── ledger.json        # per-task forgetting budgets and moments
-├── trace.jsonl        # one line per optimiser step (full audit trail)
-├── scheduler.json     # admitted / skipped / throttled / anchored counters
-├── acc_matrix.csv     # T x T closed-loop success
-└── final_adapter.pt
-```
+---
 
-Full benchmark (all methods, the budget sweep, theory validation, every figure):
+## Evidence (measured in this repository)
 
-```bash
-bash scripts/run_benchmark.sh
-```
+Reproduce each row with the command in the last column.
 
-## How it works
+| claim | number | command |
+|---|---|---|
+| Forgetting identity is exact on registered moments | mean abs error **0.0038**, max **0.0106** loss units; rank/sketch bounds valid as upper bounds | `fable validate-theory` |
+| Certificate audit works per run | PASS/WARN verdicts on measured vs predicted forgetting, coverage recorded | `fable audit --run-dir <run>` |
+| Gate latency at `d=4096`, 5 tasks, `k=64`, CPU | p50 **52.3 ms**, p95 56.0, p99 57.8 | `fable latency-bench --dim 4096 --n-tasks 5` |
+| Gate off the control path | deferred: **0/40** misses, p99 tick 3.1 ms · synchronous: **39/40** misses, p99 38.0 ms | same |
+| Certificate memory per task at `d=4096` | **4.0 MiB** vs 128 MiB dense covariance (**32×** smaller) | same |
+| Control loop throughput (fake deps) | ~19,900 ticks/s compute; 502 ticks/s real-clock at 500 Hz servo, 0 misses | `pytest tests/test_runtime_loop.py -q` |
+| OpenArm FK/IK | 100/100 FK→IK round trips from ±0.15 rad, mean 4.4 iters; analytic Jacobian vs finite differences **1.9e-10** | `pytest tests/test_robot_kinematics.py -q` |
+| Closed-loop deployment on the digital twin | task 0 learned to **1.00**, still **0.50** after learning task 1 → measured forgetting **0.00**; gate accepted 50% of task-1 updates (certificate binding), task 1 audit WARN | `fable deploy --config configs/deploy/mock.yaml --tasks 2 ...` |
+| Semantic-conflict harness + statistics | 35 s quick run, 2 stream + 3 heldout tasks, 6 episodes/task: sequential LoRA ACC **0.250 [0.083, 0.417]** vs FABLE **0.083 [0.000, 0.250]**, paired Δ −0.167 (95% CI [−0.417, 0.000], Holm p = 0.236) → verdict **`no_evidence_gate_pays`**; ~78 episodes/method would be needed to resolve it | `python -m fable.bench.runner --quick --methods fixed_lora_16,fable --episodes 6 ...` (see [`examples/bench_semantic_conflict/REPORT.md`](examples/bench_semantic_conflict/REPORT.md)) |
+| Test suite | **492 passed** (~20 s, CPU, no network) | `pytest tests/ -q` |
+
+Two rows deserve their full context rather than a number:
+
+* **The deployment row is not dressed up.** The proxy learns task 0 (1.00); the
+  certificate then blocks half of task 1's updates to protect task 0, which is still at
+  0.50 after the stream — measured forgetting 0.00, task 1 not learned, task 1's audit
+  WARN. That is the stability/plasticity trade-off with `budget_frac = 1.0` on a
+  two-episode demo; `budget_frac` is the knob. Full artifacts:
+  [`examples/deploy_mock_2task/`](examples/deploy_mock_2task/).
+* **The semantic row is evidence against the gate, and it is printed as such.** With a
+  tiny backbone and appearance-only conflicts, sequential LoRA already forgets nothing
+  (F = 0.000), so the gate buys no stability and spends plasticity. The harness says
+  `no_evidence_gate_pays` and reports the ~78 episodes/method needed to settle it. This
+  is the "simple LoRA may be enough" objection, measured on our own benchmark instead
+  of argued about. Artifacts:
+  [`examples/bench_semantic_conflict/`](examples/bench_semantic_conflict/).
+
+### What is **not** measured here
+
+* No 3B VLA on a physical arm — no OpenVLA/SmolVLA/π0 checkpoint was run; the HF,
+  OpenVLA and LeRobot adapters are tested against injected backbones and fake policies.
+* No hardware numbers of any kind. `fable robot-check` is the acceptance test *you* run.
+* No CUDA latency, no real-time kernel, no certified safety rating.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    D["procedural stream<br/>renderer + 2-D sim"] --> T["Trainer<br/>(per task)"]
-    T -->|"task summary<br/>Σ, G, W_ref"| L["RiskLedger<br/>budgets per task"]
-    T -->|"candidate ΔW"| O["GatedAdam"]
-    O -->|"may I?"| S["Scheduler"]
-    S --> L
-    S -->|"project / anchor"| O
-    O -->|"commit or skip"| M["MiniVLA<br/>frozen backbone + LoRA"]
-    M --> E["Evaluator<br/>closed-loop success"]
+    subgraph ctrl["control path · hard deadline"]
+        R[robot.read] --> O[Observation] --> S[cached ActionChunk] --> I[interpolate]
+        I --> A[action space → RobotCommand] --> V[SafetySupervisor] --> C[robot.send]
+    end
+    subgraph adapt["adaptation path · background"]
+        B[(labelled buffer h,y)] --> T[AdapterTrainer proposal] --> G{AdmissionGate}
+        G -->|accept / throttle| K[commit + publish AdapterVersion]
+        G -->|skip| X[no-op]
+        K --> L[(AdapterBank)]
+        K --> D[drift monitor] --> Q[conformal ACI] --> G
+    end
+    P[VLA policy.act] --> S
+    O -.->|capture_features| B
+    L -.->|atomic swap at chunk boundary| S
 ```
 
-The per-step loop, in the order the scheduler thinks about it:
-
-1. **Propose.** Adam computes the dense weight-space step `ΔW` without mutating anything.
-2. **Ask.** The ledger evaluates `L_t(W + ΔW) − L_t(W)` for *all* previous tasks — exactly,
-   by Theorem 1 — and returns the worst budget utilisation.
-3. **Throttle.** Walk the rank ladder `16 → 8 → 4 → 2 → 1` and take the largest rank whose
-   truncated step fits.
-4. **Redirect.** If no rank fits at full size, project the step onto the complement of the
-   union of the previous tasks' principal subspaces and retry.
-5. **Search.** If it still does not fit, bisect the step size (6 iterations ≈ 1/64 grid)
-   and commit the largest admissible step.
-6. **Anchor.** If the budget is being consumed too fast, add the exact gradient of
-   `Σ_t F_t` — `2(DΣ_t + G_t)`, two matmuls per task — for a few steps.
-7. **Skip.** If nothing fits, the step is a no-op: no parameter move, no Adam-state move.
-
-## The theory in one screen
-
-See [`docs/theory.md`](docs/theory.md) for the proofs; the short version:
-
-* **Theorem 1 (exact forgetting identity).** For frozen features `h`, a linear decoder `W`
-  and `D = W − W_ref`:
-  `L_t(W) − L_t(W_ref) = tr(DΣ_tDᵀ) + 2tr(DG_tᵀ)`, with `G_t = Σ_tW_refᵀ − E[hyᵀ]`.
-  The cross term is the normal-equation residual of the registered skill; dropping it
-  under-estimates forgetting whenever an adapter stopped short of stationarity.
-* **Theorem 2 (rank/subspace bound).** For a rank-`r` update,
-  `‖DΣ^{1/2}‖²_F ≤ σ_max(D)² · Σ_{i≤min(k,r)} λ_i + m_k σ_max(D)²`, so forgetting is monotone
-  in rank and saturates at the old task's effective rank — *and* depends on the principal
-  angles between the update's row space and the old task's eigenvectors.
-* **Theorem 3 (finite-time accumulation).** `F ≤ T · Σ_j ‖Δ_jΣ^{1/2}‖²_F`: forgetting
-  accumulates quadratically in the number of committed updates, which is why per-step
-  admission control — not just per-task regularisation — is the right lever.
-* **Corollary (certificate).** Making `F_t ≤ ε_t` for every step implies
-  `L_t(final) ≤ (1 + budget_frac)·L_t(W_ref)` at the end of the stream.
-
-## Configuration
-
-`configs/quickstart.yaml` is the reference. The knobs that matter:
-
-| key | meaning | default |
-|-----|---------|---------|
-| `scheduler.budget_frac` | `ε_t = budget_frac · L_t(W_ref)` — the stability/plasticity knob | `2.0` |
-| `scheduler.rank_ladder` | ranks tried per step, high to low | `[16, 8, 4, 2, 1]` |
-| `scheduler.safe_projection` | project onto the complement of old principal subspaces | `true` |
-| `scheduler.safe_dims` | principal directions kept per previous task | `8` |
-| `scheduler.anchor.trigger` | utilisation at which anchoring starts | `0.55` |
-| `scheduler.sketch_rank` | `0` = exact covariance; `k` = top-`k` sketch | `0` |
-| `scheduler.rank_controller.enabled` | coarse task-level rank loop (see ablations) | `false` |
-| `model.lora_rank` | maximum rank the scheduler may use | `16` |
-| `train.dagger_rounds` | on-policy relabelling inside each task | `1` |
-
-Any key can be overridden from the CLI:
-
-```bash
-python -m fable run --config configs/quickstart.yaml --set scheduler.budget_frac=5 train.epochs=16
-```
-
-## Baselines and ablations
-
-Every method is the *same runner* with a different config — the comparison cannot drift
-because of implementation differences (`fable/baselines/registry.py`):
-
-```bash
-python -m fable baselines
-python -m fable sweep --config configs/quickstart.yaml --methods fixed_lora_16,fixed_lora_8,ewc,fable
-```
-
-| method | what it is |
-|--------|------------|
-| `fable` | full system |
-| `fable_no_anchor` | gate + rank ladder, no subspace anchor |
-| `fable_no_rank` | gate only (accept/skip), no rank ladder |
-| `fable_no_gate` | no admission control (naive adaptation) |
-| `fixed_lora_{2,4,8,16}` | fixed-rank LoRA, no gate, no regulariser |
-| `ewc`, `ewc_strong` | online EWC over the adapter parameters |
-
-## 8 GiB edge profile
-
-`configs/edge_8gb.yaml` is the deployment-shaped configuration: 128×128 observations,
-a wider tower, 24-rank adapters, 1024 demonstrations per task and the memory guard armed
-at 85 % of the device budget. The analytic footprint of the *adaptation* machinery is
-
-| object | bytes | at `m=24, d=193` |
-|--------|-------|------------------|
-| adapter `D` + Adam moments | `12md` | 54 KiB |
-| per-task `Σ` (exact) | `8d²` | 292 KiB |
-| per-task `G`, `W_ref` | `16md` | 74 KiB |
-
-so the forgetting machinery costs single-digit megabytes per task — the budget belongs to
-the frozen backbone, which is exactly where an on-device VLA spends it.
-
-## Swapping in a real VLA
-
-`MiniVLA` is deliberately shaped like the part of a VLA that continual adaptation touches:
-a frozen vision tower → frozen fusion → adapted action decoder. To use a real backbone,
-replace `SmallVisionEncoder` + `InstructionEncoder` with the frozen VLM, keep
-`AdapterStack` on the action head, and set `lora_scope: last`. The scheduler, ledger,
-trainer, evaluation and reporting are backbone-agnostic; the only requirement is that the
-adapted module exposes `effective_numpy()` and a dense delta.
-
-## Honest limitations
-
-* **The benchmark is a proxy.** A 0.5 M-parameter MiniVLA on procedurally rendered
-  tabletop scenes, not a 3B VLA on a real robot. It exists so the whole research loop —
-  theory, scheduler, baselines, metrics — reproduces on a laptop in minutes.
-* **The certificate bounds regression loss, not task success.** A task's hold-out loss can
-  stay inside budget while its closed-loop success drops, because success compounds
-  control error. Every run reports both; the gap is visible in `results.json`.
-* **The five tasks conflict.** Naive adaptation forgets ~0.8 of earlier tasks; a tight
-  budget preserves them but limits plasticity. That trade-off is the object of study, and
-  the budget sweep traces it — it is not a defect of the scheduler.
-* **Finite-sample moments.** With 512 demonstrations and 129 features, the ledger's
-  prediction of the held-out loss change has an error of order `1e-2` in loss units
-  (reported per run as `theory_check`).
-* **The coarse rank controller is off by default.** On this benchmark the per-step ladder
-  already selects ranks, and the task-level loop only reduced plasticity; the negative
-  result is documented in [`docs/experiments.md`](docs/experiments.md).
+Full module map, failure-mode table and memory model: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Repository layout
 
 ```
 fable/
-├── theory/        # Theorem 1-3, sketches, principal angles, the budgeted ledger
-├── models/        # projected low-rank adapter, frozen encoders, MiniVLA
-├── data/          # task specs, NumPy renderer, 2-D contact sim, datasets
-├── continual/     # gated Adam, scheduler, trainer, evaluator, EWC, stream
-├── baselines/     # every baseline as a config preset
-├── analysis/      # metrics, figures, markdown report, theory calibration
-└── cli.py         # pretrain | run | sweep | report | validate-theory | smoke
+├── theory/         the identity, rank/angle bounds, accumulation bound
+├── certify/        sketch · predictor · drift · conformal · certificate · audit
+├── deploy/         api · config · engine · policy/{toy,sim,hf,openvla,lerobot}
+│   ├── adapt/      moments · buffer · gate · worker · mode (gate necessity)
+│   ├── runtime/    loop · swap · clock · latency · budget
+│   └── ops/        telemetry · artifacts · prometheus
+├── robot/          kinematics · safety · mock twin · openarm · ros2_types
+├── bench/          protocol · semantic families · runner · external contract
+├── models/ data/ continual/ analysis/    research core (v0.1, still used by bench)
+configs/            quickstart · edge_8gb · deploy/{mock,openarm_v2} · robots/openarm_v{1,2}
+docs/               architecture · certificate · openarm · safety · latency · evaluation ·
+                    theory · experiments · mode-selection · operations · limitations
+benchmarks/         semantic_conflict.yaml · openarm_suite.yaml · README
+scripts/            openarm_smoke.py · quickstart · benchmark
+tests/              492 tests, CPU-only, no network
 ```
 
 ## Documentation
 
 | document | contents |
-|----------|----------|
-| [`docs/theory.md`](docs/theory.md) | full derivations, the certificate, what is *not* proven |
-| [`docs/architecture.md`](docs/architecture.md) | module map, per-step loop, memory model |
-| [`docs/experiments.md`](docs/experiments.md) | protocol, all tables, ablations, budget sweep |
-| [`docs/reproducibility.md`](docs/reproducibility.md) | exact commands, runtimes, seeds, artifacts |
+|---|---|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | the two execution paths, module map, one adaptation cycle, memory model, failure modes |
+| [`docs/CERTIFICATE.md`](docs/CERTIFICATE.md) | the three parts of the certificate, JSON shape, integrity, what it does and does not claim |
+| [`docs/OPENARM.md`](docs/OPENARM.md) | hardware/software setup, config mapping, cameras, staged bring-up, troubleshooting |
+| [`docs/SAFETY.md`](docs/SAFETY.md) | safety case, envelope, fail-closed state machine, e-stop, staged rollout, incident response |
+| [`docs/LATENCY.md`](docs/LATENCY.md) | gate cost at production geometry, synchronous-vs-deferred experiment, memory per task |
+| [`docs/EVALUATION.md`](docs/EVALUATION.md) | semantic-conflict families, statistical protocol, how to read a benchmark report |
+| [`docs/MODE-SELECTION.md`](docs/MODE-SELECTION.md) | the gate-necessity test and the `auto` deployment mode |
+| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | telemetry, runbook, rollback, run-directory reference |
+| [`docs/THEORY.md`](docs/THEORY.md) | derivations, the certificate, the sketch gap, what is not proven |
+| [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) | research-core protocol and all tables (v0.1 + v0.2) |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | every known gap, ordered by how much it should worry you |
+
+## Limitations (short version)
+
+* The deployment demo runs a **proxy** policy; absolute success on the twin is not a
+  claim about a 3B VLA. The certificate, gate, runtime, safety and audit paths are the
+  product, and they are exercised end to end.
+* The conformal guarantee is **long-run coverage**, not per-update validity, and it
+  assumes residuals stay (approximately) exchangeable; ACI degrades gracefully, it does
+  not become a theorem under adversarial drift.
+* Python is **soft** real-time. Watchdog + fail-closed clamps make it safe-ish, not
+  certified. No safety rating is claimed.
+* The gate at `d=4096` costs tens of ms on CPU; it is off the control path, and the
+  latency governor degrades the ladder when it must.
+* Adapting more than one layer is rejected, not approximated: the certificate is
+  defined for the final action-head linear map.
+
+## Roadmap
+
+1. Run the certificate audit on a real 3B VLA head (SmolVLA / OpenVLA-OFT) and publish
+   the drift-error law (`fable audit --policy hf …`).
+2. Measure gate latency on the deployment GPU and add a batched kernel.
+3. Add CALRE/DMPEL/SkillsCrafter runs through `fable/bench/external.py` on a common
+   LIBERO/OpenArm benchmark.
+4. Compiled servo path (C++/Rust) for hard real-time.
+5. Long-horizon drift study on a single physical cell over multiple days.
+
+## Citation
+
+If you use this software, cite it as in [`CITATION.cff`](CITATION.cff). The theory is
+the linear-regression forgetting identity of Evron et al. instantiated at the action
+head; the deployment additions (drift-aware certificate, conformal correction,
+off-control-path gating) are documented in this repository.
 
 ## License
 

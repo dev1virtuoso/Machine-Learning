@@ -1,0 +1,35 @@
+{
+  "task_index": 0,
+  "name": "grasp_red_cube",
+  "instruction": "Pick the red cube and place it in the top-right bin.",
+  "episodes": 2,
+  "success": 1.0,
+  "success_ci95": [
+    0.3424,
+    1.0
+  ],
+  "mean_episode_ticks": 200.0,
+  "ref_loss": 32.64063634,
+  "budget": 32.64063634,
+  "certificate_id": "f6e897288a946a32",
+  "certificate_status": "active",
+  "gate": {
+    "proposals": 68,
+    "accepted": 68,
+    "skipped": 0,
+    "throttled": 0,
+    "projected": 0,
+    "accept_rate": 1.0,
+    "skip_rate": 0.0,
+    "throttle_rate": 0.0,
+    "last_elapsed_ms": 0.3705
+  },
+  "adaptations": {
+    "accepted": 68,
+    "skipped": 0,
+    "published": 68
+  },
+  "audit": null,
+  "failure_reason": "",
+  "wall_s": 18.35
+}
