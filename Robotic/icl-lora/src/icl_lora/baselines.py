@@ -47,7 +47,7 @@ def fit_gd_lora(
     h = context_features.to(device=device, dtype=dtype)
     a = context_actions.to(device=device, dtype=dtype)
     w0 = head.weight.detach()
-    residual = a - h @ w0.T
+    _residual = a - h @ w0.T
 
     best: GDLoRAFit | None = None
     t_start = time.perf_counter()

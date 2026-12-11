@@ -1,0 +1,70 @@
+# =============================================================================
+# MuJoCo backend -- deployment dry run against the OpenArm model
+# =============================================================================
+# Exercises the same runtime/policy/safety/logging path as hardware, with the
+# generated OpenArm MJCF and the vendor position-actuator gains (the parity path
+# for ros2_control's position interface).
+#
+#   python -m icl_lora.deploy.cli_deploy checkpoint --out artifacts/deploy/mock_head.npz
+#   python -m icl_lora.deploy.cli_deploy run --config configs/runtime_mujoco.yaml
+#   python -m icl_lora.deploy.cli_deploy run --config configs/runtime_mujoco.yaml \
+#       --render-every 5 --record /tmp/openarm_dry_run.mp4
+# =============================================================================
+
+robot:
+  version: v2
+  side: left
+
+controller:
+  kp: null      # null -> ArmSpec.suggested_gains(); only used in torque mode
+  kd: null
+  gravity_compensation: true    # feed-forward g(q); only used in torque mode
+  inertia_compensation: false
+  coriolis_compensation: false
+  friction_compensation: false
+  torque_scale: 0.95
+  soft_start_time: 0.5          # torque-authority ramp, s (torque mode only)
+
+runtime:
+  rate_hz: 100.0      # control rate, Hz
+  duration_s: 5.0     # episode length, s
+  settle_s: 0.5       # move-to-reference phase, s
+  real_time: false    # simulation: run as fast as the CPU allows
+  log_dir: results/deploy/mujoco
+  command_mode: position   # position (vendor-like actuators) | torque (effort model)
+
+safety:
+  watchdog_timeout: 0.25    # in simulation this is sim-time age, not wall-clock
+  limit_margin: 0.05
+  max_command_velocity: null
+  velocity_scale: 0.5
+  max_command_delta: 0.20
+  torque_scale: 0.95
+  overcurrent_ratio: 1.10
+  overcurrent_cycles: 10
+  estop_on_overcurrent: true
+  grace_cycles: 0
+
+backend:
+  type: mujoco
+  control_dt: 0.01       # one control period of physics per command, s
+  physics_dt: 0.001      # MuJoCo integration step, s (control_dt / physics_dt substeps)
+  scene: true            # skybox, lights, floor, camera
+  self_collision: false  # capsule proxies are coarse; self-contacts would be spurious
+  # base_height: 0.697   # pedestal height override, m (defaults to spec.mount[2])
+  # initial_q: [0, 0, 0, 1.5708, 0, 0, 0]  # start pose (defaults to spec.home_q)
+  render_every: 0        # capture one RGB frame every N cycles (0 = no capture)
+  render_width: 640
+  render_height: 480
+  render_camera: overview
+  max_frames: 2000
+
+reference:
+  type: hold
+  q: null        # explicit pose; null + home: true holds home
+  home: true
+  # For a tracking sanity check, record a min-jerk trajectory to .npz and use:
+  # type: trajectory
+  # file: ../artifacts/references/reach_left.npz
+
+checkpoint: ../artifacts/deploy/mock_head.npz

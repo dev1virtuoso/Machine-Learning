@@ -1,0 +1,1453 @@
+{
+  "aggregates": {
+    "analytic_all": {
+      "16": {
+        "ade": {
+          "mean": 0.3801659345626831,
+          "n": 2,
+          "std": 0.029607528876175394
+        },
+        "best_loss": {
+          "mean": 0.6030274927616119,
+          "n": 2,
+          "std": 0.14393228845482484
+        },
+        "eta": {
+          "mean": 4.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "final_loss": {
+          "mean": 0.6245016753673553,
+          "n": 2,
+          "std": 0.13018390217687417
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6411571502685547,
+          "n": 2,
+          "std": 0.1470988233302968
+        },
+        "loss_reduction": {
+          "mean": 0.01665547490119934,
+          "n": 2,
+          "std": 0.016914921153422635
+        },
+        "n_demos": 16,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.07735887169837952,
+          "n": 2,
+          "std": 0.0023194042938272648
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0416666679084301,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 1.7009376040077768,
+          "n": 2,
+          "std": 0.07249544534211841
+        }
+      },
+      "4": {
+        "ade": {
+          "mean": 0.34787319600582123,
+          "n": 2,
+          "std": 0.057760211762027495
+        },
+        "best_loss": {
+          "mean": 0.5739215612411499,
+          "n": 2,
+          "std": 0.010602882679885612
+        },
+        "eta": {
+          "mean": 2.25,
+          "n": 2,
+          "std": 2.4748737341529163
+        },
+        "final_loss": {
+          "mean": 0.5823288261890411,
+          "n": 2,
+          "std": 0.02249255079165733
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6293424367904663,
+          "n": 2,
+          "std": 0.00646465221199497
+        },
+        "loss_reduction": {
+          "mean": 0.04701361060142517,
+          "n": 2,
+          "std": 0.028957203003652298
+        },
+        "n_demos": 4,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.0739140436053276,
+          "n": 2,
+          "std": 0.006864604730939099
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 1.2484471669886261,
+          "n": 2,
+          "std": 0.1061341935908611
+        }
+      }
+    },
+    "analytic_all_extended": {
+      "16": {
+        "ade": {
+          "mean": 0.35586579144001007,
+          "n": 2,
+          "std": 0.027163875672938015
+        },
+        "best_loss": {
+          "mean": 0.5820680111646652,
+          "n": 2,
+          "std": 0.1574015572285121
+        },
+        "eta": {
+          "mean": 4.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "final_loss": {
+          "mean": 0.6131834238767624,
+          "n": 2,
+          "std": 0.16807828118698878
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6411571502685547,
+          "n": 2,
+          "std": 0.1470988233302968
+        },
+        "loss_reduction": {
+          "mean": 0.027973726391792297,
+          "n": 2,
+          "std": 0.020979457856691978
+        },
+        "n_demos": 16,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.07427976652979851,
+          "n": 2,
+          "std": 0.003644580236350731
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0416666679084301,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 4.510808771039592,
+          "n": 2,
+          "std": 0.03015412604499808
+        }
+      },
+      "4": {
+        "ade": {
+          "mean": 0.35171329975128174,
+          "n": 2,
+          "std": 0.04813574709689803
+        },
+        "best_loss": {
+          "mean": 0.535417765378952,
+          "n": 2,
+          "std": 0.007716118584828947
+        },
+        "eta": {
+          "mean": 2.25,
+          "n": 2,
+          "std": 2.4748737341529163
+        },
+        "final_loss": {
+          "mean": 0.5520747900009155,
+          "n": 2,
+          "std": 0.0061101129223213296
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6293424367904663,
+          "n": 2,
+          "std": 0.00646465221199497
+        },
+        "loss_reduction": {
+          "mean": 0.07726764678955078,
+          "n": 2,
+          "std": 0.0003545392896736406
+        },
+        "n_demos": 4,
+        "n_threshold_hits": 1,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.07377929240465164,
+          "n": 2,
+          "std": 0.009087840453176631
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": 62.0,
+          "n": 1,
+          "std": 0.0
+        },
+        "success_rate": {
+          "mean": 0.0833333358168602,
+          "n": 2,
+          "std": 0.0
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 3.2731132920016535,
+          "n": 2,
+          "std": 0.1799685753276334
+        }
+      }
+    },
+    "analytic_output_only": {
+      "16": {
+        "ade": {
+          "mean": 0.37512345612049103,
+          "n": 2,
+          "std": 0.030035466902530755
+        },
+        "best_loss": {
+          "mean": 0.5996382683515549,
+          "n": 2,
+          "std": 0.14570420518649557
+        },
+        "eta": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "final_loss": {
+          "mean": 0.6037354171276093,
+          "n": 2,
+          "std": 0.13990996182033913
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6441882848739624,
+          "n": 2,
+          "std": 0.14908023097249096
+        },
+        "loss_reduction": {
+          "mean": 0.04045286774635315,
+          "n": 2,
+          "std": 0.009170269152151812
+        },
+        "n_demos": 16,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.07820777222514153,
+          "n": 2,
+          "std": 0.0015412839082630755
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0416666679084301,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 1.6405218960426282,
+          "n": 2,
+          "std": 0.10467534459658699
+        }
+      },
+      "4": {
+        "ade": {
+          "mean": 0.3535570353269577,
+          "n": 2,
+          "std": 0.04514081311513816
+        },
+        "best_loss": {
+          "mean": 0.5700166821479797,
+          "n": 2,
+          "std": 0.01511251117685425
+        },
+        "eta": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "final_loss": {
+          "mean": 0.5783018469810486,
+          "n": 2,
+          "std": 0.015445977042272446
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.630800873041153,
+          "n": 2,
+          "std": 0.004473677235188847
+        },
+        "loss_reduction": {
+          "mean": 0.05249902606010437,
+          "n": 2,
+          "std": 0.019919654277461292
+        },
+        "n_demos": 4,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.07397973909974098,
+          "n": 2,
+          "std": 0.004871453923078601
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 1.2824834164930508,
+          "n": 2,
+          "std": 0.025384661856528497
+        }
+      }
+    },
+    "full_last_block": {
+      "16": {
+        "ade": {
+          "mean": 0.374645933508873,
+          "n": 2,
+          "std": 0.03171249000477923
+        },
+        "best_loss": {
+          "mean": 0.6197539567947388,
+          "n": 2,
+          "std": 0.14297483849720286
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.6237176060676575,
+          "n": 2,
+          "std": 0.13736939193895095
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6441882848739624,
+          "n": 2,
+          "std": 0.14908023097249096
+        },
+        "loss_reduction": {
+          "mean": 0.02047067880630493,
+          "n": 2,
+          "std": 0.011710839033539994
+        },
+        "n_demos": 16,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.394340521578532,
+        "pos_ade": {
+          "mean": 0.07845548540353775,
+          "n": 2,
+          "std": 0.002344439521842736
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0416666679084301,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 214371,
+        "wall_clock_s": {
+          "mean": 1.5683367915044073,
+          "n": 2,
+          "std": 0.19337467144955406
+        }
+      },
+      "4": {
+        "ade": {
+          "mean": 0.3632354587316513,
+          "n": 2,
+          "std": 0.041769065234266635
+        },
+        "best_loss": {
+          "mean": 0.600573867559433,
+          "n": 2,
+          "std": 0.012604057194031371
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.600573867559433,
+          "n": 2,
+          "std": 0.012604057194031371
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.630800873041153,
+          "n": 2,
+          "std": 0.004473677235188847
+        },
+        "loss_reduction": {
+          "mean": 0.03022700548171997,
+          "n": 2,
+          "std": 0.01707773442922022
+        },
+        "n_demos": 4,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.394340521578532,
+        "pos_ade": {
+          "mean": 0.07573999837040901,
+          "n": 2,
+          "std": 0.0051100999160594105
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.1250000037252903,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 214371,
+        "wall_clock_s": {
+          "mean": 1.0196657710184809,
+          "n": 2,
+          "std": 0.23055207831889452
+        }
+      }
+    },
+    "gaussian": {
+      "16": {
+        "ade": {
+          "mean": 0.3831072747707367,
+          "n": 2,
+          "std": 0.049327744266483134
+        },
+        "best_loss": {
+          "mean": 0.624007374048233,
+          "n": 2,
+          "std": 0.12054011318170246
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.6302441954612732,
+          "n": 2,
+          "std": 0.1293603106101228
+        },
+        "gaussian_scale": {
+          "mean": 0.025,
+          "n": 2,
+          "std": 0.03535533905932738
+        },
+        "init_loss": {
+          "mean": 0.6433816254138947,
+          "n": 2,
+          "std": 0.14793944222384658
+        },
+        "loss_reduction": {
+          "mean": 0.01313742995262146,
+          "n": 2,
+          "std": 0.018579131613723796
+        },
+        "n_demos": 16,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.08052762225270271,
+          "n": 2,
+          "std": 0.00589240864469437
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0416666679084301,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 1.7676169580081478,
+          "n": 2,
+          "std": 0.06642508068457378
+        }
+      },
+      "4": {
+        "ade": {
+          "mean": 0.38297004997730255,
+          "n": 2,
+          "std": 0.04952180943045155
+        },
+        "best_loss": {
+          "mean": 0.630800873041153,
+          "n": 2,
+          "std": 0.004473677235188847
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.630800873041153,
+          "n": 2,
+          "std": 0.004473677235188847
+        },
+        "gaussian_scale": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "init_loss": {
+          "mean": 0.630800873041153,
+          "n": 2,
+          "std": 0.004473677235188847
+        },
+        "loss_reduction": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "n_demos": 4,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.07978496327996254,
+          "n": 2,
+          "std": 0.006942687036161594
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 1.2135209374828264,
+          "n": 2,
+          "std": 0.10898627980226222
+        }
+      }
+    },
+    "head_only": {
+      "16": {
+        "ade": {
+          "mean": 0.36907604336738586,
+          "n": 2,
+          "std": 0.021488865741218898
+        },
+        "best_loss": {
+          "mean": 0.6190173327922821,
+          "n": 2,
+          "std": 0.14731398299194493
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.6220791041851044,
+          "n": 2,
+          "std": 0.15164398162056014
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6441882848739624,
+          "n": 2,
+          "std": 0.14908023097249096
+        },
+        "loss_reduction": {
+          "mean": 0.022109180688858032,
+          "n": 2,
+          "std": 0.002563750648069173
+        },
+        "n_demos": 16,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.0005353013783550612,
+        "pos_ade": {
+          "mean": 0.07701539620757103,
+          "n": 2,
+          "std": 0.0010265444473995266
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0416666679084301,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 291,
+        "wall_clock_s": {
+          "mean": 1.2921250625222456,
+          "n": 2,
+          "std": 0.1372481004294491
+        }
+      },
+      "4": {
+        "ade": {
+          "mean": 0.35806694626808167,
+          "n": 2,
+          "std": 0.04404080144242808
+        },
+        "best_loss": {
+          "mean": 0.600759744644165,
+          "n": 2,
+          "std": 0.00654102230149671
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.6039120256900787,
+          "n": 2,
+          "std": 0.010999020909039505
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.630800873041153,
+          "n": 2,
+          "std": 0.004473677235188847
+        },
+        "loss_reduction": {
+          "mean": 0.02688884735107422,
+          "n": 2,
+          "std": 0.015472698144228351
+        },
+        "n_demos": 4,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.0005353013783550612,
+        "pos_ade": {
+          "mean": 0.07499746233224869,
+          "n": 2,
+          "std": 0.0052834657090529095
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.1250000037252903,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 291,
+        "wall_clock_s": {
+          "mean": 0.8494773749844171,
+          "n": 2,
+          "std": 0.13634580312162134
+        }
+      }
+    },
+    "pretrained": {
+      "0": {
+        "ade": {
+          "mean": 0.38297004997730255,
+          "n": 2,
+          "std": 0.04952180943045155
+        },
+        "best_loss": {
+          "mean": 0.6281824707984924,
+          "n": 2,
+          "std": 0.0
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.6281824707984924,
+          "n": 2,
+          "std": 0.0
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6281824707984924,
+          "n": 2,
+          "std": 0.0
+        },
+        "loss_reduction": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "n_demos": 0,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.0,
+        "pos_ade": {
+          "mean": 0.07978496327996254,
+          "n": 2,
+          "std": 0.006942687036161594
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "trainable_params": 0,
+        "wall_clock_s": {
+          "mean": 0.17862197902286425,
+          "n": 2,
+          "std": 0.022114381360994063
+        }
+      }
+    },
+    "zero": {
+      "16": {
+        "ade": {
+          "mean": 0.3706664592027664,
+          "n": 2,
+          "std": 0.020373217587711278
+        },
+        "best_loss": {
+          "mean": 0.5956118255853653,
+          "n": 2,
+          "std": 0.14323140743751292
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.6113659739494324,
+          "n": 2,
+          "std": 0.16315828989949382
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.6441882848739624,
+          "n": 2,
+          "std": 0.14908023097249096
+        },
+        "loss_reduction": {
+          "mean": 0.03282231092453003,
+          "n": 2,
+          "std": 0.014078058927002868
+        },
+        "n_demos": 16,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.07731865346431732,
+          "n": 2,
+          "std": 0.00022327292998646113
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0416666679084301,
+          "n": 2,
+          "std": 0.05892556685499765
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 1.9564591255330015,
+          "n": 2,
+          "std": 0.3791696892654714
+        }
+      },
+      "4": {
+        "ade": {
+          "mean": 0.3551620692014694,
+          "n": 2,
+          "std": 0.04701976176860232
+        },
+        "best_loss": {
+          "mean": 0.5677598118782043,
+          "n": 2,
+          "std": 0.01581341326759042
+        },
+        "eta": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "final_loss": {
+          "mean": 0.5799169838428497,
+          "n": 2,
+          "std": 0.01465374273081317
+        },
+        "gaussian_scale": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "init_loss": {
+          "mean": 0.630800873041153,
+          "n": 2,
+          "std": 0.004473677235188847
+        },
+        "loss_reduction": {
+          "mean": 0.05088388919830322,
+          "n": 2,
+          "std": 0.019127419966002018
+        },
+        "n_demos": 4,
+        "n_threshold_hits": 0,
+        "param_fraction": 0.08654345404227362,
+        "pos_ade": {
+          "mean": 0.07417657598853111,
+          "n": 2,
+          "std": 0.004937455887846661
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "steps_to_threshold": {
+          "mean": NaN,
+          "n": 0,
+          "std": NaN
+        },
+        "success_rate": {
+          "mean": 0.0,
+          "n": 2,
+          "std": 0.0
+        },
+        "trainable_params": 51504,
+        "wall_clock_s": {
+          "mean": 1.693550062511349,
+          "n": 2,
+          "std": 0.5722107541268777
+        }
+      }
+    }
+  },
+  "dataset": {
+    "action_dim": 3,
+    "bytes": 53205120,
+    "chunk": 4,
+    "config": {
+      "action_dim": 3,
+      "action_noise": 0.01,
+      "chunk": 4,
+      "horizon": 8,
+      "image_size": 64,
+      "max_step": 0.18,
+      "max_text_len": 16,
+      "n_heldout": 160,
+      "n_heldout_demo": 64,
+      "n_meta_val": 80,
+      "n_train": 300,
+      "seed": 0,
+      "success_tol": 0.09
+    },
+    "expert_success_rate": {
+      "heldout": 1.0,
+      "meta_val": 1.0,
+      "train": 1.0
+    },
+    "heldout_demo_pool": 64,
+    "heldout_test": 96,
+    "horizon": 8,
+    "image_size": 64,
+    "n_episodes": 540,
+    "shapes": {
+      "actions": [
+        540,
+        8,
+        3
+      ],
+      "obs": [
+        540,
+        8,
+        64,
+        64,
+        3
+      ],
+      "tokens": [
+        540,
+        16
+      ]
+    },
+    "splits": {
+      "heldout": {
+        "families": {
+          "move": 58,
+          "push": 49,
+          "put": 53
+        },
+        "n_chunks": 800,
+        "n_domains": [
+          1
+        ],
+        "n_episodes": 160
+      },
+      "meta_val": {
+        "families": {
+          "move": 21,
+          "push": 32,
+          "put": 27
+        },
+        "n_chunks": 400,
+        "n_domains": [
+          0
+        ],
+        "n_episodes": 80
+      },
+      "train": {
+        "families": {
+          "move": 113,
+          "push": 91,
+          "put": 96
+        },
+        "n_chunks": 1500,
+        "n_domains": [
+          0
+        ],
+        "n_episodes": 300
+      }
+    },
+    "text_len": 16,
+    "vocab_size": 20
+  },
+  "headline": {
+    "analytic_all": {
+      "16": {
+        "ade_mean": 0.3801659345626831,
+        "ade_std": 0.029607528876175394,
+        "final_loss_mean": 0.6245016753673553,
+        "final_loss_std": 0.13018390217687417,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0416666679084301
+      },
+      "4": {
+        "ade_mean": 0.34787319600582123,
+        "ade_std": 0.057760211762027495,
+        "final_loss_mean": 0.5823288261890411,
+        "final_loss_std": 0.02249255079165733,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0
+      }
+    },
+    "analytic_all_extended": {
+      "16": {
+        "ade_mean": 0.35586579144001007,
+        "ade_std": 0.027163875672938015,
+        "final_loss_mean": 0.6131834238767624,
+        "final_loss_std": 0.16807828118698878,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0416666679084301
+      },
+      "4": {
+        "ade_mean": 0.35171329975128174,
+        "ade_std": 0.04813574709689803,
+        "final_loss_mean": 0.5520747900009155,
+        "final_loss_std": 0.0061101129223213296,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": 62.0,
+        "success_rate_mean": 0.0833333358168602
+      }
+    },
+    "analytic_output_only": {
+      "16": {
+        "ade_mean": 0.37512345612049103,
+        "ade_std": 0.030035466902530755,
+        "final_loss_mean": 0.6037354171276093,
+        "final_loss_std": 0.13990996182033913,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0416666679084301
+      },
+      "4": {
+        "ade_mean": 0.3535570353269577,
+        "ade_std": 0.04514081311513816,
+        "final_loss_mean": 0.5783018469810486,
+        "final_loss_std": 0.015445977042272446,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0
+      }
+    },
+    "full_last_block": {
+      "16": {
+        "ade_mean": 0.374645933508873,
+        "ade_std": 0.03171249000477923,
+        "final_loss_mean": 0.6237176060676575,
+        "final_loss_std": 0.13736939193895095,
+        "param_fraction": 0.394340521578532,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0416666679084301
+      },
+      "4": {
+        "ade_mean": 0.3632354587316513,
+        "ade_std": 0.041769065234266635,
+        "final_loss_mean": 0.600573867559433,
+        "final_loss_std": 0.012604057194031371,
+        "param_fraction": 0.394340521578532,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.1250000037252903
+      }
+    },
+    "gaussian": {
+      "16": {
+        "ade_mean": 0.3831072747707367,
+        "ade_std": 0.049327744266483134,
+        "final_loss_mean": 0.6302441954612732,
+        "final_loss_std": 0.1293603106101228,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0416666679084301
+      },
+      "4": {
+        "ade_mean": 0.38297004997730255,
+        "ade_std": 0.04952180943045155,
+        "final_loss_mean": 0.630800873041153,
+        "final_loss_std": 0.004473677235188847,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0
+      }
+    },
+    "head_only": {
+      "16": {
+        "ade_mean": 0.36907604336738586,
+        "ade_std": 0.021488865741218898,
+        "final_loss_mean": 0.6220791041851044,
+        "final_loss_std": 0.15164398162056014,
+        "param_fraction": 0.0005353013783550612,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0416666679084301
+      },
+      "4": {
+        "ade_mean": 0.35806694626808167,
+        "ade_std": 0.04404080144242808,
+        "final_loss_mean": 0.6039120256900787,
+        "final_loss_std": 0.010999020909039505,
+        "param_fraction": 0.0005353013783550612,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.1250000037252903
+      }
+    },
+    "pretrained": {
+      "0": {
+        "ade_mean": 0.38297004997730255,
+        "ade_std": 0.04952180943045155,
+        "final_loss_mean": 0.6281824707984924,
+        "final_loss_std": 0.0,
+        "param_fraction": 0.0,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0
+      }
+    },
+    "zero": {
+      "16": {
+        "ade_mean": 0.3706664592027664,
+        "ade_std": 0.020373217587711278,
+        "final_loss_mean": 0.6113659739494324,
+        "final_loss_std": 0.16315828989949382,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0416666679084301
+      },
+      "4": {
+        "ade_mean": 0.3551620692014694,
+        "ade_std": 0.04701976176860232,
+        "final_loss_mean": 0.5799169838428497,
+        "final_loss_std": 0.01465374273081317,
+        "param_fraction": 0.08654345404227362,
+        "steps_to_threshold_mean": NaN,
+        "success_rate_mean": 0.0
+      }
+    }
+  },
+  "meta": {
+    "config_path": "/Users/carsonwu/Developer/env/dsh/test/icl-lora/configs/vla_tiny.yaml",
+    "created": "2026-12-09T20:16:29",
+    "objective": "compare closed-form RRR LoRA initialisation against zero/Gaussian initialisation for few-shot VLA fine-tuning",
+    "out_dir": "results/vla_quick",
+    "quick": true
+  },
+  "pretrain": {
+    "final_train_loss": 0.6391667342185974,
+    "final_val_loss": 0.6355338990688324,
+    "params": {
+      "action_expert": 429219,
+      "text": 78432,
+      "total": 543619,
+      "vision": 35968
+    },
+    "zero_shot_eval": {
+      "heldout_test": {
+        "ade": 0.34504735469818115,
+        "mean_final_distance": 0.483305424451828,
+        "pos_ade": 0.07361539453268051,
+        "success_rate": 0.0
+      },
+      "meta_val": {
+        "ade": 0.3763364553451538,
+        "mean_final_distance": 0.38117551803588867,
+        "pos_ade": 0.0768360048532486,
+        "success_rate": 0.0833333358168602
+      },
+      "train": {
+        "ade": 0.3579655885696411,
+        "mean_final_distance": 0.5413329601287842,
+        "pos_ade": 0.08271314948797226,
+        "success_rate": 0.0
+      }
+    }
+  },
+  "relative_improvements_vs_zero": {
+    "analytic_all": {
+      "16": {
+        "ade_reduction_pct": -2.5628095351136615,
+        "final_loss_reduction_pct": -2.1485823512659965,
+        "steps_to_threshold_speedup": null
+      },
+      "4": {
+        "ade_reduction_pct": 2.0522667896479403,
+        "final_loss_reduction_pct": -0.4158944147848902,
+        "steps_to_threshold_speedup": null
+      }
+    },
+    "analytic_all_extended": {
+      "16": {
+        "ade_reduction_pct": 3.992988142112936,
+        "final_loss_reduction_pct": -0.29727691837170234,
+        "steps_to_threshold_speedup": null
+      },
+      "4": {
+        "ade_reduction_pct": 0.9710410399234757,
+        "final_loss_reduction_pct": 4.801065431372,
+        "steps_to_threshold_speedup": null
+      }
+    },
+    "analytic_output_only": {
+      "16": {
+        "ade_reduction_pct": -1.2024278990094674,
+        "final_loss_reduction_pct": 1.2481160461923684,
+        "steps_to_threshold_speedup": null
+      },
+      "4": {
+        "ade_reduction_pct": 0.45191590366629114,
+        "final_loss_reduction_pct": 0.2785117364727551,
+        "steps_to_threshold_speedup": null
+      }
+    },
+    "full_last_block": {
+      "16": {
+        "ade_reduction_pct": -1.0735997842010485,
+        "final_loss_reduction_pct": -2.0203335881507094,
+        "steps_to_threshold_speedup": null
+      },
+      "4": {
+        "ade_reduction_pct": -2.2731564630011687,
+        "final_loss_reduction_pct": -3.562041514925007,
+        "steps_to_threshold_speedup": null
+      }
+    },
+    "gaussian": {
+      "16": {
+        "ade_reduction_pct": -3.356337013801605,
+        "final_loss_reduction_pct": -3.0878757268559216,
+        "steps_to_threshold_speedup": null
+      },
+      "4": {
+        "ade_reduction_pct": -7.82965952370853,
+        "final_loss_reduction_pct": -8.774340227306073,
+        "steps_to_threshold_speedup": null
+      }
+    },
+    "head_only": {
+      "16": {
+        "ade_reduction_pct": 0.42906926048859084,
+        "final_loss_reduction_pct": -1.7523268700194472,
+        "steps_to_threshold_speedup": null
+      },
+      "4": {
+        "ade_reduction_pct": -0.8179018308862317,
+        "final_loss_reduction_pct": -4.137668410437754,
+        "steps_to_threshold_speedup": null
+      }
+    },
+    "pretrained": {}
+  },
+  "verification": {
+    "adaptation": {
+      "batch_size": 32,
+      "eta_grid": [
+        0.0,
+        0.25,
+        0.5,
+        1.0,
+        2.0,
+        4.0
+      ],
+      "extended_steps": 90,
+      "full_block_lr": 0.0001,
+      "gaussian_scales": [
+        0.0,
+        0.02,
+        0.05,
+        0.1,
+        0.2,
+        0.5
+      ],
+      "head_lr": 0.001,
+      "lora_alpha": 8.0,
+      "lora_fraction_of_model": 0.08654345404227362,
+      "lr": 0.003,
+      "n_runs": 30,
+      "rank": 8,
+      "steps": 30,
+      "total_trainable_lora_params": 51504
+    },
+    "compute": {
+      "adapt_grid_wall_clock_s": 53.19038874999387,
+      "device": "cpu",
+      "numpy": "2.5.5",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "pretrain_wall_clock_s": 15.286361332982779,
+      "python": "3.13.12",
+      "threads": 4,
+      "torch": "2.15.0",
+      "wall_clock_s": 54.61628216598183
+    },
+    "dataset": {
+      "action_dim": 3,
+      "chunk": 4,
+      "horizon": 8,
+      "image_size": 64,
+      "n_heldout_demo_pool": 64,
+      "n_heldout_episodes": 160,
+      "n_heldout_test": 96,
+      "n_meta_val_episodes": 80,
+      "n_train_chunks": 1500,
+      "n_train_episodes": 300
+    },
+    "determinism": {
+      "cpu_only": true,
+      "floating_point": "float32",
+      "note": "Every random draw is seeded; CPU thread count is fixed by config.",
+      "seeds_everywhere": true
+    },
+    "model": {
+      "config": {
+        "action_dim": 3,
+        "chunk": 4,
+        "d_model": 96,
+        "dropout": 0.0,
+        "flow_steps": 8,
+        "image_size": 64,
+        "max_text_len": 16,
+        "mlp_ratio": 2.0,
+        "n_blocks": 2,
+        "n_heads": 4,
+        "text_layers": 1,
+        "vision_channels": [
+          16,
+          32,
+          64
+        ],
+        "vocab_size": 20
+      },
+      "params": {
+        "action_expert": 429219,
+        "text": 78432,
+        "total": 543619,
+        "vision": 35968
+      }
+    },
+    "n_demos": [
+      4,
+      16
+    ],
+    "seeds": [
+      0,
+      1
+    ],
+    "strategies": [
+      "pretrained",
+      "zero",
+      "gaussian",
+      "analytic_output_only",
+      "analytic_all",
+      "analytic_all_extended",
+      "head_only",
+      "full_last_block"
+    ]
+  }
+}

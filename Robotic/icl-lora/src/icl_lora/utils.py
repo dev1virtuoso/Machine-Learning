@@ -14,33 +14,56 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator, Sequence
 
 import numpy as np
-import torch
+
+# This module must stay importable without PyTorch: the deployment runtime,
+# the MuJoCo simulator, and the calibration tools are NumPy-only.  Anything
+# that needs Torch imports it lazily inside the function.
+try:  # pragma: no cover - exercised implicitly by the test suite
+    import torch as _torch  # type: ignore
+except Exception:  # pragma: no cover
+    _torch = None
+
+
+def torch_available() -> bool:
+    """True if PyTorch can be imported in this interpreter."""
+    return _torch is not None
+
+
+def _to_numpy(value) -> np.ndarray:
+    """Convert a Torch tensor, NumPy array, or list to a NumPy array."""
+    if _torch is not None and isinstance(value, _torch.Tensor):
+        return value.detach().cpu().numpy()
+    return np.asarray(value)
 
 
 def set_seed(seed: int = 0) -> None:
-    """Seed Python, NumPy and Torch. Keeps benchmarks reproducible."""
+    """Seed Python, NumPy and (when installed) Torch. Keeps runs reproducible."""
     random.seed(seed)
     np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
+    if _torch is None:
+        return
+    _torch.manual_seed(seed)
+    if _torch.cuda.is_available():
+        _torch.cuda.manual_seed_all(seed)
 
 
-def resolve_device(name: str = "cpu") -> torch.device:
-    """Resolve ``auto`` / ``cpu`` / ``cuda`` / ``mps`` into a device."""
+def resolve_device(name: str = "cpu"):
+    """Resolve ``auto`` / ``cpu`` / ``cuda`` / ``mps`` into a Torch device."""
+    if _torch is None:
+        raise RuntimeError("PyTorch is required for resolve_device(); install the 'train' extra")
     name = name.lower()
     if name == "auto":
-        if torch.cuda.is_available():
+        if _torch.cuda.is_available():
             name = "cuda"
-        elif torch.backends.mps.is_available():
+        elif _torch.backends.mps.is_available():
             name = "mps"
         else:
             name = "cpu"
-    if name == "cuda" and not torch.cuda.is_available():
+    if name == "cuda" and not _torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but is not available")
-    if name == "mps" and not torch.backends.mps.is_available():
+    if name == "mps" and not _torch.backends.mps.is_available():
         raise RuntimeError("MPS was requested but is not available")
-    return torch.device(name)
+    return _torch.device(name)
 
 
 @contextlib.contextmanager
@@ -75,27 +98,35 @@ def peak_rss_mb() -> float:
 
 def current_accelerator_mb() -> float:
     """Currently allocated accelerator memory in MiB, or 0 on CPU."""
-    if torch.cuda.is_available():
-        return torch.cuda.memory_allocated() / (1024.0 * 1024.0)
-    if torch.backends.mps.is_available():
+    if _torch is None:
+        return 0.0
+    if _torch.cuda.is_available():
+        return _torch.cuda.memory_allocated() / (1024.0 * 1024.0)
+    if _torch.backends.mps.is_available():
         try:
-            return torch.mps.current_allocated_memory() / (1024.0 * 1024.0)
+            return _torch.mps.current_allocated_memory() / (1024.0 * 1024.0)
         except Exception:
             return 0.0
     return 0.0
 
 
-def tensor_bytes(*tensors: torch.Tensor) -> int:
-    """Total storage footprint of the given tensors, in bytes."""
+def tensor_bytes(*tensors) -> int:
+    """Total storage footprint of the given tensors/arrays, in bytes."""
     total = 0
     for t in tensors:
         if t is None:
             continue
-        total += t.numel() * t.element_size()
+        if hasattr(t, "nbytes"):
+            total += int(t.nbytes)
+        elif hasattr(t, "numel") and hasattr(t, "element_size"):
+            total += int(t.numel()) * int(t.element_size())
+        else:
+            total += int(np.asarray(t).nbytes)
     return total
 
 
-def count_parameters(module: torch.nn.Module, trainable_only: bool = True) -> int:
+def count_parameters(module, trainable_only: bool = True) -> int:
+    """Number of parameters in an ``nn.Module`` (duck-typed, Torch optional)."""
     params = module.parameters()
     return sum(p.numel() for p in params if (p.requires_grad or not trainable_only))
 
@@ -113,11 +144,11 @@ def json_dump(obj: Any, path: str | os.PathLike) -> None:
             return value.item()
         if isinstance(value, np.ndarray):
             return value.tolist()
-        if isinstance(value, torch.Tensor):
+        if _torch is not None and isinstance(value, _torch.Tensor):
             return value.detach().cpu().tolist()
         if isinstance(value, Path):
             return str(value)
-        if isinstance(value, torch.device):
+        if hasattr(value, "type") and type(value).__module__.startswith("torch"):
             return str(value)
         raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
 
@@ -131,12 +162,13 @@ def json_load(path: str | os.PathLike) -> Any:
         return json.load(fh)
 
 
-def stable_rank(matrix: torch.Tensor, eps: float = 1e-9) -> float:
-    """Stable rank ``||M||_F^2 / ||M||_2^2`` of a matrix."""
-    if matrix.numel() == 0:
+def stable_rank(matrix, eps: float = 1e-9) -> float:
+    """Stable rank ``||M||_F^2 / ||M||_2^2`` of a matrix (NumPy or Torch)."""
+    array = _to_numpy(matrix).astype(np.float64)
+    if array.size == 0:
         return 0.0
-    fro2 = float((matrix.double() ** 2).sum())
-    spectral = float(torch.linalg.matrix_norm(matrix.double(), ord=2))
+    fro2 = float(np.sum(array**2))
+    spectral = float(np.linalg.norm(array, ord=2))
     if spectral <= eps:
         return 0.0
     return fro2 / (spectral**2)

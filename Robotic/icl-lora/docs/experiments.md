@@ -1,213 +1,194 @@
 # Experiments
 
-The benchmark is designed around one decisive question:
+Two experiment programmes live here. Both are one command, CPU-only, and write
+CSV/JSON/PNG artefacts that the documentation quotes directly.
 
-> Does the analytic ICL -> LoRA update produce the same held-out action
-> function as an explicit gradient-descent LoRA fit on the same demonstrations,
-> and what does it cost on an edge device?
+| programme | command | outputs |
+|---|---|---|
+| phase 1: OpenArm adaptation | `python experiments/run_phase1_openarm.py --out results/openarm` | `results/openarm/*.csv`, `summary.json`, figures |
+| phase 2: VLA LoRA initialisation | `python experiments/run_phase2_vla.py --out results/vla` | `results/vla/adapt.csv`, `summary.json`, checkpoint, figures |
 
-Every experiment answers a narrower version of that question. The runner writes
-CSV, JSON and PNG artifacts into `results/`; the generated
-`results/README.md` contains the headline numbers from the last run.
+Headline numbers and their interpretation are in `docs/results.md`; the
+phase-2 write-up is `docs/vla.md`. This page is the protocol reference.
 
-## Protocol at a glance
+---
 
-| # | experiment | what varies | primary metric |
-|---|---|---|---|
-| 1 | ICL pretraining | support size | query MSE vs closed-form ridge |
-| 2 | analytic vs GD LoRA | adaptation method | held-out action MSE, latency |
-| 3 | rank recovery | LoRA rank | held-out MSE at known true rank |
-| 4 | pixels in the loop | frozen CNN encoder | held-out action MSE |
-| 5 | closed-loop arm | method | tracking success, path ADE |
-| 6 | demo scaling | number of demo trajectories | success, ADE |
-| 7 | edge scaling | context length | per-query latency, resident bytes |
+## 1. Phase 1: analytic rank-`r` LoRA on a 7-DOF OpenArm
 
-## 1. ICL pretraining
+### 1.1 What is being tested
 
-A 6-layer linear-attention model is trained on synthetic linear regression:
-`w ~ N(0, I)`, `x ~ N(0, I)`, `y = w^T x + 0.05 * noise`, 16 support pairs,
-8 query points, 2500 AdamW steps. The learned reader is compared with
+The translation layer is exact for a linear readout by construction. The open
+questions the 7-DOF experiment answers are:
 
-- the closed-form ridge reader (best `lambda` from a grid, oracle-tuned);
-- one full-batch gradient step (best `eta` from a grid);
-- the mean predictor.
+1. Does the closed-form rank-`r` adapter still reproduce what gradient-descent
+   LoRA reaches at the same rank, now that the head is 7×15 and the plant is a
+   torque-controlled arm?
+2. Does the merged adapter improve closed-loop tracking compared with the
+   zero-shot prior, and by how much in joint space and end-effector space?
+3. How many demonstrations does it need?
+4. Does gravity compensation matter for the measurement?
+5. Is the behaviour the same through the vendor position loop (hardware parity)
+   and on the v1 arm?
 
-The support-size sweep evaluates the same model at `N = 2, 4, 8, 16, 32, 64`.
-The expected signature of in-context learning is a curve that improves with
-`N` and beats the mean predictor, approaching (but not necessarily reaching)
-ridge.
+### 1.2 Protocol
 
-## 2. Analytic LoRA vs GD LoRA
+- **Robot.** OpenArm 2.0 left arm (`v2_left`), 6.13 kg, 7 joints. Control at
+  100 Hz, physics at 500 Hz (MuJoCo `implicitfast`). Training/eval at 100 Hz
+  keeps the sweeps CPU-friendly; the deployment runtime defaults to 200 Hz and
+  a parity run at both rates is included.
+- **Tasks.** 9 meta-training and 8 held-out linear control laws (4 joint-space,
+  4 Cartesian). Held-out laws are outside the meta-training range: stronger
+  coordinated gains, anisotropy, feed-forward mismatch, constant offsets. See
+  `src/icl_lora/openarm/tasks.py`.
+- **Base prior.** Per-kind pooled ridge fit over the meta-training
+  demonstrations (2 episodes each in the committed run; the script default is
+  3), `λ = 1e-4`. Separate heads for joint (`7×15`) and Cartesian (`3×7`) tasks.
+- **Demonstrations.** Closed-loop oracle rollouts, 1.5 s each (the script
+  default is 2.0 s), with a 0.02 rad initial-state offset and 0.05 action noise
+  (in action units). The committed main table uses 6 episodes per held-out task
+  (906 pairs); the script default is 8, and the scaling experiment varies 2–32.
+- **Adaptation.** Reduced-rank regression via
+  `ICLToLoRATranslator` (`rrr`), plus `spectral`, `full`, and the Adam LoRA
+  baseline (`fit_gd_lora`, 1500 steps, learning rate selected on demonstration
+  loss). Rank sweep `r ∈ {0,1,2,3,4,6}`.
+- **Evaluation.** Paired: every policy sees the same 4 evaluation episodes
+  (same minimum-jerk reference and the same 0.10 rad initial offset) in the
+  committed run; the script default is 6. The
+  target behaviour is the *oracle task law's closed-loop path*, so the reported
+  metric is `path_ade_*`: mean deviation from the oracle rollout. Reference
+  tracking (`ref_ade_*`) is reported too. Success requires
+  `path_ade_ee < 12 mm` and `path_ade_joint < 0.12 rad` (Cartesian tasks are
+  judged on the end-effector only: a redundant arm can move in the null space).
 
-Environment: the state-mode sandbox, three held-out tasks, six i.i.d.
-demonstration pairs.
+### 1.3 Experiments and files
 
-| method | what it does |
-|---|---|
-| zero-shot | base head only |
-| analytic RRR (`r=2`) | this work |
-| spectral (`r=2`) | naive SVD truncation ablation |
-| full ridge | unconstrained closed form |
-| GD LoRA (`r=2`) | Adam, 400 steps, best of three learning rates, standard LoRA init |
-| long-context ICL | ridge reader fitted on the full context |
+| experiment | what it varies | file |
+|---|---|---|
+| `main` | method × held-out task | `main.csv` |
+| `scaling` | demonstrations × {rrr, GD} | `demo_scaling.csv` |
+| `rank` | rank × {RRR, spectral, GD} | `rank_sweep.csv` |
+| `equivalence` | analytic vs GD at the regression level | `equivalence.csv` |
+| `gravity` | gravity comp on/off × stiff/compliant gains | `gravity_droop.csv`, `gravity_closed_loop.csv` |
+| `parity` | torque vs vendor-position scene × 100/200 Hz | `parity.csv` |
+| `versions` | v2 vs v1 arm | `versions.csv` |
+| `edge` | rank vs adapter size and NumPy inference latency | `edge.csv` |
+| `figures` | — | `.png`, `render_frames.npz` |
 
-Fairness controls:
+`summary.json` contains the full configuration, the aggregated tables, the
+figure paths, and the wall-clock time.
 
-- identical demos and identical held-out pairs for every method;
-- GD LoRA selects its learning rate on the demonstration loss only;
-- all methods see the same frozen prior `W0`;
-- the analytic method's ridge is `1e-6`, not tuned on held-out data.
-
-The decisive signal is not that every method reaches zero MSE on a noiseless
-linear problem. It is that the analytic update is **functionally
-indistinguishable** from the GD fit while costing a single solve instead of
-hundreds of Adam steps.
-
-## 3. Rank recovery
-
-A controlled problem with `d=32`, `p=8` and a task residual of exactly rank 2:
-
-```
-A = H (W0 + B* A*)^T + 0.01 * noise,   B* in R^{8x2}, A* in R^{2x32}.
-```
-
-RRR, spectral truncation, and a tuned one-step gradient are evaluated at
-`r = 1, 2, 3, 4, 6, 8`. The expected signature is a sharp drop at `r = 2`,
-with both low-rank projections far from the full-rank solution at `r = 1`.
-RRR is the exact rank-constrained least-squares solution at `lambda = 0`; the
-spectral ablation ignores the demonstration covariance. With ridge and noise
-present, the empirical difference at `r = 1` is problem-dependent. The
-full-rank ridge is a horizontal reference.
-
-## 4. Pixels in the loop
-
-The same sandbox, but features come from a frozen CNN that regresses
-`(target_x, target_y, ee_x, ee_y)` from a 48x48 rendered scene. The encoder is
-trained once on 8192 images (12 epochs) and then frozen. This experiment checks
-that the translation chain survives a real perception front-end. Because the
-encoder error is comparable to the arm's success tolerance, closed-loop success
-is not the primary metric here; held-out action MSE and the encoder's
-coordinate error are.
-
-## 5. Closed-loop arm
-
-A planar 2-link arm with damped resolved-rate control. A task is a 2x2 gain
-`G` applied to the Cartesian error: `v = G (target - ee)`. The oracle produces
-the demonstration trajectories. Three held-out tasks:
-
-- strong clockwise curve (`R(-60 deg)`);
-- anisotropic approach (`diag(1.25, 0.55)`);
-- orbit (`0.9 I + 0.45 J`).
-
-Six demonstration trajectories, 20 pairs each, are used for adaptation. Each
-policy is rolled out from 24 random non-singular initial configurations for 80
-control steps. Two metrics:
-
-- **reach rate**: final / minimum distance below the success radius;
-- **tracking success**: reach *and* mean path ADE against the oracle below
-  0.10 world units.
-
-The second metric is the one that tests whether the adapted policy reproduces
-the *task's* behaviour, not merely whether it eventually reaches the goal (any
-stable positive-definite gain reaches a stationary target).
-
-## 6. Demo scaling
-
-The arm experiment is repeated with 1, 2, 4 and 8 demonstration trajectories.
-Each trajectory contributes 8 pairs and the actions carry 0.05 Gaussian noise,
-so the number of demos has a measurable effect on estimation error. The
-zero-shot policy is a flat reference. The expected signature is monotone
-improvement of RRR with more demos and a flat zero-shot curve.
-
-## 6b. Sequential tasks
-
-The arm experiment adapts three held-out tasks in sequence and stores each
-rank-2 adapter in a `LoRABank`. Because the translator never mutates the shared
-head, task B cannot overwrite task A: the interference is zero by construction,
-and the only sequential cost is the adapter swap. The benchmark measures the
-swap at 0.020 ms (mean) and reports per-task success 0.96 / 1.00 / 1.00. The
-price is `O(r(d+p))` storage per task (40 B in the state sandbox).
-
-This is a deliberate design choice: the system trades a tiny per-task adapter
-for interference-free continual use. A single merged adapter across tasks
-would be smaller but would forget; that trade-off is not hidden.
-
-## 7. Edge scaling
-
-For `N = 8 ... 512`, `d = 32`, `p = 8`, `r = 2`, 512 queries:
-
-- **ours**: precompute the adapter, merge once, time one `q @ W_eff^T` matmul;
-- **long-context**: time `(q @ H^T) @ A` per query (no cached reader);
-- **memory**: adapter bytes (`r(d+p) * 4`) vs raw context bytes
-  (`N(d+p) * 4`).
-
-This isolates the amortisation argument: the adapter's per-query cost is flat
-in `N`, the attention cost is linear in `N`, and the adapter is orders of
-magnitude smaller than the context at realistic demo counts.
-
-## Metrics
-
-- **held-out action MSE**: mean squared error on pairs drawn from the same task
-  but not used for adaptation.
-- **adaptation latency**: wall-clock time of the adaptation call, median of
-  repeated calls after warmup. For GD LoRA this includes all Adam steps.
-- **adapter bytes**: `A_lora` plus `B_lora`, measured from tensor storage.
-- **path ADE**: mean Euclidean distance between the policy's end-effector
-  trajectory and the oracle's, starting from the same state.
-- **tracking success**: reach and `ADE < 0.10`.
-- **peak RSS**: process-wide peak resident memory, reported as a coarse
-  secondary metric. The analytical byte counts are the primary memory metric
-  because they are hardware-independent.
-
-## Reproduce
+### 1.4 Reproducing
 
 ```bash
-# full suite (trains the vision encoder on first run, then caches it)
-python -m icl_lora.cli benchmark --out results
+pip install -e ".[all]"
+python experiments/run_phase1_openarm.py --out results/openarm
 
-# skip the CNN experiment
-python -m icl_lora.cli benchmark --out results --no-vision
-
-# fast smoke run
-python -m icl_lora.cli benchmark --out results_quick --quick --no-vision
+# smoke run (~2 minutes, reduced protocol):
+python experiments/run_phase1_openarm.py --quick --out results/openarm_quick
 ```
 
-Artifacts:
+Useful flags: `--version v1|v2`, `--side left|right`, `--variant effort|position`,
+`--control-dt`, `--physics-dt`, `--eval-episodes`, `--demos`, `--only main,rank`.
+Every seed is derived from `--seed`.
 
+### 1.5 Reading the results
+
+`path_ade_ee` is the primary behavioural metric (metres); `path_ade_joint` is
+the joint-space analogue (rad), meaningful for joint tasks and for detecting
+null-space drift. `zero` is the base prior without adaptation; `full` is the
+unconstrained ridge solution (an upper bound on what any rank-`r` adapter can
+do); `gd_rN` is Adam LoRA at rank `N`; `rrr_rN` is the closed-form adapter;
+`spectral_rN` is the naive SVD truncation ablation.
+
+The equivalence audit reports, per rank, the relative delta difference and the
+held-out *prediction* gap between the analytic adapter and Adam LoRA. When the
+underlying problem is rank-deficient, two different deltas can make identical
+predictions; the prediction gap is therefore the meaningful equivalence number,
+and this is stated in the results.
+
+---
+
+## 2. Phase 2: closed-form LoRA initialisation for a VLA
+
+### 2.1 What is being tested
+
+Whether the closed-form reduced-rank-regression solution, used as the
+**initialisation** of a LoRA adapter on all linear layers of a small
+vision-language-action model, improves fine-tuning relative to zero and
+Gaussian initialisation: lower loss immediately after initialisation, fewer
+steps to a threshold, better final loss / action error, and better sample
+efficiency.
+
+The study is deliberately sized to run on a laptop CPU: a 2D manipulation suite,
+a ≈0.6 M-parameter MiniVLA with a flow-matching action expert, LoRA (rank 8) on
+every linear layer of the action expert (≈8.7 % of the parameters), and
+few-shot adaptation with a fixed step budget. It tests the *mechanism*, not a
+7B VLA; `docs/vla.md` is explicit about what that does and does not imply.
+
+### 2.2 Protocol (as implemented)
+
+- **Data.** 2D top-down manipulation scenes rendered at 64×64, instruction
+  token sequences from a small colour/shape/verb vocabulary, analytic expert
+  actions (end-effector delta + gripper), train/held-out compositions and a
+  visual palette shift. Dataset cached as `results/vla/dataset.npz`.
+- **Model.** Small conv vision encoder + token encoder + flow-matching action
+  expert (self-attention, cross-attention to the vision/language prefix, adaLN).
+  Pretrained once; the adaptation study starts from the same frozen weights for
+  every strategy.
+- **Strategies.** `zero` (standard LoRA, B=0), `gaussian` (small random factors,
+  scale tuned on demonstration loss), `analytic_output_only` (forward-only
+  closed-form init of the action-output layers), `analytic_all` (per-layer
+  closed-form init using one backward pass for layer-local targets), plus
+  `pretrained` (no adaptation) as the floor.
+- **Budget.** Few-shot episodes `n ∈ {4, 8, 16, 32}`, fixed 60-step budget
+  (180 for the `*_extended` variants), 3 seeds; the quick configuration reduces
+  the seeds and steps. Every strategy gets the same budget and the same
+  demonstration-loss-based tuning budget.
+- **Metrics.** Loss at step 0 after initialisation, loss curve, steps to a fixed
+  threshold, final loss, held-out action ADE/position ADE, success rate,
+  wall-clock, trainable-parameter fraction.
+
+### 2.3 Reproducing
+
+```bash
+python experiments/run_phase2_vla.py --out results/vla
+python experiments/run_phase2_vla.py --quick --out results/vla_quick   # ~2 min
 ```
-results/
-  summary.json
-  equivalence.csv
-  rank1_ablation.csv
-  rank_sweep.csv
-  vision.csv
-  arm_tracking.csv
-  demo_scaling.csv
-  edge_scaling.csv
-  icl_sweep.csv
-  fig_icl_sweep.png
-  fig_equivalence.png
-  fig_rank_sweep.png
-  fig_vision.png
-  fig_vision_sample.png
-  fig_arm_tracking.png
-  fig_trajectories.png
-  fig_demo_scaling.png
-  fig_edge_scaling.png
-  README.md
+
+The config is `configs/vla_tiny.yaml`; the CLI equivalent is
+`icl-lora vla bench --out results/vla`.
+
+---
+
+## 3. Deployment and hardware experiments
+
+The deployment paths have their own repeatable checks:
+
+```bash
+# mock runtime (CI): safety, logging, replay
+icl-lora deploy checkpoint --out artifacts/deploy/mock_head.npz
+icl-lora deploy doctor --config configs/runtime_mock.yaml
+icl-lora deploy run    --config configs/runtime_mock.yaml
+icl-lora deploy replay results/deploy/mock/run_*/episode.npz
+
+# MuJoCo parity dry run
+icl-lora deploy run --config configs/runtime_mujoco.yaml
+
+# commissioning record
+icl-lora deploy calibrate --config configs/runtime_mujoco.yaml --out results/deploy/calibration
 ```
 
-## Honest limitations
+These write `results/deploy/**`. The ROS 2 path is documented in
+`docs/openarm-setup.md` and requires hardware; its command encoding and state
+decoding are unit-tested with a fake transport.
 
-- The linear sandbox is noiseless and exactly linear, so the analytic and GD
-  fits agree to machine precision. That validates the implementation of the
-  translation; it is not evidence about a real VLA.
-- The arm is a 2D kinematic toy. The closed-loop success numbers are sensitive
-  to the controller, the success radius, and the encoder error. The path-ADE
-  metric is more informative than binary success.
-- The vision encoder is trained on synthetic renders. A real VLA encoder is
-  frozen and much richer; the translation layer does not depend on this
-  particular encoder, but the perception error profile does.
-- GD LoRA is given 400 Adam steps and three learning rates. That is a strong
-  baseline for a linear head, and it converges to the same optimum; on a deep
-  network it would not be expected to match the closed-form solve.
+---
+
+## 4. Environment and determinism
+
+- CPU-only; no GPU is required for any experiment in this repository.
+- Every script seeds `numpy`/`torch` and uses deterministic MuJoCo stepping.
+- Wall-clock times quoted in the docs come from a single workstation run; the
+  conclusions do not depend on them.
+- Artefacts are written with `json.dump(..., default=...)` handling NumPy types;
+  no binary blobs other than model/arrays under `results/`.

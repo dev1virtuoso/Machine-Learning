@@ -1,0 +1,8 @@
+{
+  "figure": "results/openarm/fig_render.png",
+  "frames": 51,
+  "gif": "results/openarm/tracking.gif",
+  "note": "generated OpenArm model with primitive geometry proxies",
+  "rank": 4,
+  "task": "joint_curl"
+}

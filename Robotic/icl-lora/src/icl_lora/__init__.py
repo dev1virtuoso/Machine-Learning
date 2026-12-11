@@ -1,22 +1,36 @@
-"""ICL -> LoRA control translation layer.
+"""ICL -> LoRA control: analytic adaptation, deployed on a 7-DOF OpenArm arm.
 
-A runnable reference system that turns in-context linear regression into a
-low-rank LoRA update for a frozen robot action head.
+The package root is deliberately import-light: the deployment runtime and the
+OpenArm model are NumPy-only, and PyTorch is imported lazily only when the
+analytic translation layer or the VLA study is used.
 """
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
-from .lora import LinearActionHead, LoRAAdapter, LoRABank, LoRAFactors
-from .translation import AdaptationResult, ICLToLoRATranslator
+_LAZY = {
+    "LinearActionHead": ("lora", "LinearActionHead"),
+    "LoRAAdapter": ("lora", "LoRAAdapter"),
+    "LoRABank": ("lora", "LoRABank"),
+    "LoRAFactors": ("lora", "LoRAFactors"),
+    "AdaptationResult": ("translation", "AdaptationResult"),
+    "ICLToLoRATranslator": ("translation", "ICLToLoRATranslator"),
+}
 
-__all__ = [
-    "__version__",
-    "AdaptationResult",
-    "ICLToLoRATranslator",
-    "LinearActionHead",
-    "LoRAAdapter",
-    "LoRABank",
-    "LoRAFactors",
-]
+
+def __getattr__(name: str):
+    if name in _LAZY:
+        import importlib
+
+        module_name, attribute = _LAZY[name]
+        module = importlib.import_module(f".{module_name}", __name__)
+        return getattr(module, attribute)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(list(globals()) + list(_LAZY))
+
+
+__all__ = ["__version__", *_LAZY]

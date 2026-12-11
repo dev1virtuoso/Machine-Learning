@@ -1,0 +1,83 @@
+# Phase-2 study configuration: tiny VLA surrogate, CPU-runnable in minutes.
+#
+# All fields are dataclass fields (see src/icl_lora/vla/{data,model,adapt}.py);
+# the experiment script reads this file and the CLI can override individual
+# values.  Sizes are chosen so that the full study (pretrain + 84 fine-tuning
+# runs + evaluation + figures) completes in well under ~12 minutes on one CPU.
+#
+# Seeds: dataset generation seed 0; pretraining seed 0; adaptation seeds 0/1/2.
+# Determinism: CPU, float32, fixed thread count, every random draw seeded.
+
+dataset:
+  image_size: 64          # rendered RGB resolution (square)
+  horizon: 8              # expert episode length in control steps
+  chunk: 4                # action-chunk length predicted per observation
+  action_dim: 3           # (dx, dy, gripper) in [-1, 1]
+  max_text_len: 16        # token sequence length incl. <bos>/<eos>
+  max_step: 0.18          # normalised end-effector step per control step
+  n_train: 1500           # meta-training episodes (base palette)
+  n_meta_val: 200         # held-out compositions, base palette (validation)
+  n_heldout: 400          # held-out compositions + shifted palette
+  n_heldout_demo: 128     # first N held-out episodes form the adaptation demo pool
+  action_noise: 0.01      # std of Gaussian noise added to expert actions
+  success_tol: 0.09       # final end-effector distance counted as success
+  seed: 0
+
+model:
+  vocab_size: 20          # 3 special + 17 words
+  max_text_len: 16
+  image_size: 64
+  action_dim: 3
+  chunk: 4
+  d_model: 128
+  n_heads: 4
+  n_blocks: 3             # DiT-style action-expert blocks
+  mlp_ratio: 2.0
+  vision_channels: [16, 32, 64]   # three stride-2 convs -> 8x8 grid, 64 tokens
+  text_layers: 1
+  flow_steps: 8           # Euler steps used at sampling/evaluation time
+  dropout: 0.0
+
+pretrain:
+  steps: 1200             # flow-matching steps on the meta-training split
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.01
+  warmup_steps: 100
+  eval_every: 100
+  n_val_batches: 8
+  seed: 0
+  threads: 4
+
+adapt:
+  rank: 8                 # LoRA rank on every action-expert linear layer
+  alpha: 8.0              # scaling = alpha / rank = 1.0
+  steps: 60               # fixed fine-tuning step budget
+  extended_factor: 3      # analytic_all_extended uses 3x steps
+  batch_size: 32
+  lr: 0.003               # Adam LR for LoRA factors
+  head_lr: 0.001          # full fine-tuning reference: final readout only
+  full_block_lr: 0.0001   # full fine-tuning reference: last block + readout
+  grad_clip: 1.0
+  n_demos: [4, 8, 16, 32] # few-shot demonstration budgets
+  seeds: [0, 1, 2]
+  strategies:             # reference points included for context
+    - pretrained
+    - zero
+    - gaussian
+    - analytic_output_only
+    - analytic_all
+    - analytic_all_extended
+    - head_only
+    - full_last_block
+  eta_grid: [0.0, 0.25, 0.5, 1.0, 2.0, 4.0]
+  gaussian_scales: [0.0, 0.02, 0.05, 0.1, 0.2, 0.5]
+  ridge: 0.0001
+  probe_chunks: 32        # fixed demo probe batch (init selection + loss curves)
+  eval_chunks: 48         # held-out chunks for ADE
+  eval_episodes: 24       # held-out episodes for the re-observed rollout
+  flow_steps_eval: 8
+  threshold_ratio: 0.85   # threshold = 0.85 x zero-init demo loss
+  success_tol: 0.09
+  probe_seed: 0
+  threads: 4

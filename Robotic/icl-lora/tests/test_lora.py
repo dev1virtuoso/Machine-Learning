@@ -41,7 +41,7 @@ def test_spectral_truncate_matches_svd():
 
 def test_lora_adapter_forward_matches_delta():
     torch.manual_seed(3)
-    head = LinearActionHead(4, 2, weight=torch.randn(2, 4))
+    _head = LinearActionHead(4, 2, weight=torch.randn(2, 4))
     adapter = LoRAAdapter(4, 2, rank=2)
     with torch.no_grad():
         adapter.A.normal_()

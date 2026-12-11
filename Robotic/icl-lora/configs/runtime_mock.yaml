@@ -1,0 +1,72 @@
+# =============================================================================
+# Mock backend -- CI / laptop development, no hardware, no MuJoCo required
+# =============================================================================
+# Runs the real control runtime, safety supervisor, and logging path against a
+# deterministic kinematic mock of the arm.  This is the configuration used by
+# the test suite and by the Docker smoke test.
+#
+#   python -m icl_lora.deploy.cli_deploy checkpoint --out artifacts/deploy/mock_head.npz
+#   python -m icl_lora.deploy.cli_deploy run --config configs/runtime_mock.yaml
+# =============================================================================
+
+robot:
+  version: v2          # hardware revision: v1 | v2
+  side: left           # left | right
+  # spec: v2_left      # optional explicit spec key, overrides version/side
+
+controller:
+  # Omit kp/kd to use ArmSpec.suggested_gains() (recommended for the mock).
+  kp: null
+  kd: null
+  gravity_compensation: true    # exact gravity feed-forward in torque mode
+  inertia_compensation: false   # M(q) qdd_des feed-forward
+  coriolis_compensation: false  # C(q, qd) qd feed-forward
+  friction_compensation: false  # identified friction feed-forward
+  torque_scale: 0.95            # fraction of the torque limit available
+  soft_start_time: 0.5          # torque-authority ramp, seconds (torque mode)
+
+runtime:
+  rate_hz: 100.0        # control rate, Hz
+  duration_s: 3.0       # episode length, s
+  settle_s: 0.3         # move-to-reference phase before the policy engages, s
+  real_time: false      # run as fast as possible (CI); no sleeping
+  log_dir: results/deploy/mock
+  command_mode: position  # position | velocity | torque
+
+safety:
+  watchdog_timeout: 0.25    # max state age, s
+  limit_margin: 0.05        # margin to the mechanical stops, rad
+  max_command_velocity: null  # absolute velocity cap; null -> velocity_scale * limit
+  velocity_scale: 0.5       # fraction of the joint velocity limit
+  max_command_delta: 0.20   # max position step per cycle, rad
+  torque_scale: 0.95        # fraction of the torque limit
+  overcurrent_ratio: 1.10   # measured |tau|/limit over-current ratio
+  overcurrent_cycles: 10    # consecutive cycles before the trip
+  estop_on_overcurrent: true
+  grace_cycles: 0           # cycles where clipping does not abort
+
+backend:
+  type: mock
+  seed: 7                     # deterministic plant/noise seed
+  control_dt: 0.01            # one plant step per command, s
+  tracking_time_constant: 0.05  # first-order position servo time constant, s
+  gravity: true               # include the modeled gravity load
+  state_noise: 0.0            # std of white noise on q, rad
+  velocity_noise: 0.0         # std of white noise on qd, rad/s
+  torque_substeps: 10         # physics sub-steps per control period (torque mode)
+  # Fault-injection switches for tests (leave off for a normal run):
+  # freeze_states: false       # stale state -> watchdog
+  # invalid_state: false       # RobotState.valid = false
+  # duplicate_last_state: false  # stuck sensor with fresh timestamps
+  # overcurrent_scale: 0.0     # >1 reports an over-current effort
+
+reference:
+  type: hold      # hold | trajectory
+  q: null         # explicit hold pose; null + home: true holds the home pose
+  home: true
+  # Trajectory example (path relative to this file; .npz with q, optional qd/dt):
+  # type: trajectory
+  # file: ../artifacts/references/reach_left.npz
+  # dt: 0.01
+
+checkpoint: ../artifacts/deploy/mock_head.npz

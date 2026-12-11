@@ -703,7 +703,7 @@ def run_all(cfg: BenchmarkConfig | None = None) -> dict[str, Any]:
     cfg = cfg or BenchmarkConfig()
     set_seed(cfg.seed)
     out = ensure_dir(cfg.out_dir)
-    artifacts = ensure_dir(cfg.artifacts_dir)
+    _artifacts = ensure_dir(cfg.artifacts_dir)
     t_start = time.perf_counter()
     summary: dict[str, Any] = {
         "config": asdict(cfg),

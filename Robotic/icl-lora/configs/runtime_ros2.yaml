@@ -1,0 +1,73 @@
+# =============================================================================
+# ROS 2 backend -- real OpenArm through ros2_control
+# =============================================================================
+# Minimal run-focused configuration for the physical arm.  See
+# configs/openarm_v2_left.yaml for the fully commented canonical version, and
+# docs/deployment.md for the bringup and checkpoint-transfer procedure.
+#
+#   source /opt/ros/humble/setup.bash
+#   source ~/openarm_ros2/install/setup.bash
+#   ros2 launch openarm_bringup openarm.bimanual.launch.py \
+#       hardware_type:=real robot_controller:=forward_position_controller
+#   deploy doctor    --config configs/runtime_ros2.yaml
+#   deploy calibrate --config configs/runtime_ros2.yaml
+#   deploy run       --config configs/runtime_ros2.yaml
+# =============================================================================
+
+robot:
+  version: v2
+  side: left
+
+controller:
+  # Gains used by the torque path only; the forward_position_controller closes
+  # the position loop in the vendor firmware.  Omit to use spec.suggested_gains().
+  kp: null
+  kd: null
+  gravity_compensation: true
+  inertia_compensation: false
+  coriolis_compensation: false
+  friction_compensation: false
+  torque_scale: 0.95
+  soft_start_time: 3.0
+
+runtime:
+  rate_hz: 100.0        # control rate; must be achievable over DDS
+  duration_s: 20.0      # episode length, s
+  settle_s: 1.0         # move-to-reference phase, s
+  real_time: true       # hardware: pace against the monotonic clock
+  log_dir: results/deploy/ros2
+  command_mode: position  # position | velocity (requires the matching controller)
+
+safety:
+  watchdog_timeout: 0.25    # abort when /joint_states stalls for 250 ms
+  limit_margin: 0.05        # rad kept from the mechanical stops
+  max_command_velocity: null
+  velocity_scale: 0.5
+  max_command_delta: 0.20   # per-cycle step guard, rad
+  torque_scale: 0.95
+  overcurrent_ratio: 1.10   # requires effort in JointState; see docs/safety.md
+  overcurrent_cycles: 10
+  estop_on_overcurrent: true
+  grace_cycles: 0
+
+backend:
+  type: ros2
+  node_name: openarm_left_deploy
+  namespace: left                      # -> /left/joint_states state topic
+  state_topic: null                    # null derives /<namespace>/joint_states
+  controller_name: left_forward_position_controller
+  command_topic: null                  # null -> /<controller_name>/commands
+  qos_depth: 10
+  state_timeout: 0.25                  # state age above which the state is invalid
+  connect_timeout: 5.0                 # wait for the first JointState, s
+  enable_controller_switch: false      # optional controller_manager activation
+  # controller_manager_service: /controller_manager/switch_controller
+
+reference:
+  type: hold
+  q: null        # hold the home pose (default).  Use q: [...] for another pose.
+  home: true
+
+# Trained adapter checkpoint, transferred from the adaptation host:
+#   scp artifacts/deploy/openarm_v2_left_adapter.npz <controller>:~/deploy/
+checkpoint: ../artifacts/deploy/openarm_v2_left_adapter.npz

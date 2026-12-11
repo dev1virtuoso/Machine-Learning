@@ -1,0 +1,2070 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "upstream_repo": "https://github.com/enactic/openarm_mujoco",
+    "upstream_commit": "e7deadedb4efab16f7ae9dae0261bcefc726ae6e",
+    "ros2_repo": "https://github.com/enactic/openarm_ros2",
+    "ros2_commit": "57576b7cfad25b0038eb0c3fdac97e1b20720688",
+    "license": "Apache-2.0",
+    "files": {
+      "v2_left_base": {
+        "path": "v2/components/nominal_left_arm.xml",
+        "sha256": "83625b023d8cf0bc92cf7851becd94545b57edab29ce911182779cf96cc236de"
+      },
+      "v2_left_arm": {
+        "path": "v2/components/shared_left_arm.xml",
+        "sha256": "5153df46a6140bd93380116ec4de4d35b9efff431b2f1728e7baf0f01f164b15"
+      },
+      "v2_right_base": {
+        "path": "v2/components/nominal_right_arm.xml",
+        "sha256": "2e8d0596be288a5e84d2fdc364b8226d47773f1310e41baaa8ae36aac45a61c2"
+      },
+      "v2_right_arm": {
+        "path": "v2/components/shared_right_arm.xml",
+        "sha256": "a463c41b12c263d54742c7bf38af1b115c5ba96417a8118b4865ddf43dd75f08"
+      },
+      "v2_assembly": {
+        "path": "v2/bimanual/assembly.xml",
+        "sha256": "7b9473746e4f10b262260c152c62534203492e64fde0f0e14435db2f2886d64e"
+      },
+      "v2_defaults": {
+        "path": "v2/components/bimanual_common.xml",
+        "sha256": "6cbcf1a8385fbfecd1f9ddde92f9ffb9ba832b02b9f88a3bbf4aa4b9ef5158b9"
+      },
+      "v1_left_arm": {
+        "path": "v1/components/left_arm.xml",
+        "sha256": "55427650561ed87959ce27d532c61e1ac2719ff51d468d1cbbaf32174d5f23fd"
+      },
+      "v1_right_arm": {
+        "path": "v1/components/right_arm.xml",
+        "sha256": "82ec82ef18e22957d42198318da6795a8d5670c2c2d13399e2c9d0db1b6f6e6d"
+      },
+      "v1_assembly": {
+        "path": "v1/pedestal/assembly.xml",
+        "sha256": "0ec6fb6b0f9522880d453417df74828855dae70178f4ee01efc15d7b5fa738b0"
+      }
+    }
+  },
+  "motors": {
+    "DM8009": {
+      "torque_limit": 40.0,
+      "armature": 0.016,
+      "damping": 1.0,
+      "frictionloss": 0.2,
+      "position_kp": 230.0,
+      "position_kv": 2.7
+    },
+    "DM4340": {
+      "torque_limit": 27.0,
+      "armature": 0.03,
+      "damping": 0.9,
+      "frictionloss": 0.1,
+      "position_kp": 190.0,
+      "position_kv": 2.2
+    },
+    "DM4310": {
+      "torque_limit": 7.0,
+      "armature": 0.002,
+      "damping": 0.9,
+      "frictionloss": 0.04,
+      "position_kp": 30.0,
+      "position_kv": 1.5
+    }
+  },
+  "robots": {
+    "v2_left": {
+      "version": "v2",
+      "side": "left",
+      "model_name": "openarm_v2_left",
+      "mount": [
+        0.0,
+        0.03,
+        0.697
+      ],
+      "base": {
+        "name": "openarm_left_base_link",
+        "inertial": {
+          "mass": 1.14323,
+          "com": [
+            0.00253124,
+            0.0258186,
+            2.70658e-05
+          ],
+          "inertia": [
+            0.0011360803135323026,
+            0.0015993496852669746,
+            0.0007505420012007234,
+            -3.813038238451868e-07,
+            1.0916186438453133e-08,
+            -2.752136384919367e-08
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "name": "openarm_left_link1",
+          "pos": [
+            0.0,
+            0.0625,
+            0.0
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 1.14167,
+            "com": [
+              0.00090035,
+              0.044466,
+              2.88441e-05
+            ],
+            "inertia": [
+              0.0010943256219893892,
+              0.0007591993243388566,
+              0.0006706590536717542,
+              -9.416377008473691e-06,
+              4.534275115299787e-08,
+              -6.667535391538138e-08
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint1",
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "range": [
+              -3.4907,
+              1.3963
+            ],
+            "motor": "DM8009",
+            "velocity_limit": 16.754666,
+            "accel_limit": 5.0,
+            "torque_limit": 40.0,
+            "damping": 1.0,
+            "armature": 0.016,
+            "frictionloss": 0.2,
+            "position_kp": 230.0,
+            "position_kv": 2.7
+          },
+          "parent": "openarm_left_base_link",
+          "radius": 0.047
+        },
+        {
+          "name": "openarm_left_link2",
+          "pos": [
+            0.0,
+            0.06,
+            0.0
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.277509,
+            "com": [
+              -0.0247185,
+              -7.60578e-08,
+              -0.0312643
+            ],
+            "inertia": [
+              0.000153589167615701,
+              0.00011306199999669479,
+              8.229993238760421e-05,
+              2.944253583557871e-10,
+              5.210583921856531e-06,
+              -3.758140891362491e-10
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint2",
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "range": [
+              -3.3161,
+              0.17453
+            ],
+            "motor": "DM8009",
+            "velocity_limit": 16.754666,
+            "accel_limit": 5.0,
+            "torque_limit": 40.0,
+            "damping": 1.0,
+            "armature": 0.016,
+            "frictionloss": 0.2,
+            "position_kp": 230.0,
+            "position_kv": 2.7
+          },
+          "parent": "openarm_left_link1",
+          "radius": 0.036
+        },
+        {
+          "name": "openarm_left_link3",
+          "pos": [
+            0.0,
+            0.0,
+            -0.06625
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 1.07386,
+            "com": [
+              -0.00300862,
+              -0.000514813,
+              -0.109368
+            ],
+            "inertia": [
+              0.0012893932664960865,
+              0.0011401919984852383,
+              0.0005597657350186756,
+              -2.29971628269526e-07,
+              -6.761587880408297e-05,
+              -1.0626046254291207e-05
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint3",
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "range": [
+              -1.5708,
+              1.5708
+            ],
+            "motor": "DM4340",
+            "velocity_limit": 5.445426,
+            "accel_limit": 5.0,
+            "torque_limit": 27.0,
+            "damping": 0.9,
+            "armature": 0.03,
+            "frictionloss": 0.1,
+            "position_kp": 190.0,
+            "position_kv": 2.2
+          },
+          "parent": "openarm_left_link2",
+          "radius": 0.045
+        },
+        {
+          "name": "openarm_left_link4",
+          "pos": [
+            0.0,
+            0.0,
+            -0.15375
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.634853,
+            "com": [
+              -0.00310326,
+              -0.00136539,
+              -0.0574601
+            ],
+            "inertia": [
+              0.00046900387761768963,
+              0.00043392643812077263,
+              0.00024521168426153774,
+              5.636288527921002e-06,
+              -1.7787994452870447e-06,
+              3.4177051757981436e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint4",
+            "axis": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "range": [
+              0.0,
+              2.4435
+            ],
+            "motor": "DM4340",
+            "velocity_limit": 5.445426,
+            "accel_limit": 5.0,
+            "torque_limit": 27.0,
+            "damping": 0.9,
+            "armature": 0.03,
+            "frictionloss": 0.1,
+            "position_kp": 190.0,
+            "position_kv": 2.2
+          },
+          "parent": "openarm_left_link3",
+          "radius": 0.04
+        },
+        {
+          "name": "openarm_left_link5",
+          "pos": [
+            0.0,
+            0.0,
+            -0.0955
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.615659,
+            "com": [
+              -0.000737189,
+              0.000412407,
+              -0.0470938
+            ],
+            "inertia": [
+              0.00027965371599553715,
+              0.000334599362611689,
+              0.00017666292139277377,
+              -3.3174249437991876e-06,
+              7.680976054202303e-07,
+              1.499338705823106e-07
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint5",
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "range": [
+              -1.5708,
+              1.5708
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_left_link4",
+          "radius": 0.034
+        },
+        {
+          "name": "openarm_left_link6",
+          "pos": [
+            0.0,
+            0.0,
+            -0.1205
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.475203,
+            "com": [
+              2.27438e-05,
+              -0.000686496,
+              5.44e-05
+            ],
+            "inertia": [
+              0.0001792758733793321,
+              0.00013624788013837224,
+              0.00013534024648229564,
+              -6.586873452057612e-08,
+              -3.3710430187858183e-08,
+              -3.3255242524401916e-08
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint6",
+            "axis": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "range": [
+              -0.7854,
+              0.7854
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_left_link5",
+          "radius": 0.03
+        },
+        {
+          "name": "openarm_left_ee_base_link",
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.52832,
+            "com": [
+              0.0137902,
+              -0.0084073,
+              -0.05938
+            ],
+            "inertia": [
+              0.00021911003668796994,
+              0.00015627047620068963,
+              0.00016590048711134046,
+              -4.1682662600500075e-06,
+              1.40430931646477e-06,
+              1.5124065730095807e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint7",
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "range": [
+              -1.5708,
+              1.5708
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_left_link6",
+          "radius": 0.03
+        }
+      ],
+      "welded": [
+        {
+          "name": "openarm_left_ee_inner_finger",
+          "pos": [
+            -0.00143,
+            -0.018,
+            -0.068
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.125979,
+            "com": [
+              -0.0124991,
+              -0.00176593,
+              -0.0241663
+            ],
+            "inertia": [
+              3.611052496495929e-05,
+              3.621378137186848e-05,
+              1.7495893663172226e-05,
+              -1.3588000444494725e-06,
+              7.139151261765287e-06,
+              3.6034445655658047e-06
+            ]
+          },
+          "parent": "openarm_left_ee_base_link"
+        },
+        {
+          "name": "openarm_left_ee_outer_finger",
+          "pos": [
+            -0.00143,
+            0.018,
+            -0.068
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.11372,
+            "com": [
+              -0.012796,
+              0.0020183,
+              -0.026792
+            ],
+            "inertia": [
+              3.456498929459586e-05,
+              3.5306013355562306e-05,
+              1.6570997349841846e-05,
+              1.3391973703798697e-06,
+              7.157586745396363e-06,
+              -3.7171999450831836e-06
+            ]
+          },
+          "parent": "openarm_left_ee_base_link"
+        }
+      ],
+      "ee": {
+        "frame_body": "openarm_left_ee_base_link",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "home_q": [
+        0.0,
+        0.0,
+        0.0,
+        1.570796,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "v2_right": {
+      "version": "v2",
+      "side": "right",
+      "model_name": "openarm_v2_right",
+      "mount": [
+        0.0,
+        -0.03,
+        0.697
+      ],
+      "base": {
+        "name": "openarm_right_base_link",
+        "inertial": {
+          "mass": 1.14323,
+          "com": [
+            0.00253124,
+            -0.0258186,
+            2.70658e-05
+          ],
+          "inertia": [
+            0.0011360803135323026,
+            0.0015993496852669746,
+            0.0007505420012007234,
+            3.8130382384508377e-07,
+            1.0916186438453122e-08,
+            2.7521363849193677e-08
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "name": "openarm_right_link1",
+          "pos": [
+            0.0,
+            -0.0625,
+            0.0
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 1.14167,
+            "com": [
+              0.00090035,
+              -0.044466,
+              2.88441e-05
+            ],
+            "inertia": [
+              0.0010943256219893892,
+              0.0007591993243388566,
+              0.0006706590536717542,
+              9.416377008473691e-06,
+              4.534275115299787e-08,
+              6.667535391538138e-08
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint1",
+            "axis": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "range": [
+              -1.3963,
+              3.4907
+            ],
+            "motor": "DM8009",
+            "velocity_limit": 16.754666,
+            "accel_limit": 5.0,
+            "torque_limit": 40.0,
+            "damping": 1.0,
+            "armature": 0.016,
+            "frictionloss": 0.2,
+            "position_kp": 230.0,
+            "position_kv": 2.7
+          },
+          "parent": "openarm_right_base_link",
+          "radius": 0.047
+        },
+        {
+          "name": "openarm_right_link2",
+          "pos": [
+            0.0,
+            -0.06,
+            0.0
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.277509,
+            "com": [
+              -0.0247185,
+              7.60578e-08,
+              -0.0312643
+            ],
+            "inertia": [
+              0.000153589167615701,
+              0.00011306199999669479,
+              8.229993238760421e-05,
+              -2.944253583557871e-10,
+              5.210583921856531e-06,
+              3.758140891362491e-10
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint2",
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "range": [
+              -0.17453,
+              3.3161
+            ],
+            "motor": "DM8009",
+            "velocity_limit": 16.754666,
+            "accel_limit": 5.0,
+            "torque_limit": 40.0,
+            "damping": 1.0,
+            "armature": 0.016,
+            "frictionloss": 0.2,
+            "position_kp": 230.0,
+            "position_kv": 2.7
+          },
+          "parent": "openarm_right_link1",
+          "radius": 0.036
+        },
+        {
+          "name": "openarm_right_link3",
+          "pos": [
+            0.0,
+            0.0,
+            -0.06625
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 1.07386,
+            "com": [
+              -0.00300862,
+              -0.000514813,
+              -0.109368
+            ],
+            "inertia": [
+              0.0012893932664960865,
+              0.0011401919984852383,
+              0.0005597657350186756,
+              -2.29971628269526e-07,
+              -6.761587880408297e-05,
+              -1.0626046254291207e-05
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint3",
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "range": [
+              -1.5708,
+              1.5708
+            ],
+            "motor": "DM4340",
+            "velocity_limit": 5.445426,
+            "accel_limit": 5.0,
+            "torque_limit": 27.0,
+            "damping": 0.9,
+            "armature": 0.03,
+            "frictionloss": 0.1,
+            "position_kp": 190.0,
+            "position_kv": 2.2
+          },
+          "parent": "openarm_right_link2",
+          "radius": 0.045
+        },
+        {
+          "name": "openarm_right_link4",
+          "pos": [
+            0.0,
+            0.0,
+            -0.15375
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.634853,
+            "com": [
+              -0.00310326,
+              -0.00136539,
+              -0.0574601
+            ],
+            "inertia": [
+              0.00046900387761768963,
+              0.00043392643812077263,
+              0.00024521168426153774,
+              5.636288527921002e-06,
+              -1.7787994452870447e-06,
+              3.4177051757981436e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint4",
+            "axis": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "range": [
+              0.0,
+              2.4435
+            ],
+            "motor": "DM4340",
+            "velocity_limit": 5.445426,
+            "accel_limit": 5.0,
+            "torque_limit": 27.0,
+            "damping": 0.9,
+            "armature": 0.03,
+            "frictionloss": 0.1,
+            "position_kp": 190.0,
+            "position_kv": 2.2
+          },
+          "parent": "openarm_right_link3",
+          "radius": 0.04
+        },
+        {
+          "name": "openarm_right_link5",
+          "pos": [
+            0.0,
+            0.0,
+            -0.0955
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.615659,
+            "com": [
+              -0.000737189,
+              -0.000412407,
+              -0.0470938
+            ],
+            "inertia": [
+              0.00027965371599553715,
+              0.000334599362611689,
+              0.00017666292139277377,
+              3.3174249437992045e-06,
+              7.680976054202303e-07,
+              -1.4993387058231128e-07
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint5",
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "range": [
+              -1.5708,
+              1.5708
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_right_link4",
+          "radius": 0.034
+        },
+        {
+          "name": "openarm_right_link6",
+          "pos": [
+            0.0,
+            0.0,
+            -0.1205
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.475203,
+            "com": [
+              2.27438e-05,
+              0.000686496,
+              5.44e-05
+            ],
+            "inertia": [
+              0.0001792758733793321,
+              0.00013624788013837224,
+              0.00013534024648229564,
+              6.586873452057612e-08,
+              -3.3710430187858183e-08,
+              3.3255242524401916e-08
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint6",
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "range": [
+              -0.7854,
+              0.7854
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_right_link5",
+          "radius": 0.03
+        },
+        {
+          "name": "openarm_right_ee_base_link",
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.52832,
+            "com": [
+              0.0137902,
+              0.0084073,
+              -0.05938
+            ],
+            "inertia": [
+              0.00021911003668796994,
+              0.00015627047620068963,
+              0.0001659004871113405,
+              4.168266260050008e-06,
+              1.4043093164647676e-06,
+              -1.5124065730095638e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint7",
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "range": [
+              -1.5708,
+              1.5708
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_right_link6",
+          "radius": 0.03
+        }
+      ],
+      "welded": [
+        {
+          "name": "openarm_right_ee_inner_finger",
+          "pos": [
+            -0.00143,
+            0.018,
+            -0.068
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.125979,
+            "com": [
+              -0.0124991,
+              0.00176593,
+              -0.0241663
+            ],
+            "inertia": [
+              3.611052496495929e-05,
+              3.621378137186848e-05,
+              1.7495893663172226e-05,
+              1.3588000444494725e-06,
+              7.139151261765287e-06,
+              -3.6034445655658047e-06
+            ]
+          },
+          "parent": "openarm_right_ee_base_link"
+        },
+        {
+          "name": "openarm_right_ee_outer_finger",
+          "pos": [
+            -0.00143,
+            -0.018,
+            -0.068
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.11372,
+            "com": [
+              -0.012796,
+              -0.0020183,
+              -0.026792
+            ],
+            "inertia": [
+              3.456498929459586e-05,
+              3.5306013355562306e-05,
+              1.6570997349841846e-05,
+              -1.3391973703798697e-06,
+              7.157586745396363e-06,
+              3.7171999450831836e-06
+            ]
+          },
+          "parent": "openarm_right_ee_base_link"
+        }
+      ],
+      "ee": {
+        "frame_body": "openarm_right_ee_base_link",
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "home_q": [
+        0.0,
+        0.0,
+        0.0,
+        1.570796,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "v1_left": {
+      "version": "v1",
+      "side": "left",
+      "model_name": "openarm_v1_left",
+      "mount": [
+        0.0,
+        0.03,
+        0.697
+      ],
+      "base": {
+        "name": "openarm_left_link0",
+        "inertial": {
+          "mass": 1.1432284943239561,
+          "com": [
+            -0.0009483362816297526,
+            -0.0001580207020448382,
+            0.03076860287587199
+          ],
+          "inertia": [
+            0.001128,
+            0.000962,
+            0.00147,
+            4e-06,
+            -3.3e-05,
+            7e-06
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "name": "openarm_left_link1",
+          "pos": [
+            0.0,
+            0.0,
+            0.0625
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 1.1416684646202298,
+            "com": [
+              0.0011467657911800769,
+              -3.319987657026362e-05,
+              0.05395284380736254
+            ],
+            "inertia": [
+              0.001567,
+              0.001273,
+              0.001016,
+              1e-06,
+              -2.9e-05,
+              -1e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint1",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "range": [
+              -3.490659,
+              1.3962629999999998
+            ],
+            "motor": "DM8009",
+            "velocity_limit": 16.754666,
+            "accel_limit": 5.0,
+            "torque_limit": 40.0,
+            "damping": 1.0,
+            "armature": 0.016,
+            "frictionloss": 0.2,
+            "position_kp": 230.0,
+            "position_kv": 2.7
+          },
+          "parent": "openarm_left_link0",
+          "radius": 0.047
+        },
+        {
+          "name": "openarm_left_link2",
+          "pos": [
+            0.0,
+            0.0,
+            0.06
+          ],
+          "quat": [
+            0.7071067811882787,
+            -0.7071067811848163,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.2775092746011571,
+            "com": [
+              -0.02170370817648057,
+              2.0145102027597523e-08,
+              0.03256649300522363
+            ],
+            "inertia": [
+              0.000359,
+              0.000376,
+              0.000232,
+              -1e-06,
+              -0.000109,
+              -1e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint2",
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "range": [
+              -3.3161253267948965,
+              0.17453267320510335
+            ],
+            "motor": "DM8009",
+            "velocity_limit": 16.754666,
+            "accel_limit": 5.0,
+            "torque_limit": 40.0,
+            "damping": 1.0,
+            "armature": 0.016,
+            "frictionloss": 0.2,
+            "position_kp": 230.0,
+            "position_kv": 2.7
+          },
+          "parent": "openarm_left_link1",
+          "radius": 0.036
+        },
+        {
+          "name": "openarm_left_link3",
+          "pos": [
+            0.0,
+            0.0,
+            0.06625
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 1.073863338202347,
+            "com": [
+              -0.002104752099628911,
+              0.0005549085042607548,
+              0.09047470545721961
+            ],
+            "inertia": [
+              0.004372,
+              0.004319,
+              0.000661,
+              1e-06,
+              1.1e-05,
+              -3.6e-05
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint3",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "range": [
+              -1.570796,
+              1.570796
+            ],
+            "motor": "DM4340",
+            "velocity_limit": 5.445426,
+            "accel_limit": 5.0,
+            "torque_limit": 27.0,
+            "damping": 0.9,
+            "armature": 0.03,
+            "frictionloss": 0.1,
+            "position_kp": 190.0,
+            "position_kv": 2.2
+          },
+          "parent": "openarm_left_link2",
+          "radius": 0.045
+        },
+        {
+          "name": "openarm_left_link4",
+          "pos": [
+            0.0,
+            0.0,
+            0.15375
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.6348534566833373,
+            "com": [
+              -0.0029006831074562967,
+              0.00119424173365331,
+              0.06339637422196209
+            ],
+            "inertia": [
+              0.000623,
+              0.000511,
+              0.000334,
+              -1e-06,
+              -1.9e-05,
+              3.8e-05
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint4",
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "range": [
+              0.0,
+              2.443461
+            ],
+            "motor": "DM4340",
+            "velocity_limit": 5.445426,
+            "accel_limit": 5.0,
+            "torque_limit": 27.0,
+            "damping": 0.9,
+            "armature": 0.03,
+            "frictionloss": 0.1,
+            "position_kp": 190.0,
+            "position_kv": 2.2
+          },
+          "parent": "openarm_left_link3",
+          "radius": 0.04
+        },
+        {
+          "name": "openarm_left_link5",
+          "pos": [
+            0.0,
+            0.0,
+            0.0955
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.6156588026168502,
+            "com": [
+              -0.003049665024221911,
+              -0.0008866902457326625,
+              0.043079803024980934
+            ],
+            "inertia": [
+              0.000423,
+              0.000445,
+              0.000324,
+              8e-06,
+              6e-06,
+              6e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint5",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "range": [
+              -1.570796,
+              1.570796
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_left_link4",
+          "radius": 0.034
+        },
+        {
+          "name": "openarm_left_link6",
+          "pos": [
+            0.0,
+            0.0,
+            0.1205
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.475202773187987,
+            "com": [
+              0.000363412994552595,
+              -0.00033230528343419053,
+              -9.498374522309838e-05
+            ],
+            "inertia": [
+              0.000143,
+              0.000157,
+              0.000159,
+              -1e-06,
+              1e-06,
+              -1e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint6",
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "range": [
+              -0.785398,
+              0.785398
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_left_link5",
+          "radius": 0.03
+        },
+        {
+          "name": "openarm_left_link7",
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.4054971268153967,
+            "com": [
+              -9.897454675528511e-05,
+              -0.003372444724450437,
+              0.06138919729233123
+            ],
+            "inertia": [
+              0.0003637830920674498,
+              0.0003351190950225729,
+              0.0001865112723189818,
+              0.0,
+              0.0,
+              -7.094884219324384e-05
+            ]
+          },
+          "joint": {
+            "name": "openarm_left_joint7",
+            "axis": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "range": [
+              -1.570796,
+              1.570796
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_left_link6",
+          "radius": 0.03
+        }
+      ],
+      "welded": [
+        {
+          "name": "openarm_left_hand",
+          "pos": [
+            0.0,
+            0.0,
+            0.1001
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.1723111736408497,
+            "com": [
+              0.0,
+              0.0,
+              0.005122940871819574
+            ],
+            "inertia": [
+              0.000250930641371331,
+              5.560627616753029e-05,
+              0.0002906093338421478,
+              1.18380219510342e-05,
+              0.0,
+              0.0
+            ]
+          },
+          "parent": "openarm_left_link7"
+        },
+        {
+          "name": "openarm_left_right_finger",
+          "pos": [
+            0.0,
+            -0.005,
+            0.015
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.07444998664008126,
+            "com": [
+              0.004646697332048465,
+              -0.01217890651468325,
+              0.01335289447269551
+            ],
+            "inertia": [
+              3.284268617249738e-05,
+              4.17523619254798e-05,
+              1.882116318207188e-05,
+              -4.813534779503441e-07,
+              4.110240982958172e-06,
+              -3.504307786795564e-06
+            ]
+          },
+          "parent": "openarm_left_hand"
+        },
+        {
+          "name": "openarm_left_left_finger",
+          "pos": [
+            0.0,
+            0.005,
+            0.015
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.07444998664008126,
+            "com": [
+              -0.004646697332048465,
+              0.01217890651468325,
+              0.01335289447269551
+            ],
+            "inertia": [
+              3.284268617249738e-05,
+              4.17523619254798e-05,
+              1.882116318207188e-05,
+              -4.813534779503441e-07,
+              -4.110240982958172e-06,
+              3.504307786795564e-06
+            ]
+          },
+          "parent": "openarm_left_hand"
+        }
+      ],
+      "ee": {
+        "frame_body": "openarm_left_link7",
+        "offset": [
+          0.0,
+          0.0,
+          0.1951
+        ]
+      },
+      "home_q": [
+        0.0,
+        0.0,
+        0.0,
+        1.570796,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "v1_right": {
+      "version": "v1",
+      "side": "right",
+      "model_name": "openarm_v1_right",
+      "mount": [
+        0.0,
+        -0.03,
+        0.697
+      ],
+      "base": {
+        "name": "openarm_right_link0",
+        "inertial": {
+          "mass": 1.1432284943239561,
+          "com": [
+            -0.0009483362816297526,
+            0.0001580207020448382,
+            0.03076860287587199
+          ],
+          "inertia": [
+            0.001128,
+            0.000962,
+            0.00147,
+            -4e-06,
+            -3.3e-05,
+            -7e-06
+          ]
+        }
+      },
+      "bodies": [
+        {
+          "name": "openarm_right_link1",
+          "pos": [
+            0.0,
+            0.0,
+            0.0625
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 1.1416684646202298,
+            "com": [
+              0.0011467657911800769,
+              3.319987657026362e-05,
+              0.05395284380736254
+            ],
+            "inertia": [
+              0.001567,
+              0.001273,
+              0.001016,
+              -1e-06,
+              -2.9e-05,
+              1e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint1",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "range": [
+              -1.396263,
+              3.490659
+            ],
+            "motor": "DM8009",
+            "velocity_limit": 16.754666,
+            "accel_limit": 5.0,
+            "torque_limit": 40.0,
+            "damping": 1.0,
+            "armature": 0.016,
+            "frictionloss": 0.2,
+            "position_kp": 230.0,
+            "position_kv": 2.7
+          },
+          "parent": "openarm_right_link0",
+          "radius": 0.047
+        },
+        {
+          "name": "openarm_right_link2",
+          "pos": [
+            0.0,
+            0.0,
+            0.06
+          ],
+          "quat": [
+            0.7071067811882787,
+            0.7071067811848163,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.2775092746011571,
+            "com": [
+              -0.02170370817648057,
+              -2.0145102027597523e-08,
+              0.03256649300522363
+            ],
+            "inertia": [
+              0.000359,
+              0.000376,
+              0.000232,
+              1e-06,
+              -0.000109,
+              1e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint2",
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "range": [
+              -0.17453267320510335,
+              3.3161253267948965
+            ],
+            "motor": "DM8009",
+            "velocity_limit": 16.754666,
+            "accel_limit": 5.0,
+            "torque_limit": 40.0,
+            "damping": 1.0,
+            "armature": 0.016,
+            "frictionloss": 0.2,
+            "position_kp": 230.0,
+            "position_kv": 2.7
+          },
+          "parent": "openarm_right_link1",
+          "radius": 0.036
+        },
+        {
+          "name": "openarm_right_link3",
+          "pos": [
+            0.0,
+            0.0,
+            0.06625
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 1.073863338202347,
+            "com": [
+              -0.002104752099628911,
+              0.0005549085042607548,
+              0.09047470545721961
+            ],
+            "inertia": [
+              0.004372,
+              0.004319,
+              0.000661,
+              1e-06,
+              1.1e-05,
+              -3.6e-05
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint3",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "range": [
+              -1.570796,
+              1.570796
+            ],
+            "motor": "DM4340",
+            "velocity_limit": 5.445426,
+            "accel_limit": 5.0,
+            "torque_limit": 27.0,
+            "damping": 0.9,
+            "armature": 0.03,
+            "frictionloss": 0.1,
+            "position_kp": 190.0,
+            "position_kv": 2.2
+          },
+          "parent": "openarm_right_link2",
+          "radius": 0.045
+        },
+        {
+          "name": "openarm_right_link4",
+          "pos": [
+            0.0,
+            0.0,
+            0.15375
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.6348534566833373,
+            "com": [
+              -0.0029006831074562967,
+              0.00119424173365331,
+              0.06339637422196209
+            ],
+            "inertia": [
+              0.000623,
+              0.000511,
+              0.000334,
+              -1e-06,
+              -1.9e-05,
+              3.8e-05
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint4",
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "range": [
+              0.0,
+              2.443461
+            ],
+            "motor": "DM4340",
+            "velocity_limit": 5.445426,
+            "accel_limit": 5.0,
+            "torque_limit": 27.0,
+            "damping": 0.9,
+            "armature": 0.03,
+            "frictionloss": 0.1,
+            "position_kp": 190.0,
+            "position_kv": 2.2
+          },
+          "parent": "openarm_right_link3",
+          "radius": 0.04
+        },
+        {
+          "name": "openarm_right_link5",
+          "pos": [
+            0.0,
+            0.0,
+            0.0955
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.6156588026168502,
+            "com": [
+              -0.003049665024221911,
+              0.0008866902457326625,
+              0.043079803024980934
+            ],
+            "inertia": [
+              0.000423,
+              0.000445,
+              0.000324,
+              -8e-06,
+              6e-06,
+              -6e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint5",
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "range": [
+              -1.570796,
+              1.570796
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_right_link4",
+          "radius": 0.034
+        },
+        {
+          "name": "openarm_right_link6",
+          "pos": [
+            0.0,
+            0.0,
+            0.1205
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.475202773187987,
+            "com": [
+              0.000363412994552595,
+              0.00033230528343419053,
+              -9.498374522309838e-05
+            ],
+            "inertia": [
+              0.000143,
+              0.000157,
+              0.000159,
+              1e-06,
+              1e-06,
+              1e-06
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint6",
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "range": [
+              -0.785398,
+              0.785398
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_right_link5",
+          "radius": 0.03
+        },
+        {
+          "name": "openarm_right_link7",
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.4054971268153967,
+            "com": [
+              -9.897454675528511e-05,
+              0.003372444724450437,
+              0.06138919729233123
+            ],
+            "inertia": [
+              0.0003637830920674498,
+              0.0003351190950225729,
+              0.0001865112723189818,
+              0.0,
+              0.0,
+              7.094884219324384e-05
+            ]
+          },
+          "joint": {
+            "name": "openarm_right_joint7",
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "range": [
+              -1.570796,
+              1.570796
+            ],
+            "motor": "DM4310",
+            "velocity_limit": 20.943946,
+            "accel_limit": 5.0,
+            "torque_limit": 7.0,
+            "damping": 0.9,
+            "armature": 0.002,
+            "frictionloss": 0.04,
+            "position_kp": 30.0,
+            "position_kv": 1.5
+          },
+          "parent": "openarm_right_link6",
+          "radius": 0.03
+        }
+      ],
+      "welded": [
+        {
+          "name": "openarm_right_hand",
+          "pos": [
+            0.0,
+            0.0,
+            0.1001
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.1723111736408497,
+            "com": [
+              0.0,
+              0.0,
+              0.005122940871819574
+            ],
+            "inertia": [
+              0.000250930641371331,
+              5.560627616753029e-05,
+              0.0002906093338421478,
+              1.18380219510342e-05,
+              0.0,
+              0.0
+            ]
+          },
+          "parent": "openarm_right_link7"
+        },
+        {
+          "name": "openarm_right_right_finger",
+          "pos": [
+            0.0,
+            -0.005,
+            0.015
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.07444998664008126,
+            "com": [
+              0.004646697332048465,
+              -0.01217890651468325,
+              0.01335289447269551
+            ],
+            "inertia": [
+              3.284268617249738e-05,
+              4.17523619254798e-05,
+              1.882116318207188e-05,
+              -4.813534779503441e-07,
+              4.110240982958172e-06,
+              -3.504307786795564e-06
+            ]
+          },
+          "parent": "openarm_right_hand"
+        },
+        {
+          "name": "openarm_right_left_finger",
+          "pos": [
+            0.0,
+            0.005,
+            0.015
+          ],
+          "quat": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertial": {
+            "mass": 0.07444998664008126,
+            "com": [
+              -0.004646697332048465,
+              0.01217890651468325,
+              0.01335289447269551
+            ],
+            "inertia": [
+              3.284268617249738e-05,
+              4.17523619254798e-05,
+              1.882116318207188e-05,
+              -4.813534779503441e-07,
+              -4.110240982958172e-06,
+              3.504307786795564e-06
+            ]
+          },
+          "parent": "openarm_right_hand"
+        }
+      ],
+      "ee": {
+        "frame_body": "openarm_right_link7",
+        "offset": [
+          0.0,
+          0.0,
+          0.1951
+        ]
+      },
+      "home_q": [
+        0.0,
+        0.0,
+        0.0,
+        1.570796,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

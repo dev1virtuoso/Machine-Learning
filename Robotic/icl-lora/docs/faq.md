@@ -100,3 +100,84 @@ The first run trains and caches the vision encoder under `artifacts/`
 (about a minute on CPU). Subsequent runs load the cache. The generated
 `results/README.md` contains the environment and headline numbers. Do not edit
 those tables by hand; regenerate them.
+
+## OpenArm questions
+
+### Does the translation layer change for a 7-DOF arm?
+
+No. `translation.py` only depends on `(H, A, W0)`, so it is dimension-agnostic:
+the head is 7×15 for joint tasks and 3×7 for Cartesian tasks. What changes is
+the *task family* and the plant: the oracle laws must be linear in the chosen
+features, and the closed loop adds a PD layer with gravity compensation. The
+experiment is there to confirm that the equivalence survives the higher
+dimension and the non-planar kinematics, not to change the math.
+
+### Why is the action a joint velocity and not a joint position or torque?
+
+Because the adaptation primitive is linear in its features, and a velocity
+command is what makes the task law `q̇ = G e + F q̇_ref + b` exactly linear (a
+position command would need the integral of the error, and a torque command
+would need the dynamics). The velocity command is then integrated into a
+position setpoint for ros2_control, or tracked by the PD+gravity controller in
+the MuJoCo effort scene.
+
+### Why bother with gravity compensation if the vendor firmware already does it?
+
+Two reasons. In the MuJoCo effort scene there is no vendor loop, so without the
+`g(q)` feed-forward the arm droops and the tracking measurement is dominated by
+static sag (the ablation reports millimetres with stiff gains and tens of
+millimetres with compliant gains). On hardware, the position interface does
+close a gravity-aware loop, but the *torque* path (test bench, direct-drive
+experiments) needs the exact model — which is why the host dynamics are
+validated against `mj_rne` to 1e-13 and calibrated against measured effort by
+`deploy calibrate`.
+
+### Why use the vendor position gains in the MuJoCo parity scene?
+
+Because that is the loop the hardware closes. `forward_position_controller`
+streams position setpoints into the vendor firmware, which runs a position loop
+at 750 Hz with `kp/kv` extracted from the upstream MJCF (230/190/30, 2.7/2.2/1.5).
+Using our own gains there would simulate a different robot.
+
+### Can I run this on the real arm today?
+
+The deployment path is complete and unit-tested up to the ROS 2 topic boundary:
+`deploy doctor` → `deploy calibrate` → `deploy run` with the `ros2` backend. It
+has not been executed on a physical arm in this repository's CI. The
+commissioning steps in `docs/openarm-setup.md` and the checklist in
+`docs/safety.md` are the operator's procedure. Treat the first powered run as a
+commissioning exercise, not as a demo.
+
+### What is *not* modelled?
+
+Contact, grasping (the gripper is welded), payload changes after calibration,
+mesh-level collision, perception in the loop for the OpenArm experiments, and
+multi-arm coordination. The planar reference system's vision encoder is
+untouched; the OpenArm tasks use their features directly.
+
+## Phase-2 (VLA) questions
+
+### Why not just apply the closed form to OpenVLA and claim "no gradients"?
+
+Because the claim would not be true in the setting that matters. The closed
+form is exact for a linear readout; a real VLA benefits from LoRA across all
+layers, has nonlinear features, a visual domain shift, and a multimodal action
+distribution. `docs/vla.md` explains the reframing: the closed form is used as an
+*initialisation* for LoRA, and the study measures whether that helps.
+
+### Why a small surrogate VLA instead of a 7B model?
+
+Because the question ("does a closed-form initialisation help fine-tuning?") can
+be answered reproducibly on a CPU with a surrogate whose every moving part is
+inspectable, while a 7B run needs GPU memory (≈7 GB at 4-bit, ≈16.8 GB in bf16,
+per the OpenVLA project) and is not reproducible in this environment. The
+surrogate tests the mechanism; `docs/vla.md` is explicit that it does not
+establish a 7B result, and the code exposes a generic LoRA injector for people
+who want to run the experiment on a real model.
+
+### Did the analytic initialisation help?
+
+See `docs/vla.md` and `results/vla/summary.json` for the measured answer,
+including the cases where it did not. The repository does not hide a negative
+result: the point of the study is to answer the question, not to defend the
+method.

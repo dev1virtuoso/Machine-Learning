@@ -8,6 +8,9 @@ dist/
 .venv-*/
 venv/
 results_quick/
+results/openarm_quick/
+results/deploy/*/run_*/
+results/deploy/mujoco/run_*/
 .pytest_cache/
 .coverage
 htmlcov/
@@ -15,6 +18,9 @@ artifacts/
 *.pt
 *.pth
 *.npz
+*.mp4
 .DS_Store
 .idea/
 .vscode/
+logs/
+third_party/

@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the repository and the ICL/LoRA references listed in docs/theory.md."
-title: "ICL-LoRA Control: translating in-context linear regression into a LoRA control primitive"
-version: 0.1.0
-date-released: "2026-12-06"
+title: "ICL-LoRA Control: analytic rank-r LoRA adaptation deployed on a 7-DOF OpenArm arm"
+version: 0.2.0
+date-released: "2026-12-09"
 license: MIT
 type: software
 authors:
@@ -12,11 +12,20 @@ keywords:
   - linear regression
   - low-rank adaptation
   - LoRA
+  - reduced-rank regression
+  - OpenArm
+  - MuJoCo
+  - ros2_control
+  - gravity compensation
   - vision-language-action
   - robot learning
   - edge inference
 abstract: >-
-  A runnable reference system that solves the implicit ridge regression induced
-  by a demonstration context, projects the solution onto a rank-r LoRA
-  manifold with reduced-rank regression, and merges the adapter into a frozen
-  action head for O(1) per-query inference.
+  A complete, runnable system that turns a handful of demonstrations into a
+  closed-form rank-r LoRA update for a frozen linear action head, and deploys
+  the merged head on a 7-DOF OpenArm arm. It includes a numerically verified
+  MuJoCo model and rigid-body dynamics, a gravity-compensated PD controller, a
+  closed-loop tracking benchmark in joint and end-effector space, a
+  safety-gated fixed-rate runtime with mock, MuJoCo, and ROS 2 backends, and an
+  honest study of whether the same closed form is useful as a LoRA
+  initialisation for a vision-language-action policy.

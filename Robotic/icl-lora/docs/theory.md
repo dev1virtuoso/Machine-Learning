@@ -235,3 +235,182 @@ bound.
   1951.
 - A. J. Izenman. *Reduced-Rank Regression for the Multivariate Linear Model.*
   Journal of Multivariate Analysis, 1975.
+
+## 8. The 7-DOF OpenArm instantiation
+
+### 8.1 Why the task family stays linear
+
+The translation layer is exact only if the task is affine in the features:
+
+```
+a = W* h,     h = [1, x_p, x_v].
+```
+
+On a 7-DOF arm we construct the task family so this holds *by definition* rather
+than by approximation. Two cases:
+
+**Joint-space servo.** With `x_p = wrap(q_ref − q)/s_q` and
+`x_v = q̇_ref/s_q̇`, the oracle is
+
+```
+q̇_cmd = G x_p + F x_v + b,        G ∈ R^{7×7}, F ∈ R^{7×7}.
+```
+
+`G` is a full gain matrix: it includes per-joint gains, cross-coupling, and
+anisotropy. `F` is the reference-velocity feed-forward. The exact head is the
+concatenation `W* = [b | G | F]`, which is what `ControlTask.oracle_head()`
+returns and what `tests/test_openarm_tasks.py` verifies against
+`oracle_action()` to 1e-12.
+
+**Cartesian servo.** With `x_p = (p_ref − p_ee)/s_p` and `x_v = ṗ_ref/s_ṗ`, the
+oracle is a Cartesian velocity `v = G x_p + F x_v + b`, and a frozen
+damped-resolved-rate layer maps it to joint velocity:
+
+```
+q̇_cmd = J_p(q)^T (J_p J_p^T + μ² I)^{-1} v.
+```
+
+The head is linear in `R³`; the nonlinearity is in the frozen plant mapping.
+The adaptation problem is still the same ridge problem, because the translator
+sees only `(H, A, W0)`.
+
+### 8.2 What the 7-DOF experiment can and cannot prove
+
+The regression-level claim — RRR is the exact rank-`r` optimum — is
+*independent of the robot*, so a 7-DOF arm adds no new mathematical difficulty.
+What the experiment adds is:
+
+1. a **higher-dimensional** head (`d = 15`, `p = 7`) where the covariance
+   metric `S^{-1/2}` matters more than in 2-D;
+2. **non-planar kinematics** that enter through the resolved-rate layer and
+   through the coupling in `G`;
+3. a **PD + gravity-compensated plant** whose tracking error is not zero, so
+   equivalence at the regression level does not automatically imply equivalence
+   of closed-loop behaviour;
+4. a **redundant** arm, where the joint-space path is not unique for a
+   Cartesian task and the metric must be chosen with care
+   (`path_ade_ee` for Cartesian tasks, `path_ade_joint` for joint tasks).
+
+The measured answer (see `docs/results.md`): the analytic `Δ_r` and Adam LoRA at
+the same rank reach the same *predictions* (gap `< 1e-8` in MSE on a synthetic
+problem, and identical closed-loop path ADE within seed noise), while the
+analytic solve requires no iteration and returns the exact constrained optimum.
+
+### 8.3 Gravity compensation
+
+The plant is
+
+```
+M(q) q̈ + C(q, q̇) q̇ + g(q) + d q̇ + f sgn(q̇) = τ.
+```
+
+With the policy outputting a velocity command, the client-side PD loop is
+
+```
+τ = k_p (q_des − q) + k_d (q̇_des − q̇) + g(q),
+```
+
+and `q_des` comes from integrating the policy's joint-velocity command. The
+gravity term uses a recursive Newton-Euler implementation (`openarm/dynamics.py`)
+whose output is checked against MuJoCo's `mj_rne` to `1e-13 N m` for random
+`(q, q̇, q̈)`. Off the simulator the same function is the only source of the
+feed-forward torque, so the cross-check is the reason it is defensible to use it
+on hardware.
+
+Steady-state droop without compensation is `g(q)/k_p`; with stiff gains
+(`k_p = 8 τ_max`) it is millimetres, with compliant gains (`k_p = 2 τ_max`) it is
+centimetres or more. The ablation in `results/openarm/gravity_droop.csv` reports
+both, which is why the deployment runtime enables it by default in torque mode.
+
+### 8.4 Why a PD layer and not "an end-to-end torque policy"
+
+Because the hardware interface requires it:
+
+- the OpenArm MuJoCo effort scene is torque-controlled by design;
+- ros2_control on the real arm exposes a **position** interface (the vendor
+  closes a 750 Hz position loop), so a velocity command must be integrated into
+  a position setpoint;
+- the linear action head's action is a velocity command, by construction of the
+  task family.
+
+The PD layer is therefore a *plant interface*, not an extra learned component.
+Using the vendor position gains in the MuJoCo position scene keeps the interface
+identical between simulation and hardware.
+
+## 9. Phase 2: from "replacing gradients" to "better initialisation"
+
+The phase-1 claim is narrow and strong: for a **linear** readout, the closed-form
+RRR solution is the exact rank-`r` optimum, so it reproduces what gradient LoRA
+would converge to, with no iteration.
+
+That claim does **not** transfer automatically to a real VLA, for three reasons:
+
+1. **Where to put the adapter.** State-of-the-art practice applies LoRA to all
+   linear layers of the action expert (attention, MLP, adaRMS, action
+   projections). OpenVLA-style experiments report that fine-tuning only the last
+   layer is far weaker than full-rank LoRA over all layers. A closed form for a
+   single final projection therefore cannot reproduce the effect of a
+   multi-layer adapter.
+2. **The identity is not proved for a deep nonlinear model.** "Linear attention
+   ≡ one gradient step" and "ridge ≡ sufficient-statistics readout" are theorems
+   about linear models. In a VLA the features are nonlinear, the visual domain
+   shift is large, and the action distribution is multimodal (flow matching /
+   diffusion). The least-squares-optimal `Δ_r` is optimal *for the linear
+   surrogate*, not necessarily on the VLA's pretrained manifold.
+3. **Compute reality.** OpenVLA-7B needs ≈7 GB of VRAM at 4-bit inference and
+   ≈16.8 GB in bf16 (reported by the OpenVLA project), so the "edge-runnable"
+   claim has to be dropped for a real VLA. The pure-CPU OpenArm + linear-head
+   path is the deployable baseline.
+
+So phase 2 asks a different, testable question:
+
+> Does a closed-form reduced-rank-regression initialisation make LoRA
+> fine-tuning of a VLA more sample-efficient, faster to converge, or better at
+> the end, compared with standard zero/Gaussian LoRA initialisation?
+
+### 9.1 The initialiser
+
+For a target linear layer `ℓ` with input activations `H_ℓ` (captured by a hook on
+a forward pass over a batch of demonstrations) and a target output change
+`R_ℓ`, solve the same ridge problem as phase 1:
+
+```
+S_ℓ = H_ℓ^T H_ℓ + λ I,   G_ℓ = R_ℓ^T H_ℓ,   M_ℓ = G_ℓ S_ℓ^{-1/2},
+Δ_ℓ = SVD_r(M_ℓ) S_ℓ^{-1/2},   B_ℓ A_ℓ = Δ_ℓ.
+```
+
+Two modes are implemented:
+
+- **forward-only** — only the layers whose output target is directly the action
+  residual are initialised; no backward pass is used. This is the honest
+  "no-backprop" limit.
+- **per-layer local linear target** — one backward pass over the demo batch gives
+  `∂L/∂Y_ℓ`, and `R_ℓ = −η ∂L/∂Y_ℓ` is a descent-direction target in the layer's
+  output space. This *does* use one backward pass, and the study says so: it is
+  an initialisation procedure, not a gradient-free adaptation claim.
+
+The step scale `η` and the Gaussian initialiser's scale are both selected on the
+*demonstration* loss with the same grid, so neither strategy gets an unfair
+tuning advantage.
+
+### 9.2 What would count as a positive result
+
+- lower loss immediately after initialisation (step 0);
+- fewer fine-tuning steps to a fixed loss threshold;
+- equal or better final loss / held-out action error under the same step budget;
+- the effect growing as the demonstration count shrinks.
+
+A negative or inconclusive result is reported as such; the study is a
+falsifiable test of the reframing, not a demonstration that the reframing works.
+
+## 10. Additional references
+
+- OpenVLA: Kim, Pertsch, Karamcheti et al. *OpenVLA: An Open-Source
+  Vision-Language-Action Model.* CoRL 2024. (Memory figures quoted from the
+  project's model card.)
+- π0: Black, Brown, Driess et al. *π0: A Vision-Language-Action Flow Model for
+  General Robot Control.* 2024.
+- Flow matching: Lipman, Chen, Ben-Hamu, Nickel, Le. *Flow Matching for
+  Generative Modeling.* ICLR 2023.
+- MuJoCo: Todorov, Erez, Tassa. *MuJoCo: A physics engine for model-based
+  control.* IROS 2012; `mj_rne` inverse dynamics.

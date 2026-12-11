@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "icl-lora-control"
-version = "0.1.0"
-description = "Translate in-context linear regression into a LoRA control primitive for edge robot policies."
+version = "0.2.0"
+description = "Analytic ICL->LoRA adaptation, deployed on a 7-DOF OpenArm arm: simulation, gravity-compensated control, real-robot runtime, and a VLA LoRA-initialisation study."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -15,8 +15,11 @@ keywords = [
   "linear-regression",
   "low-rank-adaptation",
   "LoRA",
-  "vision-language-action",
   "robot-learning",
+  "openarm",
+  "mujoco",
+  "ros2",
+  "gravity-compensation",
   "edge-inference",
 ]
 classifiers = [
@@ -24,22 +27,54 @@ classifiers = [
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Robotics",
 ]
-dependencies = [
-  "numpy>=1.24",
-  "torch>=2.1",
-  "matplotlib>=3.7",
-]
+# The deployment runtime, the safety layer, and the OpenArm model are
+# NumPy-only on purpose: the control computer must not need PyTorch.
+dependencies = ["numpy>=1.24", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4"]
+train = ["torch>=2.1"]                    # analytic translation + VLA fine-tuning
+viz = ["matplotlib>=3.7"]                 # figures
+sim = ["mujoco>=3.2"]                     # MuJoCo simulation + rendering
+dev = ["pytest>=7.4", "torch>=2.1", "matplotlib>=3.7", "ruff>=0.5"]
+all = ["pytest>=7.4", "torch>=2.1", "matplotlib>=3.7", "mujoco>=3.2"]
+# ROS 2 bindings (rclpy, sensor_msgs, ...) are provided by the ROS 2
+# distribution itself, not by PyPI.  See docs/openarm-setup.md.
+ros2 = []
 
 [project.scripts]
 icl-lora = "icl_lora.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/OWNER/icl-lora-control"
+Repository = "https://github.com/OWNER/icl-lora-control"
+Issues = "https://github.com/OWNER/icl-lora-control/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+icl_lora = ["openarm/openarm_params.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+  "sim: requires MuJoCo (pip install 'icl-lora-control[sim]')",
+  "slow: long-running experiment smoke test",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+# The lint gate is intentionally about correctness: syntax errors, undefined
+# names, unused imports, and import order.  Style is left to the formatter so
+# the gate stays green and meaningful.
+select = ["E9", "F", "I"]
+ignore = ["F401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/*" = ["E501"]

@@ -5,8 +5,8 @@ import math
 import torch
 
 from icl_lora.arm_sim import (
-    ArmSimulator,
     TASKS,
+    ArmSimulator,
     collect_trajectory_demos,
     sample_joint_configuration,
 )

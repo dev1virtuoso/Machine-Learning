@@ -1,0 +1,119 @@
+# =============================================================================
+# OpenArm 2.0 -- left arm, physical robot (ros2_control position interface)
+# =============================================================================
+# Canonical deployment configuration for the real arm.  Every field is listed
+# with its meaning and its default; a field may be omitted and the documented
+# default applies.  See docs/deployment.md for the full procedure and
+# docs/openarm-setup.md for the bringup this configuration expects.
+#
+#   deploy doctor    --config configs/openarm_v2_left.yaml
+#   deploy calibrate --config configs/openarm_v2_left.yaml
+#   deploy run       --config configs/openarm_v2_left.yaml
+#
+# The checkpoint is NOT in git: transfer it from the adaptation host first
+# (scp artifacts/deploy/openarm_v2_left_adapter.npz to the robot controller).
+# =============================================================================
+
+robot:
+  # Hardware revision: "v2" is the OpenArm 2.0 arm (v1 is the original arm).
+  version: v2
+  # Which arm is mounted: "left" or "right".
+  side: left
+  # Optional explicit specification key ("v2_left", "v2_right", "v1_left",
+  # "v1_right").  When set it overrides version/side.
+  # spec: v2_left
+
+controller:
+  # Joint-space PD gains, N m / rad.  These are exactly
+  # ArmSpec.suggested_gains() for this arm (kp = 8 * torque_limit);
+  # remove these two lines to derive them from the specification at runtime.
+  kp: [320.0, 320.0, 216.0, 216.0, 56.0, 56.0, 56.0]
+  # Derivative gains, N m s / rad (kd = 0.020 * kp in the current spec).
+  kd: [6.4, 6.4, 4.32, 4.32, 1.12, 1.12, 1.12]
+  # Feed-forward the exact gravity torque (host rigid-body model when the
+  # backend has no device-side model; the ros2 position loop handles gravity in
+  # firmware, so this is a no-op for command_mode=position).
+  gravity_compensation: true
+  # Feed-forward M(q) qdd_des; noisy with real velocity estimates.  Off by default.
+  inertia_compensation: false
+  # Feed-forward C(q, qd) qd.  Off by default (low bandwidth).
+  coriolis_compensation: false
+  # Feed-forward identified viscous + Coulomb friction.  Off by default.
+  friction_compensation: false
+  # Fraction of the joint torque limit the controller may command (0, 1].
+  torque_scale: 0.95
+  # Seconds over which torque authority ramps from 0 after enabling the drives.
+  soft_start_time: 3.0
+
+runtime:
+  # Control loop rate, Hz.  The period is 1/rate_hz.
+  rate_hz: 100.0
+  # Total episode length, seconds (includes the settle phase).
+  duration_s: 10.0
+  # Initial move-to-reference phase before the policy is engaged, seconds.
+  # Must be smaller than duration_s.
+  settle_s: 1.0
+  # Pace the loop against the monotonic clock.  Keep true on hardware.
+  real_time: true
+  # Directory under which one timestamped run directory is written.
+  log_dir: results/deploy
+  # Command interface: position (vendor loop), velocity, or torque.
+  # The ros2 forward_position_controller deployment uses position.
+  command_mode: position
+
+safety:
+  # Maximum age of the measured state before the arm is held and the run stops.
+  watchdog_timeout: 0.25
+  # Margin (rad) kept between a commanded position and the mechanical stop.
+  limit_margin: 0.05
+  # Absolute velocity cap (rad/s) for velocity commands; null uses
+  # velocity_scale * joint velocity limit.
+  max_command_velocity: null
+  # Fraction of the joint velocity limit the policy may command.
+  velocity_scale: 0.5
+  # Maximum position change per cycle (rad), protecting against discontinuities.
+  max_command_delta: 0.20
+  # Fraction of the torque limit the runtime may command.
+  torque_scale: 0.95
+  # measured |tau| / limit ratio that counts as over-current.
+  overcurrent_ratio: 1.10
+  # Consecutive over-current cycles before the latch trips.
+  overcurrent_cycles: 10
+  # Latch the emergency stop on an over-current trip.
+  estop_on_overcurrent: true
+  # Cycles after reset during which clipping is reported but does not abort.
+  grace_cycles: 0
+
+backend:
+  # Backend: mock | mujoco | ros2.
+  type: ros2
+  # ROS 2 node name for this deployment.
+  node_name: openarm_left_deploy
+  # Namespace of the bringup ("left" makes /left/joint_states the state topic).
+  namespace: left
+  # JointState topic; null derives it from the namespace.
+  state_topic: null
+  # ros2_control forward_command_controller that receives the commands.
+  controller_name: left_forward_position_controller
+  # Command topic; null -> /<controller_name>/commands.
+  command_topic: null
+  # Subscriber QoS depth.
+  qos_depth: 10
+  # State age (s) above which RobotState.valid becomes false.
+  state_timeout: 0.25
+  # Seconds to wait for the first JointState before connect() fails.
+  connect_timeout: 5.0
+  # Activate the controller through controller_manager on connect (optional;
+  # requires controller_manager_msgs and a running controller_manager).
+  enable_controller_switch: false
+
+reference:
+  # "hold" (static joint pose) or "trajectory" (recorded .npz with a q array).
+  type: hold
+  # Hold the home configuration.  Replace with `q: [...]` to hold another pose.
+  q: null
+  home: true
+
+# Adapter checkpoint produced by the adaptation host.  Relative paths resolve
+# against the directory containing this YAML file.
+checkpoint: ../artifacts/deploy/openarm_v2_left_adapter.npz

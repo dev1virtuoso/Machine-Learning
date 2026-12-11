@@ -1,4 +1,12 @@
+# Core runtime (robot controller, OpenArm model, safety layer, deployment)
 numpy>=1.24
+pyyaml>=6.0
+
+# Training / adaptation / VLA study / figures / tests (development)
 torch>=2.1
 matplotlib>=3.7
 pytest>=7.4
+ruff>=0.5
+
+# Simulation, deployment dry runs, model cross-checks (optional)
+mujoco>=3.2
