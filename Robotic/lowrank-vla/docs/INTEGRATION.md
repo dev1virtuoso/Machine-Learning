@@ -4,6 +4,14 @@ The reference implementation is deliberately small, but the adaptation interface
 is the same one a real VLA exposes. This page is a **recipe**, not a validated
 result: nothing here was executed on a real 7B checkpoint.
 
+> **What this repository does validate end-to-end:** the OpenArm v2 path. The
+> tiny reference VLA is pretrained on the analytic `S6` arm, adapted to the
+> OpenArm MuJoCo digital twin, exported to a TorchScript bundle and executed by
+> a real-hardware runner built on the official Enactic CAN driver. See
+> [`OPENARM.md`](OPENARM.md) and [`DEPLOYMENT.md`](DEPLOYMENT.md). The 7B-VLA
+> recipe below is the same interface applied to a real checkpoint, not a claim
+> that it was run here.
+
 ## The interface in one sentence
 
 Freeze the trunk, expose one feature vector `φ` per observation, keep a linear
@@ -62,6 +70,8 @@ Initialise `projection` from the target robot's `J†(q_home)`:
 
 ```python
 from lowrank_vla.train import home_projection
+# home_projection(arm) = damped pseudo-inverse of the MuJoCo/analytic Jacobian
+# at the arm's home pose; for OpenArm it is the real `mj_jacSite` Jacobian.
 proj.set_projection(r_p, init_matrix=home_projection(target_arm))
 ```
 
@@ -110,6 +120,10 @@ about the adapter, not the trunk.
 - `sweep.py` — the same `(r_p, r_l)` protocol works with any `run_adapt`
   implementation.
 - `analyze.py` — the theory-vs-measurement comparison, including whitening.
+- `deploy/bundle.py` — pack the trunk, projection, LoRA and interface metadata
+  into one TorchScript artefact with a hardware manifest. The same pattern works
+  for a large VLA: trace the frozen trunk + linear adapters and keep the config
+  in the manifest.
 
 ## Caveats
 

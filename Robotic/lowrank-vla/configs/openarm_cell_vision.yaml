@@ -1,0 +1,111 @@
+# Vision-only variant: the model must read the target from the OpenArm Cell
+# image; the privileged target pose is NOT given to the policy.  This is the
+# deployable setting (a real robot has no ground-truth object pose).
+#
+# It needs its own pretrained trunk because `use_target_pose` changes the
+# proprioceptive input width; `make vision` trains it and reuses the same
+# source-arm demonstrations.
+seed: 0
+device: auto
+output_dir: runs_vision
+
+sim:
+  horizon: 60
+  init_jitter: 0.10
+  noise: 0.0
+  dq_max: 0.10
+  kp: 2.0
+  kw: 1.5
+  grip_dist: 0.05
+  success_tol: 0.02
+  converge_tol: 0.01
+
+openarm:
+  model: cell
+  arm_side: right
+  control_mode: position
+  control_dt: 0.02
+  timestep: 0.002
+  tool_offset: -0.09
+  camera: camera_ceiling
+  render: auto
+  render_size: 128
+  image_size: 96
+  crop: [0.24, 0.62, -0.34, 0.07]
+  add_task_objects: true
+  walls: false
+  settle_steps: 100
+  randomize_lighting: false
+
+data:
+  dir: data
+  source_arm: S6
+  target_arm: OPENARM
+  n_goals_train: 80
+  n_goals_eval: 60
+  n_source: 300
+  n_target: 240
+  eval_episodes: 32
+  seed_goal_train: 0
+  seed_goal_eval: 1000
+  seed_source: 1
+  seed_target: 2
+  seed_eval: 3
+
+model:
+  image_size: 96
+  patch_size: 8
+  d_model: 64
+  depth: 2
+  n_heads: 4
+  mlp_ratio: 4
+  text_dim: 32
+  use_target_pose: false
+  dropout: 0.05
+  lora_scope: head
+
+pretrain:
+  epochs: 30
+  batch_size: 128
+  lr: 0.003
+  weight_decay: 0.0001
+  aux_z_weight: 0.5
+  aux_xy_weight: 0.5
+  eval_every: 10
+  eval_episodes: 24
+
+adapt:
+  epochs: 12
+  batch_size: 128
+  lr_projection: 0.01
+  lr_lora: 0.006
+  lr_gripper: 0.003
+  weight_decay: 0.0001
+  aux_z_weight: 0.2
+  aux_xy_weight: 0.5
+  eval_every: 10
+  eval_episodes: 16
+
+sweep:
+  cells: [[0, 0], [2, 8], [4, 8], [6, 4]]
+  epochs: 12
+  eval_episodes: 32
+  scope: head
+  seeds: [0]
+  diagnostics: results/theory_vision.json
+
+deploy:
+  control_hz: 50.0
+  max_delta: 0.10
+  max_velocity: 3.5
+  max_tracking_error: 0.35
+  max_motor_temp_c: 70
+  watchdog_timeout_s: 0.5
+  camera: opencv
+  camera_index: 0
+  gripper_open: 0.0
+  gripper_closed: -0.70
+  openarm_config: openarm_cell
+  instruction: reach the red cube
+  log_dir: runs/deploy
+  dry_run: false

@@ -3,8 +3,10 @@
 The package is organised in four layers:
 
 ``lowrank_vla.sim``
-    Dependency-light kinematic simulator (two morphologies), a NumPy rasteriser,
-    a task-space expert and episode generation.
+    Two embodiment backends behind one interface: the dependency-free analytic
+    serial arms (``S6``, legacy ``T7``) and the **OpenArm v2 MuJoCo digital
+    twin** (official ``enactic/openarm_mujoco`` MJCF, OpenArm Cell camera,
+    position/torque control, collision diagnostics).
 ``lowrank_vla.models``
     The frozen reference VLA (tiny ViT + text encoder + fusion), the low-rank
     action projection ``P`` and LoRA injection utilities.
@@ -13,11 +15,14 @@ The package is organised in four layers:
     solver that turns a measured spectrum into a predicted frontier.
 ``lowrank_vla.{pretrain,adapt,evaluate,sweep,analyze}``
     The experiment pipeline, driven by :mod:`lowrank_vla.cli`.
+``lowrank_vla.deploy``
+    Exportable TorchScript bundles, the safety layer, camera/robot backends and
+    the real OpenArm closed-loop runner.
 """
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 CANONICAL_ACTION_DIM = 6
 """Dimension of the embodiment-agnostic action (a 6-D end-effector twist)."""

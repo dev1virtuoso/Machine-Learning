@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lowrank-vla"
-version = "0.1.0"
-description = "Joint theory and system for action-space low-rank linearization and LoRA rank in cross-embodiment VLA adaptation"
+version = "0.2.0"
+description = "Low-rank action linearization and LoRA rank budgets for cross-embodiment VLA transfer, evaluated on the OpenArm v2 MuJoCo digital twin"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -15,14 +15,18 @@ keywords = [
   "cross-embodiment",
   "low-rank adaptation",
   "LoRA",
+  "OpenArm",
+  "MuJoCo",
   "robot-learning",
   "transfer",
+  "sim-to-real",
 ]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Robotics",
 ]
 dependencies = [
   "numpy>=1.24",
@@ -32,11 +36,29 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4", "pytest-cov>=4.1"]
+#: The OpenArm v2 MuJoCo digital twin (official MJCF + MuJoCo bindings).
+openarm = [
+  "mujoco>=3.8.1",
+  "openarm-mujoco>=3.1.0",
+]
+#: Hardware deployment: CAN driver + USB camera capture.
+deploy = [
+  "mujoco>=3.8.1",
+  "openarm-mujoco>=3.1.0",
+  "openarm-driver>=0.5.1",
+  "opencv-python>=4.8",
+]
+#: Intel RealSense camera capture (optional, platform dependent).
+realsense = ["pyrealsense2>=2.54"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.5"]
 hf = ["transformers>=4.40", "peft>=0.10", "accelerate>=0.29"]
 
 [project.scripts]
 lvla = "lowrank_vla.cli:main"
+
+[project.urls]
+Repository = "https://github.com/your-org/lowrank-vla"
+Issues = "https://github.com/your-org/lowrank-vla/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -45,6 +67,10 @@ where = ["src"]
 testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+  "openarm: requires mujoco and openarm-mujoco",
+  "deploy: deployment stack / mock hardware",
+]
 
 [tool.ruff]
 line-length = 100
@@ -52,4 +78,7 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B"]
-ignore = ["E501", "B008"]
+ignore = ["E501", "B008", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]

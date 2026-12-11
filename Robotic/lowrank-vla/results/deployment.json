@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "reached": true,
+  "force_stop": null,
+  "steps": 250,
+  "final_dist": 0.01971105889621293,
+  "min_dist": 0.006844122155409737,
+  "success": true,
+  "safety_adjustments": 230,
+  "safety_reasons": {
+    "joint_limit_clip": 85,
+    "delta_limit": 130,
+    "velocity_limit": 15
+  },
+  "use_target_pose": true,
+  "perception": "color",
+  "missed_detections": 237,
+  "render_backend": "native",
+  "bundle": "runs/openarm_pose/bundle",
+  "instruction": "reach the red cube",
+  "note": "Pose-conditioned bundle: the target pose was supplied by the calibrated colour-blob perception front-end, not an oracle."
+}

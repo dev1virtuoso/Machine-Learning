@@ -36,10 +36,10 @@ def test_error_decreases_with_both_ranks():
     M, Wc = _problem()
     for rp in range(0, 5):
         vals = [approx_error(M, Wc, rp, rl) for rl in range(0, 6)]
-        assert all(b <= a + 1e-9 for a, b in zip(vals, vals[1:]))
+        assert all(b <= a + 1e-9 for a, b in zip(vals, vals[1:], strict=False))
     for rl in range(0, 5):
         vals = [approx_error(M, Wc, rp, rl) for rp in range(0, 6)]
-        assert all(b <= a + 1e-9 for a, b in zip(vals, vals[1:]))
+        assert all(b <= a + 1e-9 for a, b in zip(vals, vals[1:], strict=False))
 
 
 def test_full_rank_projection_makes_lora_irreducible():

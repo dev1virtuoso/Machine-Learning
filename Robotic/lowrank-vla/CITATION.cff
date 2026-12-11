@@ -4,6 +4,7 @@ message: "If you use this code or the theory, please cite it as below."
 type: software
 license: MIT
 year: 2026
+version: "0.2.0"
 authors:
   - name: "LowRank-VLA contributors"
 repository-code: "https://github.com/your-org/lowrank-vla"
@@ -14,6 +15,11 @@ keywords:
   - LoRA
   - robot learning
 abstract: >-
-  Theory and reproducible simulation for studying how a low-rank linear action
-  projection and a LoRA residual split the burden of cross-embodiment
-  adaptation, with closed-form rank-budget and bottleneck bounds.
+  Theory, a real-embodiment evaluation and a deployment path for studying how a
+  low-rank linear action projection and a LoRA residual split the burden of
+  cross-embodiment adaptation. The target embodiment is the OpenArm v2 MuJoCo
+  digital twin (official MJCF, real joint limits/inertias/collisions, official
+  Cell camera); the method is evaluated with the rho bottleneck diagnostic, an
+  analytic projection baseline, a diagnostic-selected rank frontier and a
+  vision-only path, and is exported as a TorchScript bundle executed by a
+  safety-checked OpenArm CAN deployment runner.

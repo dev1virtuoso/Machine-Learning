@@ -23,14 +23,14 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .layers import LoRALinear, LowRankProjection, LowRankResidual, inject_lora
+from .layers import LowRankProjection, LowRankResidual, inject_lora
 
 __all__ = ["ModelConfig", "VLABackbone", "VLAPolicy", "build_policy"]
 
 
 @dataclass
 class ModelConfig:
-    image_size: int = 64
+    image_size: int = 128
     patch_size: int = 8
     d_model: int = 64
     depth: int = 2
@@ -39,11 +39,18 @@ class ModelConfig:
     text_dim: int = 32
     max_text_len: int = 8
     vocab_size: int = 13
+    #: Base proprioceptive width *before* the optional target pose.  The
+    #: backbone appends three target coordinates when ``use_target_pose`` is
+    #: true, so the first linear layer is ``proprio_dim + 3`` wide in that case.
     proprio_dim: int = 30
     use_target_pose: bool = True
     canonical_dim: int = 6
-    joint_dim: int = 6
+    joint_dim: int = 7
     dropout: float = 0.0
+
+    @property
+    def proprio_input_dim(self) -> int:
+        return int(self.proprio_dim) + (3 if self.use_target_pose else 0)
 
 
 class Block(nn.Module):
@@ -96,7 +103,7 @@ class VLABackbone(nn.Module):
         self.text_emb = nn.Embedding(cfg.vocab_size, cfg.text_dim, padding_idx=0)
         self.text_proj = nn.Linear(cfg.text_dim, cfg.d_model)
         self.proprio = nn.Sequential(
-            nn.Linear(cfg.proprio_dim, cfg.d_model),
+            nn.Linear(cfg.proprio_dim + (3 if cfg.use_target_pose else 0), cfg.d_model),
             nn.GELU(),
             nn.Linear(cfg.d_model, cfg.d_model),
         )
@@ -121,7 +128,9 @@ class VLABackbone(nn.Module):
         emb = self.text_emb(tokens) * token_mask.unsqueeze(-1).float()
         denom = token_mask.float().sum(dim=1, keepdim=True).clamp_min(1.0)
         text = self.text_proj(emb.sum(dim=1) / denom)
-        if self.cfg.use_target_pose and target is not None:
+        if self.cfg.use_target_pose:
+            if target is None:
+                raise ValueError("use_target_pose=True but no target pose was supplied")
             proprio = torch.cat([proprio, target], dim=-1)
         prop = self.proprio(proprio)
 
@@ -184,8 +193,19 @@ class VLAPolicy(nn.Module):
         return {"a": a, "g": g, "z": z, "phi": phi, "xy": xy}
 
     # ------------------------------------------------------------- utilities
-    def freezeweights(self, train_gripper: bool = True, train_projection: bool = True) -> None:
-        """Freeze the pretrained trunk; keep projection / LoRA / gripper trainable."""
+    def freezeweights(
+        self,
+        train_gripper: bool = True,
+        train_projection: bool = True,
+        train_trunk: bool = False,
+    ) -> None:
+        """Freeze the pretrained trunk; keep projection / LoRA / gripper trainable.
+
+        ``train_trunk=True`` is the *visual-domain* ablation: it unfreezes the
+        whole vision-language trunk, which is deliberately outside the linear
+        rank-budget theorem.  It answers the question "is a failure caused by
+        the low-rank action interface or by the visual domain gap?".
+        """
         for p in self.parameters():
             p.requires_grad_(False)
         for p in self.projection.parameters():
@@ -194,6 +214,11 @@ class VLAPolicy(nn.Module):
             p.requires_grad_(True)
         for name, p in self.backbone.named_parameters():
             if "lora_A" in name or "lora_B" in name:
+                p.requires_grad_(True)
+        if train_trunk:
+            for p in self.backbone.parameters():
+                p.requires_grad_(True)
+            for p in self.canonical.parameters():
                 p.requires_grad_(True)
         if train_gripper:
             for p in self.gripper.parameters():

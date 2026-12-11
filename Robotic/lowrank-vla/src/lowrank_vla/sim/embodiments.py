@@ -15,7 +15,7 @@ import numpy as np
 
 from .kinematics import SerialArm
 
-__all__ = ["make_arm", "S6", "T7", "EMBODIMENTS", "DOWN_ROTATION"]
+__all__ = ["make_arm", "S6", "T7", "EMBODIMENTS", "DOWN_ROTATION", "OPENARM_NAMES"]
 
 #: The canonical goal orientation: tool +z pointing at world -z (straight down).
 DOWN_ROTATION = np.array(
@@ -80,10 +80,32 @@ T7 = _make(
 
 EMBODIMENTS: dict[str, SerialArm] = {"S6": S6, "T7": T7}
 
+#: Names that select the MuJoCo OpenArm v2 digital twin.  ``OPENARM`` is the
+#: right arm; ``OPENARM_LEFT`` / ``OPENARM_RIGHT`` select a side explicitly.
+OPENARM_NAMES = ("OPENARM", "OPENARM_RIGHT", "OPENARM_LEFT")
 
-def make_arm(name: str) -> SerialArm:
-    """Look up an embodiment by name."""
+
+def make_arm(name: str, openarm_cfg=None):
+    """Look up an embodiment by name.
+
+    The analytic arms (``S6``, ``T7``) return a :class:`SerialArm`.  Names in
+    :data:`OPENARM_NAMES` return an :class:`~lowrank_vla.sim.openarm.OpenArmModel`
+    loaded from the official MuJoCo description files (optional dependency).
+    """
     key = name.upper()
+    if key in OPENARM_NAMES:
+        from dataclasses import replace
+
+        from ..config import OpenArmCfg
+        from .openarm import OpenArmModel
+
+        cfg = openarm_cfg or OpenArmCfg()
+        side = "left" if "LEFT" in key else "right"
+        cfg = replace(cfg, arm_side=side)
+        return OpenArmModel(cfg)
     if key not in EMBODIMENTS:
-        raise KeyError(f"unknown embodiment {name!r}; expected one of {sorted(EMBODIMENTS)}")
+        raise KeyError(
+            f"unknown embodiment {name!r}; expected one of "
+            f"{sorted(EMBODIMENTS) + list(OPENARM_NAMES)}"
+        )
     return EMBODIMENTS[key]

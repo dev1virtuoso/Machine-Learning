@@ -288,6 +288,8 @@ version of the paper's thesis.
 | P3 | A strictly positive LoRA rank is required even at $r_p=r_p^{\max}$ (positive floor) | `fig_min_lora.png`, `theory.json: floor` |
 | P4 | The minimal $r_l$ decreases with $r_p$ and saturates at $r_p=m$ | `fig_min_lora.png` |
 | P5 | At fixed rank, more target demonstrations reduce the error as $n^{-1/2}$ | not run by default; `--set data.n_target=...` reproduces it |
+| P6 | The measured `rho` on the real OpenArm description is in the same regime as on the analytic source arm | `results/theory_compare.json`, `fig_compare.png` |
+| P7 | Replacing the analytic Jacobian with the OpenArm MuJoCo Jacobian does not break the closed-loop analytic projection | `results/baseline.json` |
 
 **What would falsify the thesis.** If success were already maximal at
 $(r_p=6,r_l=0)$ — i.e. if the analytic projection alone solved the transfer —
@@ -317,3 +319,38 @@ raw numbers, not hand-written.
    empirically (`fig_theory_scatter.png`), not assumed.
 5. **Frozen trunk.** The theory is about adaptation *given* a frozen feature
    map. It says nothing about how much a different pretraining would help.
+
+---
+
+## 8. The bottleneck diagnostic `rho` on a real embodiment
+
+Theorems 3 and 4 are stated in terms of a single scalar that is measurable
+before any adaptation:
+
+$$
+\boxed{\;\rho \;=\; \frac{\|M(I-Q)\|_F^2}{\|M\|_F^2}\;\in[0,1]\;}
+$$
+
+$\rho$ is the fraction of the ideal target map that lives **outside**
+$\operatorname{row}(W_c)$ and is therefore invisible to *every* projection
+$P$, of any rank. It is the quantity that decides which experiment is worth
+running:
+
+* $\rho\approx 0$: the projection can absorb the embodiment gap; the frontier
+  is about parameter efficiency and small $r_l$ is expected to suffice;
+* $\rho$ large: the canonical action is the bottleneck; the frontier is dominated
+  by the irreducible LoRA floor, so large-$r_l$ cells are the informative ones;
+* the predicted RMSE floor at $r_p\to\infty$ is
+  $\sqrt{\sum_{i>r_l}\sigma_i(M(I-Q))^2 / n}$, which can be compared directly
+  with measured action RMSE.
+
+The OpenArm experiment instantiates $M$ from the frozen trunk's features on the
+**OpenArm v2 MuJoCo digital twin** (real joint limits, inertias, collision
+geometry, actuator force limits, official Cell camera) and compares $\rho$ with
+the one measured on the analytic source arm. This is the test of whether the
+original "the 6-D canonical action cannot carry the map" finding is a property
+of the embodiment or an artifact of idealised kinematics. The values are written
+to `results/theory.json` (`rho`, `spectrum`, `floor`) and
+`results/theory_compare.json`; the decision rule that maps $\rho$ to a grid is
+implemented in `lowrank_vla.analyze.recommend_cells` and reported in
+`results/REPORT.md`.

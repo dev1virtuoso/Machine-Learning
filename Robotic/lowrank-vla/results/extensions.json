@@ -1,0 +1,34 @@
+{
+  "pose_block": {
+    "best_success": 0.0625,
+    "best_reach": 0.0625,
+    "dist_mean": 0.11675881711309391,
+    "zero_shot_success": 0.0,
+    "val_rmse": 0.04241707730872633,
+    "params_trainable": 25287,
+    "epoch": 9,
+    "scope": "head+blocks"
+  },
+  "pose_full": {
+    "best_success": 0.875,
+    "best_reach": 0.875,
+    "dist_mean": 0.012455687051726047,
+    "zero_shot_success": 0.0,
+    "val_rmse": 0.02002759995756138,
+    "params_trainable": 206445,
+    "epoch": 39,
+    "scope": "full"
+  },
+  "vision_full": {
+    "best_success": 0.041666666666666664,
+    "best_reach": 0.041666666666666664,
+    "dist_mean": 0.22451469926331816,
+    "zero_shot_success": 0.0,
+    "val_rmse": 0.04755865820480012,
+    "params_trainable": 206253,
+    "epoch": 39,
+    "scope": "full"
+  },
+  "vision_pretrain_source_success": 0.041666666666666664,
+  "note": "block/full/full-vision are practical extensions outside the frozen-trunk rank-budget theorem"
+}

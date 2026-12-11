@@ -1,4 +1,6 @@
 # Tiny configuration for CI: a few seconds per stage, no scientific value.
+# Uses the analytic S6 -> T7 path so unit CI does not require MuJoCo; the
+# OpenArm backend has its own integration test (tests/test_openarm.py).
 seed: 0
 device: cpu
 output_dir: runs
@@ -6,12 +8,23 @@ output_dir: runs
 sim:
   horizon: 40
   init_jitter: 0.20
+  noise: 0.0
   dq_max: 0.06
   kp: 0.6
   kw: 0.5
+  grip_dist: 0.055
+  success_tol: 0.02
+  converge_tol: 0.005
+
+openarm:
+  image_size: 64
+  render_size: 128
+  render: numpy
 
 data:
   dir: data
+  source_arm: S6
+  target_arm: T7
   n_goals_train: 24
   n_goals_eval: 12
   n_source: 16
@@ -19,6 +32,9 @@ data:
   eval_episodes: 4
   seed_goal_train: 0
   seed_goal_eval: 1000
+  seed_source: 1
+  seed_target: 2
+  seed_eval: 3
 
 model:
   image_size: 64
@@ -26,6 +42,7 @@ model:
   d_model: 32
   depth: 1
   n_heads: 2
+  use_target_pose: true
   lora_scope: head
 
 pretrain:
@@ -46,8 +63,10 @@ adapt:
   eval_episodes: 2
 
 sweep:
+  cells: [[0, 0], [6, 4]]
   rp: [0, 6]
   rl: [0, 4]
   epochs: 1
   eval_episodes: 2
   scope: head
+  seeds: [0]

@@ -1,70 +1,81 @@
-# Experimental report
+# Experimental report (generated)
 
-> Generated summary of the artifacts in this snapshot. Regenerate the full
-> frontier with `make sweep && make analyze`; the tables below are filled from
-> `runs/sweep/sweep.csv` when available and from the completed single-cell runs
-> otherwise.
+Source embodiment: **S6** &rarr; target embodiment: **OPENARM**. Target demonstrations: **240 episodes**. Frozen-trunk frontier best: **0.031** at `(r_p, r_l) = (0, 0)`; best zero-shot projection: **0.000**. Bottleneck ratio `rho = 0.962`. Best practical adaptation (outside the frozen-trunk theorem): **0.875** (`pose_full`). 
 
-## Configuration
+## Frontier (success rate)
 
-| Item | Value |
-|---|---|
-| Source → target | `S6` (6-DoF) → `T7` (7-DoF redundant) |
-| Source demonstrations | 700 episodes (truncated at convergence), 14 epochs |
-| Target demonstrations | 240 episodes |
-| Reference model | 2-block ViT, d=64, 6-D canonical twist head, ~200k parameters |
-| Adaptation | frozen trunk + `W_c`; `P` (rank `r_p`) + block LoRA (rank `r_l`) |
-| Evaluation | 16–48 held-out goals, 40 steps, deterministic |
-| Success | final EE distance < 2 cm **and** gripper closed |
-
-## Baselines
-
-| Policy | Success | Reach | Notes |
+| $r_p$ \ $r_l$ | 0 | 4 | 8 |
 |---|---|---|---|
-| Oracle expert | **1.00** | 1.00 | upper bound, no learning |
-| Analytic `J†(q_home) · z_expert` | **1.00** | 1.00 | rank-6 projection, state-aware command |
-| Source policy on `S6` | **0.71** | 0.71 | 48 goals, held-out |
-| Zero-shot learned projection on `T7` | 0.00 | 0.00 | `P` only, no target training |
-| `(r_p, r_l) = (2, 8)`, 16 epochs | 0.19 | 0.19 | block LoRA, 16 goals |
+| **0** | 0.03 | - | - |
+| **2** | - | - | 0.03 |
+| **4** | - | - | 0.03 |
+| **6** | - | 0.00 | - |
 
-## Theory instantiation (`results/theory.json`)
+## Minimal LoRA rank per projection rank
 
-| quantity | value |
-|---|---|
-| samples | 2 791 |
-| `dim_feature / dim_canonical / dim_action` | 65 / 6 / 7 |
-| `σ(N)` | 5.15, 3.29, 2.06, 0.91, 0.43, 0.24 |
-| `σ(M(I−Q))` | 2.00, 1.45, 1.31, 1.00, 0.68, 0.51, 0.36 |
-| `rank(M)` @99 % | 7 |
-| `rank(N)` @99 % | 4 |
-| `rank(M(I−Q))` @99 % | 7 |
-| energy outside `row(W_c)` | **98.2 %** |
-| predicted RMSE floor, `r_l = 0` | 0.031 |
+| $r_p$ | measured @0.80 | measured @0.90 | within 5 pts of best | theory @ calibrated RMSE |
+|---|---|---|---|---|
+| 0 | None | None | 0 | 0 |
+| 2 | None | None | 8 | 0 |
+| 4 | None | None | 8 | 0 |
+| 6 | None | None | 4 | 0 |
 
-![spectra](fig_spectra.png)
+## Theory vs measurement
 
-![predicted surface](fig_theory_surface.png)
+- log-log correlation between predicted and measured action RMSE: **nan**
+- estimated rank at 99% energy: `rank(M) = 7`, `rank(N) = 5`, `rank(M(I-Q)) = 7`
+- energy outside the canonical row space (projection-irreducible): **96.2%** (`rho`)
+- linear ideal-map held-out fit: **R^2 = 0.668**
+- predicted LoRA floor (RMSE at $r_p\to\infty$): $r_l$=0: 0.0410, $r_l$=1: 0.0331, $r_l$=2: 0.0234, $r_l$=4: 0.0127, $r_l$=8: 0.0000, $r_l$=16: 0.0000
 
-**Reading.** The canonical operator `N` is genuinely low-rank (4 of 6), so the
-*projection-representable* part of the embodiment gap is small. But it is also
-only 1.8 % of the ideal map's energy: the state-dependent residual dominates.
-The theory therefore predicts that `P` alone cannot transfer and that LoRA must
-carry almost everything — which is what the zero-shot and adaptation numbers
-show.
+## Analytic projection baseline (zero learning)
 
-## Status
+| embodiment | rank | success | reach | terminal error (m) | limit hits | collisions | saturation |
+|---|---|---|---|---|---|---|---|
+| OPENARM_RIGHT_oracle | - | 0.91 | 0.91 | 0.0061 | 0.00 | 0.00 | 0.00 |
+| OPENARM_RIGHT_rank6 | 6 | 0.69 | 0.69 | 0.0106 | 0.33 | 0.02 | 0.34 |
+| OPENARM_RIGHT_rank7 | 7 | 0.69 | 0.69 | 0.0106 | 0.33 | 0.02 | 0.34 |
+| S6_oracle | - | 1.00 | 1.00 | 0.0005 | 0.00 | 0.00 | 0.00 |
+| S6_rank6 | 6 | 0.62 | 0.62 | 0.0145 | 0.00 | 0.00 | 0.00 |
+| S6_rank6_lowgain_controller | 6 | 1.00 | 1.00 | 0.0000 | 0.00 | 0.00 | 0.00 |
 
-- Theory instantiation: complete.
-- Source pre-training and evaluation: complete.
-- Analytic zero-shot check: complete.
-- `(r_p, r_l)` frontier: one completed cell in this snapshot; the sweep is
-  resumable (`make sweep`) and each cell is independent.
+## Practical adaptation beyond the frozen-trunk theorem
 
-## Reproduce
+These runs are **not** tests of the rank-budget theorem: block LoRA and full fine-tuning change the feature map `phi`. They answer the engineering question: how much capacity does the OpenArm twin actually need?
 
-```bash
-make test                      # 26 tests, ~40 s
-make pretrain                  # source VLA
-make sweep                     # frontier (resumable)
-make analyze                   # regenerate this file + figures
-```
+| run | scope | params trained | success | terminal error (m) | held-out action RMSE |
+|---|---|---|---|---|---|
+| pose_block | head+blocks | 25287 | 0.062 | 0.1168 | 0.0424 |
+| pose_full | full | 206445 | 0.875 | 0.0125 | 0.0200 |
+| vision_full | full | 206253 | 0.042 | 0.2245 | 0.0476 |
+
+## Vision-only vs privileged target pose
+
+- `vision_head_only`: best success **0.03**, zero-shot **0.00**, final dist **0.148 m**
+- `vision_full_trunk`: best success **0.04**, zero-shot **0.00**, final dist **0.225 m**
+
+## Deployment self-test (no hardware)
+
+- bundle: `runs/openarm_pose/bundle`, pose input: `color` perception
+- loop ok: **True**, reached: **True**, final distance 0.0197 m, steps 250, force stop None
+The self-test uses a mock arm and the OpenArm MuJoCo renderer; it validates bundle loading, TorchScript inference, calibrated perception, the safety layer and the robot interface. Policy-level success is measured in the frontier above.
+
+## Grid recommendation from `rho`
+
+`rho = 0.962` &rarr; cells [[0, 0], [2, 8], [4, 8], [6, 4]]
+
+## Figures
+
+![fig_frontier](fig_frontier.png)
+
+![fig_rank_budget](fig_rank_budget.png)
+
+![fig_min_lora](fig_min_lora.png)
+
+![fig_theory_scatter](fig_theory_scatter.png)
+
+![fig_spectra](fig_spectra.png)
+
+![fig_pareto](fig_pareto.png)
+
+![fig_compare](fig_compare.png)

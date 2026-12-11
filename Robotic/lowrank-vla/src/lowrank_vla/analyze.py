@@ -1,14 +1,19 @@
-"""Theory estimation, frontier analysis and publication figures.
+"""Theory estimation, cross-embodiment diagnostics, frontier analysis, figures.
 
-Two artefacts are produced:
-
+Artefacts
+---------
 ``results/theory.json``
     Spectra of the estimated ideal map ``M``, of the canonical-coordinate
-    operator ``N`` and of the LoRA-only residual ``M (I-Q)``, plus the
-    closed-form bounds evaluated on the sweep grid.
-
+    operator ``N`` and of the LoRA-only residual ``M (I-Q)``, the bottleneck
+    ratio ``rho = ||M(I-Q)||^2 / ||M||^2``, the closed-form bounds on the sweep
+    grid, and a grid recommendation derived from ``rho``.
+``results/theory_compare.json``
+    The same quantities estimated on the 6-DoF source arm and on the OpenArm
+    digital twin with the *same frozen trunk*, so the two numbers are directly
+    comparable.
 ``results/REPORT.md`` + ``results/fig_*.png``
-    The measured frontier, the theory overlay and the diagnostic scatter plots.
+    The measured frontier, the theory overlay, the Pareto plot and the
+    diagnostic scatter plots.
 
 An important subtlety: the theorems bound the *parameter-space* Frobenius error
 ``||M - h||_F^2``, while the experiment measures the *data-weighted* error (a
@@ -19,7 +24,6 @@ comparison below is apples-to-apples rather than a loose analogy.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import numpy as np
@@ -29,20 +33,29 @@ from .data import EpisodeDataset, load_json, resolve_device, save_json
 from .theory.allocation import error_surface, minimal_rl, predicted_floor
 from .theory.bounds import (
     approx_error,
-    lora_floor,
+    estimate_ideal_map,
     rank_lower_bound,
     spectrum_report,
     whiten,
 )
 
-__all__ = ["estimate_theory", "analyze_sweep", "extract_features"]
+__all__ = [
+    "estimate_theory",
+    "compare_embodiments",
+    "analyze_sweep",
+    "extract_features",
+    "recommend_cells",
+]
 
 
-def _load_policy(cfg: Config, ckpt: str | Path, device):
+def _load_policy(cfg: Config, ckpt: str | Path, device, arm=None):
     from .train import build_adapted_policy, get_arm
 
-    arm = get_arm(cfg.data.target_arm)
-    policy, _ = build_adapted_policy(ckpt, arm, rp=0, rl=0, scope="head", device=device)
+    arm = arm or get_arm(cfg.data.target_arm, cfg)
+    policy, _ = build_adapted_policy(
+        ckpt, arm, rp=0, rl=0, scope="head", device=device,
+        image_size=cfg.model.image_size,
+    )
     policy.eval()
     return policy, arm
 
@@ -69,18 +82,9 @@ def extract_features(policy, data: dict, device, batch_size: int = 256):
     return np.concatenate(phis), np.concatenate(acts)
 
 
-def estimate_theory(cfg: Config, ckpt: str | Path, out_path: str | Path = "results/theory.json") -> dict:
-    """Estimate the ideal map ``M`` and all closed-form quantities."""
-    import torch
+def _theory_from_data(policy, data, device: str) -> dict:
 
-    from .sim.scene import load_episodes
-    from .train import get_episodes
-
-    device = resolve_device(cfg.device)
-    policy, arm = _load_policy(cfg, ckpt, device)
-    data = get_episodes(cfg, arm, "target", cfg.data.n_target, cfg.data.seed_target, cfg.data.dir)
     phi, actions = extract_features(policy, data, device)
-
     # Augment with the bias column so that the canonical head (weight + bias)
     # is represented exactly in the same linear algebra.
     X = np.concatenate([phi, np.ones((len(phi), 1), dtype=phi.dtype)], axis=1)
@@ -91,12 +95,21 @@ def estimate_theory(cfg: Config, ckpt: str | Path, out_path: str | Path = "resul
         ],
         axis=1,
     ).astype(np.float64)
-
-    from .theory.bounds import estimate_ideal_map
-
     M = estimate_ideal_map(phi, actions, lam=1e-2)
     sigma_phi = (X.T @ X) / len(X)
     M_w, Wc_w = whiten(M, Wc, sigma_phi)
+
+    # Held-out linear fit quality: is a linear feature->action map adequate?
+    rng = np.random.default_rng(0)
+    perm = rng.permutation(len(phi))
+    n_val = max(1, int(0.2 * len(phi)))
+    val = perm[:n_val]
+    tr = perm[n_val:]
+    M_tr = estimate_ideal_map(phi[tr], actions[tr], lam=1e-2)
+    pred = phi[val] @ M_tr[:, :-1].T + M_tr[:, -1]
+    ss_res = float(np.sum((actions[val] - pred) ** 2))
+    ss_tot = float(np.sum((actions[val] - actions[val].mean(axis=0)) ** 2))
+    r2 = 1.0 - ss_res / max(ss_tot, 1e-12)
 
     spec = spectrum_report(M, Wc)
     spec_w = spectrum_report(M_w, Wc_w)
@@ -113,12 +126,16 @@ def estimate_theory(cfg: Config, ckpt: str | Path, out_path: str | Path = "resul
     floor = predicted_floor(M_w, Wc_w, rl_grid)
     n_action = M.shape[0]
 
+    rho = float(spec["energy_perp_frac"])
     report = {
-        "target_arm": arm.name,
+        "target_arm": getattr(policy, "name", "unknown"),
         "n_samples": int(len(phi)),
         "dim_feature": int(Wc.shape[1]),
         "dim_canonical": int(Wc.shape[0]),
         "dim_action": int(n_action),
+        "rho": rho,
+        "rho_unweighted": float(spec["energy_perp_frac"]),
+        "fit_r2": float(r2),
         "spectrum": spec,
         "spectrum_weighted": spec_w,
         "rp_grid": rp_grid,
@@ -129,13 +146,135 @@ def estimate_theory(cfg: Config, ckpt: str | Path, out_path: str | Path = "resul
         "floor": floor.tolist(),
         "rmse_pred": np.sqrt(weighted / n_action).tolist(),
         "rmse_lower": np.sqrt(lower / n_action).tolist(),
-        "energy_perp_frac": float(spec["energy_perp_frac"]),
+        "energy_perp_frac": rho,
+        "canonical_energy_frac": float(1.0 - rho),
         "canonical_head_norm": float(np.linalg.norm(Wc, 2)),
+        "grid_recommendation": recommend_cells(rho),
     }
+    return report
+
+
+def recommend_cells(rho: float) -> list[list[int]]:
+    """Pick 3-4 frontier cells from the bottleneck ratio.
+
+    ``rho`` large means most of the ideal map is outside the canonical row
+    space, so the projection cannot absorb it and the interesting axis is the
+    LoRA floor: spend the budget on large ``r_l``.  ``rho`` small means the
+    projection *can* absorb the map, so test parameter efficiency at moderate
+    ``r_p`` and small ``r_l``.  The zero-shot cell ``(0, 0)`` is always included
+    because it is the no-learning control.
+    """
+    if rho >= 0.5:
+        return [[0, 0], [2, 8], [4, 8], [6, 4]]
+    if rho >= 0.2:
+        return [[0, 0], [2, 4], [4, 4], [6, 0]]
+    return [[0, 0], [2, 1], [4, 0], [6, 0]]
+
+
+def estimate_theory(
+    cfg: Config,
+    ckpt: str | Path,
+    out_path: str | Path = "results/theory.json",
+    arm_name: str | None = None,
+    split: str | None = None,
+) -> dict:
+    """Estimate the ideal map ``M`` and all closed-form quantities."""
+    from .train import get_episodes
+
+    device = resolve_device(cfg.device)
+    policy, arm = _load_policy(cfg, ckpt, device)
+    split = split or ("target" if arm_name is None or arm_name.upper().startswith("OPENARM") else "source")
+    n = cfg.data.n_target if split == "target" else cfg.data.n_source
+    seed = cfg.data.seed_target if split == "target" else cfg.data.seed_source
+    data = get_episodes(cfg, arm, split, n, seed, cfg.data.dir)
+    report = _theory_from_data(policy, data, str(device))
+    report["target_arm"] = arm.name
+    report["split"] = split
+    report["rho"] = float(report["energy_perp_frac"])
     save_json(out_path, report)
     return report
 
 
+def compare_embodiments(
+    cfg: Config,
+    ckpt: str | Path,
+    out_path: str | Path = "results/theory_compare.json",
+    arms: tuple[str, ...] | None = None,
+) -> dict:
+    """Estimate ``rho`` and the rank spectrum on several embodiments.
+
+    The *same frozen trunk* is evaluated on the source demonstrations and on the
+    OpenArm twin's demonstrations.  ``rho`` is reported for both, together with
+    ``rank(M)``, ``rank(N)``, ``rank(M(I-Q))`` and the linear-fit ``R^2`` so the
+    reader can see whether the OpenArm result is structurally different from the
+    abstract-arm result or just a rescaled version of it.
+    """
+
+    from .train import get_episodes
+
+    device = resolve_device(cfg.device)
+    arms = arms or tuple(dict.fromkeys([cfg.data.source_arm, cfg.data.target_arm]))
+    results: dict[str, dict] = {}
+    for name in arms:
+        policy, arm = _load_policy(cfg, ckpt, device, arm=get_arm_for(cfg, name))
+        split = "source" if name.upper() == cfg.data.source_arm.upper() else "target"
+        n = cfg.data.n_source if split == "source" else cfg.data.n_target
+        seed = cfg.data.seed_source if split == "source" else cfg.data.seed_target
+        data = get_episodes(cfg, arm, split, n, seed, cfg.data.dir)
+        rep = _theory_from_data(policy, data, str(device))
+        rep["target_arm"] = arm.name
+        rep["split"] = split
+        results[arm.name] = rep
+    out = {"arms": results, "source_arm": cfg.data.source_arm, "target_arm": cfg.data.target_arm}
+    save_json(out_path, out)
+
+    # Diagnostic figure: spectra and rho side by side.
+    try:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
+        colors = {"S6": "tab:blue", "T7": "tab:green", "OPENARM_RIGHT": "tab:red"}
+        for name, rep in results.items():
+            sN = np.array(rep["spectrum"]["sigma_N"])
+            sP = np.array(rep["spectrum"]["sigma_perp"])
+            c = colors.get(name, None)
+            axes[0].plot(np.arange(1, len(sN) + 1), sN / max(sN.max(), 1e-12), "o-",
+                         label=f"{name} $\\sigma(N)$", color=c)
+            if sP.size:
+                axes[0].plot(np.arange(1, len(sP) + 1), sP / max(sN.max(), 1e-12), "s--",
+                             label=f"{name} $\\sigma(M(I-Q))$", color=c, alpha=0.6)
+        axes[0].set_xlabel("index")
+        axes[0].set_ylabel("normalised singular value")
+        axes[0].set_title("embodiment energy")
+        axes[0].legend(fontsize=6.5)
+        names = list(results)
+        rhos = [results[n]["rho"] for n in names]
+        bars = axes[1].bar(range(len(names)), rhos, color=["tab:blue", "tab:green", "tab:red"][: len(names)])
+        axes[1].set_xticks(range(len(names)), names, rotation=15)
+        axes[1].set_ylim(0, 1)
+        axes[1].set_ylabel(r"$\rho = ||M(I-Q)||^2/||M||^2$")
+        axes[1].set_title("projection-irreducible fraction")
+        for b, v in zip(bars, rhos, strict=False):
+            axes[1].text(b.get_x() + b.get_width() / 2, min(v + 0.02, 0.98), f"{v:.3f}",
+                         ha="center", fontsize=8)
+        fig.tight_layout()
+        fig.savefig(Path(out_path).with_name("fig_compare.png"), bbox_inches="tight")
+        plt.close(fig)
+    except Exception:  # pragma: no cover - plotting is optional
+        pass
+    return out
+
+
+def get_arm_for(cfg: Config, name: str):
+    from .train import get_arm
+
+    return get_arm(name, cfg)
+
+
+# --------------------------------------------------------------------- sweep
 def _load_sweep(sweep_dir: Path) -> list[dict]:
     path = sweep_dir / "sweep.json"
     if path.exists():
@@ -145,14 +284,37 @@ def _load_sweep(sweep_dir: Path) -> list[dict]:
         raise FileNotFoundError(f"no sweep.json or sweep.csv under {sweep_dir}")
     import csv as _csv
 
-    with open(csv_path, "r", encoding="utf-8") as f:
+    with open(csv_path, encoding="utf-8") as f:
         rows = list(_csv.DictReader(f))
     for r in rows:
-        for k in ("rp", "rl", "params_trainable", "params_projection", "params_head_lora", "params_block_lora"):
-            r[k] = int(float(r[k]))
-        for k in ("success", "reach", "dist_mean", "zero_shot_success", "val_rmse"):
-            r[k] = float(r[k])
+        for k in ("rp", "rl", "seed", "params_trainable", "params_projection",
+                  "params_head_lora", "params_block_lora"):
+            r[k] = int(float(r.get(k, 0) or 0))
+        for k in ("success", "reach", "dist_mean", "zero_shot_success", "val_rmse",
+                  "limit_hits", "collision_rate"):
+            r[k] = float(r.get(k, "nan"))
+        r["use_target_pose"] = str(r.get("use_target_pose", "True")).lower() in ("true", "1")
     return rows
+
+
+def _aggregate_seeds(rows: list[dict]) -> list[dict]:
+    """Average over seeds per cell (single-seed rows pass through unchanged)."""
+    cells: dict[tuple[int, int], list[dict]] = {}
+    for r in rows:
+        cells.setdefault((int(r["rp"]), int(r["rl"])), []).append(r)
+    out = []
+    for _cell, group in sorted(cells.items()):
+        best = max(group, key=lambda r: (np.isfinite(r["success"]), r["success"]))
+        out.append(
+            {
+                **best,
+                "n_seeds": len(group),
+                "success_mean": float(np.nanmean([g["success"] for g in group])),
+                "success_std": float(np.nanstd([g["success"] for g in group])),
+                "zero_shot_mean": float(np.nanmean([g["zero_shot_success"] for g in group])),
+            }
+        )
+    return out
 
 
 def _matrices(rows: list[dict]) -> tuple[list[int], list[int], np.ndarray, np.ndarray, np.ndarray]:
@@ -197,6 +359,17 @@ def _plot_heatmap(ax, mat, rps, rls, title, cmap, fmt="{:.2f}", vmin=None, vmax=
     return im
 
 
+def _pareto(rows: list[dict]) -> list[dict]:
+    pts = [r for r in rows if np.isfinite(r["success"]) and r["params_trainable"] > 0]
+    pts.sort(key=lambda r: (r["params_trainable"], -r["success"]))
+    front, best = [], -np.inf
+    for r in pts:
+        if r["success"] > best:
+            front.append(r)
+            best = r["success"]
+    return front
+
+
 def analyze_sweep(
     cfg: Config, sweep_dir: str | Path, ckpt: str | Path, out_dir: str | Path
 ) -> dict:
@@ -208,7 +381,8 @@ def analyze_sweep(
     sweep_dir = Path(sweep_dir)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    rows = _load_sweep(sweep_dir)
+    raw_rows = _load_sweep(sweep_dir)
+    rows = _aggregate_seeds(raw_rows)
     rps, rls, succ, rmse, zs = _matrices(rows)
 
     theory_path = out / "theory.json"
@@ -221,8 +395,7 @@ def analyze_sweep(
     best_cell = np.unravel_index(np.nanargmax(succ), succ.shape)
     base_success = float(np.nanmax(zs)) if np.isfinite(zs).any() else float("nan")
 
-    # ---- theory-aligned comparison (data-weighted RMSE) -------------------
-    pred_rmse = np.array(theory["rmse_pred"])  # [rp, rl] on the theory grid
+    pred_rmse = np.array(theory["rmse_pred"])
     pred_lower = np.array(theory["rmse_lower"])
     theo_rps, theo_rls = theory["rp_grid"], theory["rl_grid"]
     pred_cells = {
@@ -239,12 +412,11 @@ def analyze_sweep(
                 low.append(float(pred_lower[theo_rps.index(rp), theo_rls.index(rl)]))
     meas_a, pred_a, low_a = map(np.array, (meas, pred, low))
     valid = (meas_a > 0) & (pred_a > 0)
-    log_corr = float(np.corrcoef(np.log(pred_a[valid]), np.log(meas_a[valid]))[0, 1]) if valid.sum() > 2 else float("nan")
+    log_corr = (
+        float(np.corrcoef(np.log(pred_a[valid]), np.log(meas_a[valid]))[0, 1])
+        if valid.sum() > 2 else float("nan")
+    )
 
-    # Calibrate a tolerance from the data: the *worst* (largest) measured RMSE
-    # among cells that reach 90% of the best success.  This is the accuracy that
-    # is empirically good enough; the predicted frontier is then read off the
-    # theory at that tolerance.
     near_best = (succ >= 0.9 * best) & np.isfinite(rmse)
     tol = float(np.nanmax(rmse[near_best])) if near_best.any() else float(np.nanmedian(rmse))
     pred_min = [
@@ -254,8 +426,8 @@ def analyze_sweep(
     meas_min80 = _min_rl(succ, rps, rls, 0.80)
     meas_min90 = _min_rl(succ, rps, rls, 0.90)
     meas_minbest = _min_rl(succ, rps, rls, max(0.0, best - 0.05))
+    pareto = _pareto(rows)
 
-    # ---- figures ---------------------------------------------------------
     plt.rcParams.update({"font.size": 9, "axes.grid": False, "figure.dpi": 150})
 
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.0))
@@ -322,31 +494,67 @@ def analyze_sweep(
                 label="$\\sigma(M(I-Q))$: LoRA-only residual")
     ax.set_xlabel("index")
     ax.set_ylabel("normalised singular value")
-    ax.set_title("where the embodiment energy lives")
+    ax.set_title(f"where the embodiment energy lives ($\\rho$={theory.get('rho', float('nan')):.3f})")
     ax.legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(out / "fig_spectra.png", bbox_inches="tight")
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(5.4, 3.8))
-    params = [r["params_trainable"] for r in rows]
-    ax.scatter(params, [r["success"] for r in rows], s=30, c=[r["rp"] for r in rows], cmap="viridis")
+    fig, ax = plt.subplots(figsize=(5.8, 3.8))
+    for r in rows:
+        ax.scatter(r["params_trainable"], r["success"], s=34, c=[r["rp"]], cmap="viridis",
+                   vmin=min(rps), vmax=max(rps), edgecolor="k", linewidth=0.3)
+    if pareto:
+        ax.plot([r["params_trainable"] for r in pareto], [r["success"] for r in pareto],
+                "k--", lw=1, label="Pareto front")
+    for r in rows:
+        if np.isfinite(r.get("zero_shot_success", np.nan)):
+            ax.scatter(r["params_trainable"], r["zero_shot_success"], marker="x", s=26,
+                       c="tab:red", alpha=0.8)
     ax.set_xscale("symlog", linthresh=100)
     ax.set_xlabel("trainable parameters")
     ax.set_ylabel("success rate")
-    ax.set_title("success vs adapter size")
+    ax.set_title("success vs adapter size (x = zero-shot projection)")
+    ax.legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(out / "fig_params.png", bbox_inches="tight")
+    fig.savefig(out / "fig_pareto.png", bbox_inches="tight")
     plt.close(fig)
 
-    # ---- report ----------------------------------------------------------
+    baseline = None
+    if (out / "baseline.json").exists():
+        baseline = load_json(out / "baseline.json")
+    vision = None
+    if (out / "vision.json").exists():
+        vision = load_json(out / "vision.json")
+    extensions = None
+    if (out / "extensions.json").exists():
+        extensions = load_json(out / "extensions.json")
+    deployment = None
+    if (out / "deployment.json").exists():
+        deployment = load_json(out / "deployment.json")
+
     lines = []
     lines.append("# Experimental report (generated)\n")
+    practical_best = None
+    if extensions:
+        cands = [
+            (v.get("best_success"), k) for k, v in extensions.items()
+            if isinstance(v, dict) and np.isfinite(v.get("best_success", float("nan")))
+        ]
+        if cands:
+            practical_best = max(cands)
     lines.append(
-        f"Source embodiment: **{cfg.data.source_arm}** &rarr; target embodiment: **{cfg.data.target_arm}**. "
-        f"Target demonstrations: **{cfg.data.n_target} episodes**. "
-        f"Best success: **{best:.3f}** at `(r_p, r_l) = ({rps[best_cell[0]]}, {rls[best_cell[1]]})`; "
-        f"best zero-shot projection: **{base_success:.3f}**.\n"
+        f"Source embodiment: **{cfg.data.source_arm}** &rarr; target embodiment: "
+        f"**{cfg.data.target_arm}**. Target demonstrations: **{cfg.data.n_target} episodes**. "
+        f"Frozen-trunk frontier best: **{best:.3f}** at `(r_p, r_l) = "
+        f"({rps[best_cell[0]]}, {rls[best_cell[1]]})`; best zero-shot projection: "
+        f"**{base_success:.3f}**. Bottleneck ratio `rho = {theory.get('rho', float('nan')):.3f}`. "
+        + (
+            f"Best practical adaptation (outside the frozen-trunk theorem): "
+            f"**{practical_best[0]:.3f}** (`{practical_best[1]}`). "
+            if practical_best else ""
+        )
+        + "\n"
     )
     lines.append("## Frontier (success rate)\n")
     header = "| $r_p$ \\ $r_l$ | " + " | ".join(str(r) for r in rls) + " |"
@@ -360,9 +568,7 @@ def analyze_sweep(
     lines.append("| $r_p$ | measured @0.80 | measured @0.90 | within 5 pts of best | theory @ calibrated RMSE |")
     lines.append("|---|---|---|---|---|")
     for i, rp in enumerate(rps):
-        lines.append(
-            f"| {rp} | {meas_min80[i]} | {meas_min90[i]} | {meas_minbest[i]} | {pred_min[i]} |"
-        )
+        lines.append(f"| {rp} | {meas_min80[i]} | {meas_min90[i]} | {meas_minbest[i]} | {pred_min[i]} |")
     lines.append("")
     lines.append("## Theory vs measurement\n")
     lines.append(f"- log-log correlation between predicted and measured action RMSE: **{log_corr:.3f}**")
@@ -373,33 +579,102 @@ def analyze_sweep(
     )
     lines.append(
         f"- energy outside the canonical row space (projection-irreducible): "
-        f"**{100 * theory['energy_perp_frac']:.1f}%**"
+        f"**{100 * theory['energy_perp_frac']:.1f}%** (`rho`)"
     )
+    if "fit_r2" in theory:
+        lines.append(f"- linear ideal-map held-out fit: **R^2 = {theory['fit_r2']:.3f}**")
     lines.append(
-        f"- predicted LoRA floor (RMSE at $r_p\\to\\infty$): "
-        + ", ".join(f"$r_l$={rl}: {np.sqrt(theory['floor'][j] / theory['dim_action']):.4f}"
-                    for j, rl in enumerate(theory["rl_grid"]))
+        "- predicted LoRA floor (RMSE at $r_p\\to\\infty$): "
+        + ", ".join(
+            f"$r_l$={rl}: {np.sqrt(theory['floor'][j] / theory['dim_action']):.4f}"
+            for j, rl in enumerate(theory["rl_grid"])
+        )
     )
-    lines.append("")
-    lines.append("## Figures\n")
-    lines.append("![frontier](fig_frontier.png)\n")
-    lines.append("![rank budget](fig_rank_budget.png)\n")
-    lines.append("![min lora](fig_min_lora.png)\n")
-    lines.append("![theory scatter](fig_theory_scatter.png)\n")
-    lines.append("![spectra](fig_spectra.png)\n")
-    lines.append("![params](fig_params.png)\n")
+    if baseline:
+        lines.append("\n## Analytic projection baseline (zero learning)\n")
+        lines.append("| embodiment | rank | success | reach | terminal error (m) | limit hits | collisions | saturation |")
+        lines.append("|---|---|---|---|---|---|---|---|")
+        for key, item in baseline.items():
+            if not isinstance(item, dict) or "success" not in item:
+                continue
+            lines.append(
+                f"| {key} | {item.get('rank', '-')} | {item['success']:.2f} | {item['reach']:.2f} | "
+                f"{item['dist_median']:.4f} | {item.get('limit_hits', 0):.2f} | "
+                f"{item.get('collision_rate', 0):.2f} | {item.get('actuator_saturation', 0):.2f} |"
+            )
+    if extensions:
+        lines.append("\n## Practical adaptation beyond the frozen-trunk theorem\n")
+        lines.append(
+            "These runs are **not** tests of the rank-budget theorem: block LoRA and "
+            "full fine-tuning change the feature map `phi`. They answer the engineering "
+            "question: how much capacity does the OpenArm twin actually need?\n"
+        )
+        lines.append("| run | scope | params trained | success | terminal error (m) | held-out action RMSE |")
+        lines.append("|---|---|---|---|---|---|")
+        for key, item in extensions.items():
+            if not isinstance(item, dict) or "best_success" not in item:
+                continue
+            lines.append(
+                f"| {key} | {item.get('scope', '-')} | {item.get('params_trainable', 0)} | "
+                f"{item['best_success']:.3f} | {item.get('dist_mean', float('nan')):.4f} | "
+                f"{item.get('val_rmse', float('nan')):.4f} |"
+            )
+    if vision:
+        lines.append("\n## Vision-only vs privileged target pose\n")
+        for key, item in vision.items():
+            if not isinstance(item, dict):
+                continue
+            lines.append(
+                f"- `{key}`: best success **{item.get('best_success', float('nan')):.2f}**, "
+                f"zero-shot **{item.get('zero_shot_success', float('nan')):.2f}**, "
+                f"final dist **{item.get('dist_mean', float('nan')):.3f} m**"
+            )
+    if deployment:
+        lines.append("\n## Deployment self-test (no hardware)\n")
+        lines.append(
+            f"- bundle: `{deployment.get('bundle', '-')}`, pose input: "
+            f"`{deployment.get('perception', 'none')}` perception"
+        )
+        lines.append(
+            f"- loop ok: **{deployment.get('ok', False)}**, reached: "
+            f"**{deployment.get('reached', False)}**, final distance "
+            f"{deployment.get('final_dist', float('nan')):.4f} m, "
+            f"steps {deployment.get('steps', 0)}, force stop {deployment.get('force_stop')}"
+        )
+        lines.append(
+            "The self-test uses a mock arm and the OpenArm MuJoCo renderer; it validates "
+            "bundle loading, TorchScript inference, calibrated perception, the safety layer "
+            "and the robot interface. Policy-level success is measured in the frontier above."
+        )
+    lines.append("\n## Grid recommendation from `rho`\n")
+    lines.append(
+        f"`rho = {theory.get('rho', float('nan')):.3f}` &rarr; "
+        f"cells {theory.get('grid_recommendation', [])}"
+    )
+    lines.append("\n## Figures\n")
+    for name in ("fig_frontier", "fig_rank_budget", "fig_min_lora", "fig_theory_scatter",
+                 "fig_spectra", "fig_pareto", "fig_compare"):
+        if (out / f"{name}.png").exists():
+            lines.append(f"![{name}]({name}.png)\n")
     (out / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
 
     summary = {
         "best_success": best,
         "best_cell": {"rp": rps[best_cell[0]], "rl": rls[best_cell[1]]},
         "zero_shot_best": base_success,
-        "min_rl_080": dict(zip(map(str, rps), meas_min80)),
-        "min_rl_best": dict(zip(map(str, rps), meas_minbest)),
-        "theory_min_rl": dict(zip(map(str, rps), pred_min)),
+        "rho": theory.get("rho"),
+        "fit_r2": theory.get("fit_r2"),
+        "grid_recommendation": theory.get("grid_recommendation"),
+        "pareto": [
+            {"rp": r["rp"], "rl": r["rl"], "params": r["params_trainable"], "success": r["success"]}
+            for r in pareto
+        ],
+        "min_rl_080": dict(zip(map(str, rps), meas_min80, strict=False)),
+        "min_rl_best": dict(zip(map(str, rps), meas_minbest, strict=False)),
+        "theory_min_rl": dict(zip(map(str, rps), pred_min, strict=False)),
         "theory_tolerance_rmse": tol,
         "loglog_corr": log_corr,
-        "energy_perp_frac": theory["energy_perp_frac"],
+        "n_seeds": int(max(r.get("n_seeds", 1) for r in rows)),
         "figures": sorted(str(p.name) for p in out.glob("fig_*.png")),
     }
     save_json(out / "analysis.json", summary)

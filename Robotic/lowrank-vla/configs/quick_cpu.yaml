@@ -1,24 +1,47 @@
-# Fast, CPU-friendly configuration used by `make quickstart` and CI.
-# Total runtime on an Apple M2 CPU: ~6-8 minutes.
+# Fast laptop / CI configuration: same OpenArm digital twin and the same code
+# path as the scientific config, but a 64 px observation and a short schedule.
+# Runtime on an Apple M2 CPU: ~6-10 minutes for pretrain + 3 cells + analysis.
 seed: 0
 device: auto
-output_dir: runs
+output_dir: runs_quick
 
 sim:
-  horizon: 40
-  init_jitter: 0.20
+  horizon: 50
+  init_jitter: 0.10
   noise: 0.0
-  dq_max: 0.06
-  kp: 0.6
-  kw: 0.5
+  dq_max: 0.10
+  kp: 2.0
+  kw: 1.5
+  grip_dist: 0.05
+  success_tol: 0.02
+  converge_tol: 0.01
+
+openarm:
+  model: cell
+  arm_side: right
+  control_mode: position
+  control_dt: 0.02
+  timestep: 0.002
+  tool_offset: -0.09
+  camera: camera_ceiling
+  render: auto
+  render_size: 128
+  image_size: 64
+  crop: [0.24, 0.62, -0.34, 0.07]
+  add_task_objects: true
+  walls: false
+  settle_steps: 100
+  randomize_lighting: false
 
 data:
   dir: data
-  n_goals_train: 140
-  n_goals_eval: 100
-  n_source: 700
-  n_target: 240
-  eval_episodes: 48
+  source_arm: S6
+  target_arm: OPENARM
+  n_goals_train: 40
+  n_goals_eval: 30
+  n_source: 120
+  n_target: 80
+  eval_episodes: 12
   seed_goal_train: 0
   seed_goal_eval: 1000
   seed_source: 1
@@ -28,28 +51,27 @@ data:
 model:
   image_size: 64
   patch_size: 8
-  d_model: 64
-  depth: 2
-  n_heads: 4
+  d_model: 32
+  depth: 1
+  n_heads: 2
   mlp_ratio: 4
   text_dim: 32
-  canonical_dim: 6
   use_target_pose: true
   dropout: 0.05
   lora_scope: head
 
 pretrain:
-  epochs: 14
+  epochs: 4
   batch_size: 128
   lr: 0.003
   weight_decay: 0.0001
   aux_z_weight: 0.5
   aux_xy_weight: 0.5
-  eval_every: 5
-  eval_episodes: 24
+  eval_every: 2
+  eval_episodes: 8
 
 adapt:
-  epochs: 16
+  epochs: 4
   batch_size: 128
   lr_projection: 0.01
   lr_lora: 0.006
@@ -57,12 +79,17 @@ adapt:
   weight_decay: 0.0001
   aux_z_weight: 0.2
   aux_xy_weight: 0.0
-  eval_every: 5
-  eval_episodes: 24
+  eval_every: 2
+  eval_episodes: 8
 
 sweep:
-  rp: [0, 1, 2, 3, 4, 6]
-  rl: [0, 1, 2, 4, 8]
-  epochs: 16
-  eval_episodes: 48
+  cells: [[0, 0], [2, 8], [6, 4]]
+  epochs: 4
+  eval_episodes: 12
   scope: head
+  seeds: [0]
+  diagnostics: results/quick/theory.json
+
+deploy:
+  control_hz: 30.0
+  dry_run: true

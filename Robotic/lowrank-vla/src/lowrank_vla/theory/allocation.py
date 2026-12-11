@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .bounds import approx_error, canonical_operator, lora_floor, projection_fit
+from .bounds import approx_error, lora_floor
 
 __all__ = [
     "error_surface",
@@ -43,7 +43,7 @@ def predicted_floor(M: np.ndarray, Wc: np.ndarray, rl_grid) -> np.ndarray:
 
 def minimal_rl(error_row: np.ndarray, rl_grid, tol: float) -> int | None:
     """Smallest ``r_l`` whose predicted error is below ``tol`` (``None`` if not met)."""
-    for rl, err in zip(rl_grid, error_row):
+    for rl, err in zip(rl_grid, error_row, strict=False):
         if float(err) <= tol:
             return int(rl)
     return None

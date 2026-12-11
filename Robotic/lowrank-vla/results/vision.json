@@ -1,0 +1,22 @@
+{
+  "vision_head_only": {
+    "best_success": 0.03125,
+    "best_reach": 0.03125,
+    "dist_mean": 0.14834855130382937,
+    "zero_shot_success": 0.0,
+    "val_rmse": 0.07094679073926723,
+    "params_trainable": 65,
+    "epoch": null,
+    "scope": "head"
+  },
+  "vision_full_trunk": {
+    "best_success": 0.041666666666666664,
+    "best_reach": 0.041666666666666664,
+    "dist_mean": 0.22451469926331816,
+    "zero_shot_success": 0.0,
+    "val_rmse": 0.04755865820480012,
+    "params_trainable": 206253,
+    "epoch": 39,
+    "scope": "full"
+  }
+}

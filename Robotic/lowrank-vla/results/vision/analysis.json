@@ -1,0 +1,63 @@
+{
+  "best_cell": {
+    "rl": 0,
+    "rp": 0
+  },
+  "best_success": 0.03125,
+  "figures": [
+    "fig_compare.png",
+    "fig_frontier.png",
+    "fig_min_lora.png",
+    "fig_pareto.png",
+    "fig_rank_budget.png",
+    "fig_spectra.png",
+    "fig_theory_scatter.png"
+  ],
+  "fit_r2": 0.355479531917935,
+  "grid_recommendation": [
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      6,
+      4
+    ]
+  ],
+  "loglog_corr": NaN,
+  "min_rl_080": {
+    "0": null,
+    "4": null,
+    "6": null
+  },
+  "min_rl_best": {
+    "0": 0,
+    "4": 8,
+    "6": 4
+  },
+  "n_seeds": 1,
+  "pareto": [
+    {
+      "params": 65,
+      "rl": 0,
+      "rp": 0,
+      "success": 0.03125
+    }
+  ],
+  "rho": 0.9697224096176559,
+  "theory_min_rl": {
+    "0": 0,
+    "4": 0,
+    "6": 0
+  },
+  "theory_tolerance_rmse": 0.07094679073926723,
+  "zero_shot_best": 0.0
+}

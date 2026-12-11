@@ -3,168 +3,181 @@
 ## System overview
 
 ```
-            ┌──────────────────────────── frozen after pre-training ───────────────────────────┐
- image ──►  ViT (patch 4, 2 blocks)  ─┐
- text  ──►  token embedding + pool  ──┼──► fusion block ──► φ ∈ R^64 ──► W_c ──► z ∈ R^6
- proprio ─► MLP ──────────────────────┘                                   │
-                                                                          ├──► P z ────────────┐
-                                                                          │    (rank r_p)       ├──► joint Δq
-                                                                          └──► BA φ ────────────┘
-                                                                               (rank r_l, head LoRA)
+                          frozen after pre-training
+ image ──► ViT patches ─┐
+ text  ──► embedding  ──┼──► fusion block ──► φ ──► W_c ──► z ∈ R^6
+ proprio ─► MLP         ┘                            │
+                                                     ├──► P z ────────────┐
+                                                     │   (rank r_p)        ├──► joint Δq
+                                                     └──► B A φ ──────────┘
+                                                         (rank r_l, head LoRA)
 ```
 
-| Symbol | Shape | Trainable in pre-training | Trainable in adaptation |
+| Symbol | Shape (`d=64`, `n=7`) | Trainable in pre-training | Trainable in adaptation |
 |---|---|---|---|
-| ViT + text + proprio + fusion (trunk) | ~120k | yes | **no** |
+| ViT + text + proprio + fusion (trunk) | ~186k | yes | **no** (unless `--scope full`, an ablation) |
 | `W_c` canonical head | 6 × 64 (+ bias) | yes | **no** |
-| gripper head | 64 → 1 | yes | yes (65 params) |
-| `P` projection | `r_p × (6 + n)` | 6 × (6+n) | yes |
-| `BA` head LoRA | `r_l × (64 + n)` | – | yes |
-| block LoRA (optional) | `r_l × Σ(d_in+d_out)` | – | yes (experiment 2 only) |
+| gripper head | 64 → 1 | yes | yes |
+| `P` projection | `7 × 6`, rank `r_p` | frozen analytic prior | yes |
+| `B A` head LoRA | `r_l × (64 + 7)` | – | yes |
+| block LoRA (optional) | `r_l × Σ(d_in + d_out)` | – | only in the block-LoRA extension |
+| full trunk (ablation) | ~186k | – | only in `--scope full` |
 
-Adaptation therefore trains **48 + 71·r_l** parameters at `r_p=6` for the
-7-DoF arm — three orders of magnitude below the 200k-parameter trunk.
+At `r_p=6`, `r_l=8` the adapter has 78 + 568 parameters; the trunk is not
+touched. The canonical head is frozen, which is what makes the rank-budget
+theorem apply to the adapted policy.
 
-## Object pose input (deliberate simplification)
+## The two backends
 
-The reference model receives the target object's `(x, y, z)` as an extra
-proprioceptive input (`model.use_target_pose: true`). This is an **oracle
-perception** choice: it removes the perception problem so that the measured
-transfer is attributable to the action interface rather than to the visual
-domain gap between two differently-shaped arms. The image and language inputs
-are still present and trained. Set `use_target_pose: false` to force the model
-to localise the target from vision alone; in our runs that variant does not
-converge on the source task within the CPU budget (see
-`docs/LIMITATIONS.md`).
+The method is backend-agnostic. Two implementations satisfy the same
+`Embodiment` protocol (FK, Jacobian, limits, inverse-Jacobian velocity mapping):
+
+**`S6` — analytic 6-DoF source arm.** Dependency-free NumPy serial chain, screw
+data, exact geometric Jacobian. This is the pre-training embodiment. It is
+deliberately small and cheap so the whole pipeline runs on a laptop.
+
+**`OPENARM` — OpenArm v2 MuJoCo digital twin.** The official
+`enactic/openarm_mujoco` v2 MJCF: 7-DoF right arm with real joint ranges,
+CAD inertias, convex-hull collisions, official position actuators and force
+limits, inside the official OpenArm Cell (table, white sheet, frame, lighting,
+cameras). See [`OPENARM.md`](OPENARM.md) for details.
+
+The cross-embodiment direction is therefore **analytic 6-DoF → real-description
+7-DoF**, one-way. There is no second real arm and the project does not pretend
+otherwise.
 
 ## Why a 6-D task-space twist is the canonical action
 
 The canonical action must be (i) embodiment-agnostic and (ii) low-dimensional
-enough that a linear map into any joint space exists. The end-effector twist
-`[v; ω]` satisfies both: every arm has a Jacobian `J(q)` with
+enough that a low-rank linear map into any joint space exists. The end-effector
+twist `[v; ω]` satisfies both: every arm has a Jacobian `J(q)` with
 `Δq = J†(q) · twist`, so the *ideal* cross-embodiment map is the analytic
-operator `J†(q)`. That is what makes the low-rank hypothesis falsifiable: the
-operator whose spectrum we study is a physical object, not a fitted black box.
+operator `J†(q)`. That makes the low-rank hypothesis falsifiable: the operator
+whose spectrum is studied is a physical object, not a fitted black box.
 
-Alternatives considered:
-- **joint deltas of the source arm** — arbitrary under re-parameterisation, and
-  a linear map to a 7-DoF joint space is not meaningful;
-- **Gromov–Wasserstein / manifold alignment** — the route taken by LAST; it is
-  nonlinear and not rank-parametric, so it cannot answer the rank-budget
-  question;
-- **discrete action tokens (RT-2 style)** — the low-rank structure of a
-  discrete codebook is not comparable across embodiments.
+The task-space expert produces
 
-## Simulator
+$$
+z = \big[K_p(p^\star-p);\; K_R \log(R^\star R^\top)\big],
+\qquad \Delta q = J^\dagger(q)\,z,
+$$
 
-Pure NumPy, no MuJoCo. Each arm is a serial chain of revolute joints with
-spherical wrists, so both are 6-DoF task-space arms (the 7-DoF one has a
-redundant joint). Forward kinematics is a product of exponentials; the geometric
-Jacobian is assembled from world-frame joint axes and is finite-difference
-checked in `tests/test_kinematics.py`.
+and `z` is recorded as auxiliary supervision so the canonical space is anchored
+to a physical twist rather than an arbitrary re-parameterisation. Each
+embodiment has its own physical grasp orientation: `S6` reaches with the tool
+down, OpenArm reaches with the fingers forward (its natural home orientation).
 
-| | `S6` (source) | `T7` (target) |
+## Task
+
+Two 4 cm objects (target + distractor) differ in colour and shape; the
+instruction names the target by attributes (*"pick up the blue cylinder"*);
+success is a final grasp-point distance below 2 cm **and** a closed gripper.
+
+| | `S6` source | OpenArm target |
 |---|---|---|
-| joints | 6 | 7 (redundant) |
-| shoulder height | 0.22 m | 0.31 m |
-| link lengths | 0.32 / 0.26 m | 0.26 / 0.24 / 0.20 m |
-| base offset | 0 | +0.05 m |
-| home EE | (0.41, 0, 0.16) | (0.50, 0, 0.11) |
+| objects on | table `z=0.10` | OpenArm Cell sheet `z=1.0095` |
+| goal height | object centre | 5 cm above object centre (pre-grasp hover) |
+| horizon | 60 control steps | 60 control steps |
+| per-step limit | `|Δq|∞ ≤ 0.10` | `|Δq|∞ ≤ 0.10`, 20 physics substeps |
+| oracle | 100 % | 100 % (with the shipped goal pools) |
 
-The arms differ in *both* kinematics and appearance, so adaptation faces a
-geometric gap and a small visual domain gap. The visual gap is deliberate: a
-frozen trunk that never saw the target arm must still ground the target object.
+Goals are sampled by rolling the expert out and keeping only reachable,
+collision-free points, so measured failures are attributable to the learned
+policy rather than to impossible tasks.
 
-### Task
+### Why a hover and not a grasp
 
-- Two objects (target + distractor) on the plane `z = 0.10`, differing in
-  colour and shape; the instruction names the target, e.g. *"pick up the blue
-  cylinder"*.
-- Goal: bring the end-effector to the target object and close the gripper.
-- Success: final EE distance `< 2 cm` **and** gripper closed.
-- Horizon: 40 control steps, `|Δq|∞ ≤ 0.06 rad` per step.
+At a 2.5 cm offset the finger tips collided with the object and the task became
+pushing: the object is a free body and gets displaced, so the fixed goal point
+becomes unreachable. At 5 cm the grasp point clears the object and the task is a
+clean closed-loop reach-to-grasp-pose. Contact-rich grasping is out of scope
+(see [`LIMITATIONS.md`](LIMITATIONS.md)).
 
-The goal is always *feasible*: goals are sampled by rolling the expert out from
-the home pose and keeping only those it reaches (`sim.scene.build_goal_pool`).
-This removes kinematic infeasibility as a confound — the oracle achieves 100%.
+## Demonstrations and truncation
 
-### Demonstrations
+Episodes are truncated shortly after convergence: an untruncated rollout is
+dominated by near-zero actions after the expert arrives, and a behaviour-
+cloning policy then minimises the loss by predicting zero and never moving.
+Truncation plus mild magnitude weighting keeps the motion phase dominant.
+Episode lengths, collision rate, saturation and the render backend are stored in
+the dataset metadata so the report can show them.
 
-A rate-limited task-space expert produces `z = [K_p (p*−p); K_R log(R*Rᵀ)]` and
-`Δq = J†(q) z`. Episodes are **truncated shortly after convergence**: an
-untruncated 40-step rollout is ~66% near-zero actions, and a behaviour-cloning
-policy then minimises the loss by predicting zero and never moving. Truncation
-plus a mild magnitude weighting keeps the motion phase dominant. This is a
-standard imitation-learning detail but it is decisive here; see
-`sim/scene.py:generate_episodes`.
+## Observations
 
-The canonical target `z` is also recorded and used as an auxiliary supervision
-signal, which anchors the canonical space to a physically meaningful twist
-rather than an arbitrary re-parameterisation.
+| | source `S6` | OpenArm twin |
+|---|---|---|
+| image | NumPy top-down rasteriser, 96×96 | official Cell `camera_ceiling`, cropped and resized to 96×96 |
+| proprio | 30-D: 7 joint sin/cos + 7 mask + EE xyz + EE z-axis + EE x-axis | same 30-D, from MuJoCo FK at the grasp site |
+| language | 13-token closed vocabulary | same |
+| privileged target pose | optional 3-D `(x,y,z)`, `model.use_target_pose` | optional; **unavailable on hardware** |
 
-### Rendering
-
-64×64 RGB, top-down with a small height parallax. Objects are composited after
-the arm so the target is never occluded — a deliberate learnability choice.
-Objects are 9 px wide (≈ 7 cm) and the ViT patch is 4 px, giving 2.25 patches
-per object, which is the minimum resolution at which a 2 cm success threshold is
-achievable from vision alone.
+The target-pose input is an oracle-perception simplification: it removes the
+perception problem so the measured transfer is attributable to the action
+interface. The deployable configuration sets `use_target_pose: false`, uses the
+standard Cell camera, and adds photometric jitter to the source renderer.
 
 ## Reference VLA
 
-`models/vla.py`. The trunk is a 2-block ViT (patch 4 → 256 tokens, d=64,
-4 heads) plus a text encoder (mean-pooled embedding) and a proprioception MLP;
-one fusion block over the three tokens produces `φ`. The canonical head `W_c`
-maps `φ` to the 6-D twist, and the gripper head is a separate scalar.
+`models/vla.py`: a 2-block ViT (patch 8, 16×16 tokens, `d=64`, 4 heads), a
+mean-pooled text embedding, a proprio MLP and one fusion block producing `φ`.
+`W_c` maps `φ` to the 6-D twist; a scalar gripper head and a 2-D auxiliary xy
+head are trained but not part of the adaptation claim.
 
-It is small on purpose. The claims are about *the geometry of the adaptation*,
-not about scale; a 65× smaller model lets the entire sweep run on a laptop while
-preserving the structural property that matters (a frozen trunk + a low-rank
-action interface). `docs/INTEGRATION.md` explains how to swap in a real VLA.
+The model is small on purpose: the claims are about the geometry of adaptation,
+not scale. It preserves the structural property that matters (a frozen trunk
+and a low-rank action interface) while letting the whole sweep run on a laptop.
+[`INTEGRATION.md`](INTEGRATION.md) explains how to swap in a real VLA.
 
 ## Adaptation
 
 `train.build_adapted_policy` and `train.run_adapt`:
 
-1. load the pre-trained trunk, `W_c` and the gripper head;
+1. load the pretrained trunk, `W_c` and the gripper head;
 2. **re-initialise** `P` from the truncated SVD of the *target* arm's
    `J†(q_home)`, with rank `r_p` — the analytic zero-shot projection;
-3. attach a rank-`r_l` head residual `BA` (zero-initialised) and optionally
-   rank-`r_l` LoRA inside the trunk blocks;
-4. freeze everything except `P`, `BA`, block LoRA and the 65-parameter gripper
-   head;
-5. train on `n_target` target demonstrations with AdamW, cosine schedule,
-   gradient clipping and the same loss as pre-training.
+3. attach a rank-`r_l` head residual `BA` (zero-initialised), and optionally
+   block LoRA inside the trunk;
+4. freeze everything except `P`, `BA`, block LoRA and the gripper head
+   (`--scope full` unfreezes the trunk as a *visual-domain ablation*, not as a
+   test of the theorem);
+5. train on target demonstrations with AdamW, a cosine schedule, gradient
+   clipping and the same loss as pre-training.
 
 The **zero-shot** metric is evaluated *before* any gradient step: it isolates
-how much of the transfer the closed-form projection already captures. This is
-the quantity the paper's thesis predicts to be large in the low-rank regime.
+how much of the transfer the closed-form projection already captures.
 
-## Baselines
+## Baselines, in increasing order of learning
 
-| Baseline | How |
-|---|---|
-| zero-shot analytic | `P = SVD_{r_p}(J†(q_home))`, no target training |
-| projection-only | `r_l = 0`, train `P` |
-| LoRA-only | `r_p = 0`, train `BA` (and blocks) |
-| full grid | every `(r_p, r_l)` in the sweep |
-| full fine-tuning | `--set` + `run_adapt(..., full_finetune=True)` (reference, not in the grid) |
+| Baseline | How | What it tests |
+|---|---|---|
+| expert oracle | task-space expert in the same physics | upper bound |
+| analytic projection | `P = TSVD_r(J†(q_home))`, no learning, closed loop | "is the projector enough?" |
+| zero-shot adapted | frozen trunk + fresh analytic `P`, no target gradient | projection + learned canonical head |
+| adapted cells | `P` + rank-`r_l` LoRA trained on target | the frontier |
+| block LoRA | `--scope head+blocks` | practical extension, outside the theorem |
+| full trunk | `--scope full` | visual-domain ablation |
 
 ## Measurement
 
-- **Success** — closed-loop, 48–100 held-out goals, lockstep batched rollout.
-- **Action RMSE** — held-out demonstration error, per dimension. This is the
-  quantity the theory bounds, and the reason `analyze.py` can compare theory and
-  experiment on the same axis (after whitening by the feature covariance).
-- **Parameter count** — exact, from the modules.
+- **Success** — closed-loop, 48 held-out goals, distance + gripper.
+- **Reach** — distance only, to separate action failure from gripping.
+- **Terminal distance** — mean/median/p90.
+- **Action RMSE** — held-out demonstration error, the quantity the theory
+  bounds (after whitening by the feature covariance).
+- **Parameter counts** — exact, from the modules.
+- **OpenArm diagnostics** — joint-limit hits, table contacts, unintended object
+  contacts, actuator saturation, render backend.
+
+The last group is what separates "the method failed" from "the embodiment
+pushed back"; it is reported next to every baseline.
 
 ## Compute
 
 | Config | Hardware | Wall clock |
 |---|---|---|
-| `quick_cpu.yaml` (pre-train 700 eps, 30 epochs) | M2 CPU / MPS | ~4 min |
-| full sweep (30 cells, 16 epochs each) | M2 MPS | ~25 min |
-| `gpu8gb.yaml` | 8 GB GPU | ~1 h |
+| `quick_cpu.yaml` (64 px, 120 source eps) | M2 CPU | ~15-25 min end-to-end |
+| `openarm_cell.yaml` (96 px, 300 source eps, 4 cells) | M2 CPU/MPS | ~45–90 min |
+| vision path + full-trunk ablation | M2 CPU/MPS | ~1-2 h additional |
 
-The sweep is embarrassingly parallel across cells; `scripts/run_frontier.sh`
-runs it sequentially by default and prints a resume-friendly log.
+The sweep is embarrassingly parallel across cells; each cell writes its own
+`metrics.json`, so a run is resumable.

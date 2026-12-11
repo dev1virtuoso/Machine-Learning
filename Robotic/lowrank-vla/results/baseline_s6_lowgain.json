@@ -1,0 +1,27 @@
+{
+  "S6_oracle": {
+    "dist_mean": 4.7188635601556904e-17,
+    "dist_median": 4.85722573273506e-17,
+    "dist_p90": 6.938893903907228e-17,
+    "grip_rate": 1.0,
+    "n": 32,
+    "reach": 1.0,
+    "success": 1.0
+  },
+  "S6_rank6": {
+    "actuator_saturation": 0.0,
+    "collision_rate": 0.0,
+    "dist_mean": 1.728219770482841e-13,
+    "dist_median": 8.888024433478634e-17,
+    "dist_p90": 4.4301883713982506e-14,
+    "dq_fraction": 0.12798972972183187,
+    "grip_rate": 1.0,
+    "limit_hits": 0.0,
+    "n": 32,
+    "projection_norm": 7.551575139444998,
+    "projection_rank": 6,
+    "rank": 6,
+    "reach": 1.0,
+    "success": 1.0
+  }
+}
