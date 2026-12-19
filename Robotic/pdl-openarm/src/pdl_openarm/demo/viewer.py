@@ -554,7 +554,10 @@ class GLWindow:
         if image.size != self.size:
             image = image.resize(self.size, Image.BILINEAR)
         data = image.convert("RGB").tobytes()
-        GL.glViewport(0, 0, self.size[0], self.size[1])
+        # Viewport is in FRAMEBUFFER pixels, not window points: on a Retina
+        # display the framebuffer is 2x, and using self.size would draw the
+        # frame into the bottom-left quarter of the window.
+        GL.glViewport(0, 0, width, height)
         GL.glDisable(GL.GL_DEPTH_TEST)
         GL.glMatrixMode(GL.GL_PROJECTION)
         GL.glLoadIdentity()
@@ -583,7 +586,7 @@ class GLWindow:
         """What is actually on the screen (for tests / screenshots)."""
         GL = self._GL
         GL.glReadBuffer(GL.GL_FRONT)
-        width, height = self.size
+        width, height = self._glfw.get_framebuffer_size(self.window)
         buf = GL.glReadPixels(0, 0, width, height, GL.GL_RGB, GL.GL_UNSIGNED_BYTE)
         array = np.frombuffer(buf, dtype=np.uint8).reshape(height, width, 3)
         return np.ascontiguousarray(array[::-1])

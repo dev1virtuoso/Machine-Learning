@@ -99,6 +99,11 @@ python scripts/run_experiments.py --epochs 16
     as an automatic fallback. Writing the encoder view with `env.render()` at its own
     cadence also ping-ponged two GL contexts (~26 ms per switch), fixed by rendering
     it immediately after the display frame.
+11. **Retina framebuffer**: the OpenGL viewport was set from the window size in
+    points (960x560) instead of `glfw.get_framebuffer_size` (1920x1120), so the
+    whole demo was drawn into the bottom-left quarter of the window. The viewport
+    and `read_pixels` now both use the framebuffer size, and the readback test
+    checks that the frame fills it.
 
 ## 5. Path to the real robot
 
