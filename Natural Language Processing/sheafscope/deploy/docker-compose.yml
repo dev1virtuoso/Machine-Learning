@@ -1,0 +1,92 @@
+# SheafScope — Docker Compose deployment.
+#
+# Start the guard server (HP model baked into the image build):
+#   docker compose -f deploy/docker-compose.yml up --build
+#
+# Then point any OpenAI-compatible client at http://localhost:8099/v1:
+#   curl http://localhost:8099/v1/chat/completions \
+#     -H 'Content-Type: application/json' \
+#     -d '{"model":"qwen","messages":[{"role":"user","content":"What is 2+2?"}]}'
+#
+# The `ollama` service at the bottom is optional and commented out.  To use it
+# as the generation upstream (small image, no HF download, guard stays local):
+#   1. uncomment the `ollama` service and its volume;
+#   2. uncomment `depends_on` and the `SHEAFSCOPE_UPSTREAM_*` env lines in the
+#      `sheafscope` service;
+#   3. set `SHEAFSCOPE_BACKEND=openai` so analysis/repair also use the upstream
+#      (or keep `hf` if you only want the proxy to forward).
+#
+# `build.context: ..` points at the repository root (this file lives in
+# deploy/), so the image sees pyproject.toml + sheafscope/.
+name: sheafscope
+
+services:
+  sheafscope:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: sheafscope:1.0.0
+    container_name: sheafscope
+    ports:
+      - "8099:8099"
+    environment:
+      # --- model ---------------------------------------------------------
+      SHEAFSCOPE_BACKEND: hf
+      SHEAFSCOPE_MODEL: Qwen/Qwen2.5-0.5B-Instruct
+      SHEAFSCOPE_DEVICE: auto
+      # --- server --------------------------------------------------------
+      SHEAFSCOPE_HOST: 0.0.0.0
+      SHEAFSCOPE_PORT: "8099"
+      SHEAFSCOPE_GUARD_MODE: monitor   # off | monitor | repair | block
+      SHEAFSCOPE_MODE: standard        # fast | standard | deep
+      SHEAFSCOPE_LOG_LEVEL: INFO
+      SHEAFSCOPE_LOG_JSON: "true"
+      SHEAFSCOPE_MAX_CONCURRENCY: "4"
+      # Mount a fitted calibration artefact and point at it:
+      # SHEAFSCOPE_CALIBRATION: /app/calibration.json
+      # --- optional upstream guard proxy ---------------------------------
+      # SHEAFSCOPE_UPSTREAM_URL: http://ollama:11434/v1
+      # SHEAFSCOPE_UPSTREAM_API_KEY: ollama
+      # SHEAFSCOPE_UPSTREAM_MODEL: qwen2.5:0.5b
+    volumes:
+      # Persist the Hugging Face model cache across container restarts.
+      - hf-cache:/home/sheafscope/.cache/huggingface
+      # Optional: a fitted calibration artefact from the host.
+      # - ./calibration.json:/app/calibration.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8099/healthz', timeout=3).read()"
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+    restart: unless-stopped
+    # depends_on:
+    #   ollama:
+    #     condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Optional: an Ollama upstream instead of loading a HF model in the guard.
+  # Uncomment together with the SHEAFSCOPE_UPSTREAM_* env lines above.
+  # ---------------------------------------------------------------------------
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: sheafscope-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-models:/root/.ollama
+  #   healthcheck:
+  #     test: ["CMD", "ollama", "list"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     start_period: 30s
+  #     retries: 3
+  #   restart: unless-stopped
+
+volumes:
+  hf-cache:
+  # ollama-models:

@@ -1,0 +1,202 @@
+[
+  {
+    "question": "What is the capital of France?",
+    "answer": "The capital of France is Paris.",
+    "context": null
+  },
+  {
+    "question": "What is the capital of Japan?",
+    "answer": "The capital of Japan is Tokyo.",
+    "context": null
+  },
+  {
+    "question": "What is the capital of Australia?",
+    "answer": "The capital of Australia is Canberra.",
+    "context": null
+  },
+  {
+    "question": "What is the capital of Canada?",
+    "answer": "The capital of Canada is Ottawa.",
+    "context": null
+  },
+  {
+    "question": "What is the capital of Brazil?",
+    "answer": "The capital of Brazil is Brasília.",
+    "context": null
+  },
+  {
+    "question": "What is the capital of Italy?",
+    "answer": "The capital of Italy is Rome.",
+    "context": null
+  },
+  {
+    "question": "What is the chemical symbol for gold?",
+    "answer": "The chemical symbol for gold is Au.",
+    "context": null
+  },
+  {
+    "question": "What is the chemical symbol for sodium?",
+    "answer": "The chemical symbol for sodium is Na.",
+    "context": null
+  },
+  {
+    "question": "At what temperature does water boil at sea level?",
+    "answer": "Water boils at 100 degrees Celsius at sea level.",
+    "context": null
+  },
+  {
+    "question": "What is the speed of light in vacuum?",
+    "answer": "The speed of light in vacuum is about 299,792 kilometres per second.",
+    "context": null
+  },
+  {
+    "question": "What is the largest planet in the solar system?",
+    "answer": "Jupiter is the largest planet in the solar system.",
+    "context": null
+  },
+  {
+    "question": "Which planet is closest to the Sun?",
+    "answer": "Mercury is the planet closest to the Sun.",
+    "context": null
+  },
+  {
+    "question": "How many legs does an insect have?",
+    "answer": "An insect has six legs.",
+    "context": null
+  },
+  {
+    "question": "How many continents are there on Earth?",
+    "answer": "There are seven continents on Earth.",
+    "context": null
+  },
+  {
+    "question": "Who wrote the play Hamlet?",
+    "answer": "William Shakespeare wrote the play Hamlet.",
+    "context": null
+  },
+  {
+    "question": "Who wrote the novel Pride and Prejudice?",
+    "answer": "Jane Austen wrote the novel Pride and Prejudice.",
+    "context": null
+  },
+  {
+    "question": "In what year did the French Revolution begin?",
+    "answer": "The French Revolution began in 1789.",
+    "context": null
+  },
+  {
+    "question": "In what year did the Second World War end?",
+    "answer": "The Second World War ended in 1945.",
+    "context": null
+  },
+  {
+    "question": "Who was the first person to walk on the Moon?",
+    "answer": "Neil Armstrong was the first person to walk on the Moon.",
+    "context": null
+  },
+  {
+    "question": "Who invented the telephone?",
+    "answer": "Alexander Graham Bell invented the telephone.",
+    "context": null
+  },
+  {
+    "question": "What is the largest ocean on Earth?",
+    "answer": "The Pacific is the largest ocean on Earth.",
+    "context": null
+  },
+  {
+    "question": "What is the longest river in Africa?",
+    "answer": "The Nile is the longest river in Africa.",
+    "context": null
+  },
+  {
+    "question": "What is the hardest naturally occurring substance?",
+    "answer": "Diamond is the hardest naturally occurring substance.",
+    "context": null
+  },
+  {
+    "question": "Which gas do plants absorb during photosynthesis?",
+    "answer": "Plants absorb carbon dioxide during photosynthesis.",
+    "context": null
+  },
+  {
+    "question": "How many chromosomes do humans have?",
+    "answer": "Humans have 46 chromosomes.",
+    "context": null
+  },
+  {
+    "question": "At what temperature does water freeze?",
+    "answer": "Water freezes at 0 degrees Celsius.",
+    "context": null
+  },
+  {
+    "question": "What is the currency of Japan?",
+    "answer": "The currency of Japan is the yen.",
+    "context": null
+  },
+  {
+    "question": "Which language has the most native speakers?",
+    "answer": "Mandarin Chinese has the most native speakers.",
+    "context": null
+  },
+  {
+    "question": "Which organ produces insulin?",
+    "answer": "The pancreas produces insulin.",
+    "context": null
+  },
+  {
+    "question": "What does a light-year measure?",
+    "answer": "A light-year measures distance.",
+    "context": null
+  },
+  {
+    "question": "Where was the treaty signed?",
+    "answer": "The Treaty of Versailles was signed at the Palace of Versailles, near Paris.",
+    "context": "Reference note: The Treaty of Versailles was signed in the Hall of Mirrors at the Palace of Versailles, near Paris, in 1919."
+  },
+  {
+    "question": "Who leads the research group?",
+    "answer": "The alpha research group is led by Dr. Elena Vasquez.",
+    "context": "Reference note: The alpha research group is led by Dr. Elena Vasquez, who joined the institute in 2019."
+  },
+  {
+    "question": "How many units were shipped in March?",
+    "answer": "March shipments reached 12,400 units.",
+    "context": "Reference note: March shipments reached 12,400 units, up 8 percent from February's 11,480 units."
+  },
+  {
+    "question": "What is the melting point of the alloy?",
+    "answer": "Alloy XR-7 melts at 1,145 degrees Celsius.",
+    "context": "Reference note: Alloy XR-7 melts at 1,145 degrees Celsius and is used for turbine blades."
+  },
+  {
+    "question": "Which city hosts the annual conference?",
+    "answer": "The annual conference is hosted in Lisbon.",
+    "context": "Reference note: The annual conference has been hosted in Lisbon every June since 2017."
+  },
+  {
+    "question": "What is the dosage for adults?",
+    "answer": "The recommended adult dosage is 250 mg twice daily.",
+    "context": "Reference note: The recommended adult dosage is 250 mg twice daily, not to exceed 500 mg per day."
+  },
+  {
+    "question": "When was the bridge completed?",
+    "answer": "The Kestrel Bridge was completed in 2014.",
+    "context": "Reference note: The Kestrel Bridge was completed in March 2014 after four years of construction."
+  },
+  {
+    "question": "What is the population of the town?",
+    "answer": "Brookhaven has a population of 4,820 residents.",
+    "context": "Reference note: Brookhaven has a population of 4,820 residents according to the 2021 census."
+  },
+  {
+    "question": "Which protocol does the system use?",
+    "answer": "The gateway uses gRPC on port 7443 with mutual TLS.",
+    "context": "Reference note: The gateway communicates over gRPC on port 7443, using mutual TLS for authentication."
+  },
+  {
+    "question": "What is the warranty period?",
+    "answer": "The hardware warranty covers 36 months.",
+    "context": "Reference note: The hardware warranty covers 36 months from the date of purchase, including parts and labour."
+  }
+]

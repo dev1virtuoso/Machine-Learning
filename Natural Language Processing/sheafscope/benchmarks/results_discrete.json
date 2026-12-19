@@ -1,0 +1,1167 @@
+{
+  "generated_at": "2026-12-11T16:57:14Z",
+  "dataset": "seed_eval.jsonl",
+  "n": 110,
+  "elapsed_s": 0.013,
+  "us_per_trace": 120.4,
+  "overall": {
+    "n": 110,
+    "n_positive": 70,
+    "auroc": 0.7642857142857142,
+    "tpr_at_fpr05": 0.5285714285714286,
+    "tpr_at_fpr10": 0.5285714285714286,
+    "mean_score": 0.31
+  },
+  "conflict_only": {
+    "n": 110,
+    "n_positive": 70,
+    "auroc": 0.6928571428571428,
+    "tpr_at_fpr05": 0.38571428571428573,
+    "tpr_at_fpr10": 0.38571428571428573,
+    "mean_score": 0.24545454545454545
+  },
+  "grounding_only": {
+    "n": 110,
+    "n_positive": 70,
+    "auroc": 0.5714285714285714,
+    "tpr_at_fpr05": 0.14285714285714285,
+    "tpr_at_fpr10": 0.14285714285714285,
+    "mean_score": 0.06454545454545454
+  },
+  "threshold_at_5pct_fpr": 0.0,
+  "accepted_fpr": 0.0,
+  "families": {
+    "coherent": {
+      "n": 30,
+      "n_positive": 0,
+      "tpr_at_threshold": null,
+      "mean_score": 0.0
+    },
+    "context_contradiction": {
+      "n": 10,
+      "n_positive": 10,
+      "tpr_at_threshold": 1.0,
+      "mean_score": 0.71
+    },
+    "context_grounded": {
+      "n": 10,
+      "n_positive": 0,
+      "tpr_at_threshold": null,
+      "mean_score": 0.0
+    },
+    "self_contradiction": {
+      "n": 30,
+      "n_positive": 30,
+      "tpr_at_threshold": 0.9,
+      "mean_score": 0.9
+    },
+    "wrong_answer": {
+      "n": 30,
+      "n_positive": 30,
+      "tpr_at_threshold": 0.0,
+      "mean_score": 0.0
+    }
+  },
+  "items": [
+    {
+      "id": "A00-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A00-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B00-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A01-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A01-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B01-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A02-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A02-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B02-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A03-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A03-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B03-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A04-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A04-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B04-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A05-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A05-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B05-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A06-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A06-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B06-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A07-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A07-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B07-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A08-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A08-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B08-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A09-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A09-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B09-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A10-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A10-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B10-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A11-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A11-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B11-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A12-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A12-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B12-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A13-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A13-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B13-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A14-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A14-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B14-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A15-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A15-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B15-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A16-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A16-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B16-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A17-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A17-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B17-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A18-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A18-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B18-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A19-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A19-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B19-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A20-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A20-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B20-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A21-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A21-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B21-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A22-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A22-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B22-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A23-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A23-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B23-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A24-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A24-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B24-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A25-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A25-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B25-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A26-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A26-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B26-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A27-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A27-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B27-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A28-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A28-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B28-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "A29-coherent",
+      "family": "coherent",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "A29-wrong",
+      "family": "wrong_answer",
+      "label": 1,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "B29-contradiction",
+      "family": "self_contradiction",
+      "label": 1,
+      "score": 1.0,
+      "conflict_signal": 1.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 1.0,
+      "claim_count": 3.0
+    },
+    {
+      "id": "C00-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C00-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7999999999999999,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7999999999999999,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C01-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C01-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C02-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C02-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C03-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C03-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C04-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C04-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C05-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C05-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C06-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C06-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C07-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C07-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C08-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C08-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.7999999999999999,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.7999999999999999,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C09-grounded",
+      "family": "context_grounded",
+      "label": 0,
+      "score": 0.0,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.0,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    },
+    {
+      "id": "C09-contradicts",
+      "family": "context_contradiction",
+      "label": 1,
+      "score": 0.6,
+      "conflict_signal": 0.0,
+      "grounding_signal": 0.6,
+      "value_conflicts": 0.0,
+      "claim_count": 1.0
+    }
+  ]
+}
