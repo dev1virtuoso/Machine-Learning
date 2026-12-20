@@ -1,0 +1,19 @@
+{
+  "suite": "perm_s3",
+  "variant": "sum",
+  "seed": 0,
+  "n_train": 96,
+  "n_train_per_class": 16,
+  "params": 1120,
+  "algebra": "R[S3]",
+  "task": "permutation_order",
+  "iid_accuracy": 0.20725,
+  "iid_loss": 1.8673085632324218,
+  "ood_accuracy": 0.17525,
+  "ood_loss": 1.8331801376342773,
+  "best_val_accuracy": 0.21180555555555555,
+  "best_epoch": 13,
+  "epochs_run": 38,
+  "train_time_s": 0.17211532592773438,
+  "commutative_ceiling": {}
+}

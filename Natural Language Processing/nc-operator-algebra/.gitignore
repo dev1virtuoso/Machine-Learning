@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Runs and artifacts
+runs/
+results/raw/
+data/
+*.pt
+*.pth
+*.safetensors
+!docs/assets/*.png
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.hf-cache/
+
+# Generated experiment artifacts (keep summaries/metrics, not weights)
+results/**/model.pt
+results/**/head.pt
+results/**/hidden_cache_*.pt
+results/**/results.jsonl

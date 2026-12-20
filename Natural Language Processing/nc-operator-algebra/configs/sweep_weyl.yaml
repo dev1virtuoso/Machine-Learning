@@ -1,0 +1,31 @@
+suite: weyl_phase
+task:
+  kind: weyl
+  weyl_q: 3
+  weyl_p: 1
+  train_lengths: [2, 3, 4, 5]
+  ood_lengths: [8, 12, 16]
+  n_val_per_class: 48
+  n_iid: 4000
+  n_ood: 4000
+train_sizes_per_class: [8, 16, 32, 64, 128]
+seeds: [0, 1, 2]
+train:
+  epochs: 120
+  batch_size: 64
+  lr: 0.01
+  weight_decay: 0.01
+  patience: 25
+  device: cpu
+  num_threads: 4
+variants:
+  - name: bag
+    model: {kind: bag, hidden: 64}
+  - name: sum
+    model: {kind: operator, algebra: "weyl:q=3,p=1", compose: sum, hidden: 64}
+  - name: nc
+    model: {kind: operator, algebra: "weyl:q=3,p=1", compose: ordered, hidden: 64}
+  - name: nc_fixed
+    model: {kind: operator, algebra: "weyl:q=3,p=1", fixed_generators: true, compose: ordered, hidden: 64}
+  - name: gru
+    model: {kind: gru, hidden: 64}

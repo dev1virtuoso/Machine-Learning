@@ -1,0 +1,18 @@
+{
+  "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+  "algebra": "matrix:3",
+  "operator_mode": "unitary",
+  "readout": "state",
+  "num_classes": 2,
+  "hidden": 128,
+  "dropout": 0.1,
+  "freeze_backbone": true,
+  "detach_backbone": true,
+  "lora": false,
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "dtype": "float32",
+  "trust_remote_code": false,
+  "max_length": 48,
+  "prefix_len": 8
+}

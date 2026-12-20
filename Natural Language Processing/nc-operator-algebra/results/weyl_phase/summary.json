@@ -1,0 +1,179 @@
+{
+  "suite": "weyl_phase",
+  "commutative_ceiling": {
+    "2": 0.625,
+    "3": 0.484375,
+    "4": 0.4140625,
+    "5": 0.3818359375
+  },
+  "rows": [
+    {
+      "variant": "bag",
+      "n_train_per_class": 64,
+      "n_train": 192,
+      "params": 5254,
+      "algebra": "M_4(R)",
+      "iid_accuracy_mean": 0.38,
+      "iid_accuracy_std": 0.0,
+      "ood_accuracy_mean": 0.32125,
+      "ood_accuracy_std": 0.0,
+      "seeds": [
+        0
+      ]
+    },
+    {
+      "variant": "nc_weyl",
+      "n_train_per_class": 64,
+      "n_train": 192,
+      "params": 1741,
+      "algebra": "W_3(omega=e^(2pi i 1/3))",
+      "iid_accuracy_mean": 0.4375,
+      "iid_accuracy_std": 0.0,
+      "ood_accuracy_mean": 0.3475,
+      "ood_accuracy_std": 0.0,
+      "seeds": [
+        0
+      ]
+    },
+    {
+      "variant": "nc_weyl_fixed",
+      "n_train_per_class": 64,
+      "n_train": 192,
+      "params": 1669,
+      "algebra": "W_3(omega=e^(2pi i 1/3))",
+      "iid_accuracy_mean": 1.0,
+      "iid_accuracy_std": 0.0,
+      "ood_accuracy_mean": 1.0,
+      "ood_accuracy_std": 0.0,
+      "seeds": [
+        0
+      ]
+    },
+    {
+      "variant": "sum_weyl",
+      "n_train_per_class": 64,
+      "n_train": 192,
+      "params": 1741,
+      "algebra": "W_3(omega=e^(2pi i 1/3))",
+      "iid_accuracy_mean": 0.42875,
+      "iid_accuracy_std": 0.0,
+      "ood_accuracy_mean": 0.32,
+      "ood_accuracy_std": 0.0,
+      "seeds": [
+        0
+      ]
+    },
+    {
+      "variant": "transformer",
+      "n_train_per_class": 64,
+      "n_train": 192,
+      "params": 80390,
+      "algebra": "M_4(R)",
+      "iid_accuracy_mean": 0.5125,
+      "iid_accuracy_std": 0.0,
+      "ood_accuracy_mean": 0.3425,
+      "ood_accuracy_std": 0.0,
+      "seeds": [
+        0
+      ]
+    }
+  ],
+  "raw": [
+    {
+      "suite": "pilot_weyl",
+      "variant": "bag",
+      "seed": 0,
+      "n_train": 192,
+      "n_train_per_class": 64,
+      "params": 5254,
+      "algebra": "M_4(R)",
+      "task": "weyl_order",
+      "iid_accuracy": 0.38,
+      "iid_loss": 1.200557188987732,
+      "ood_accuracy": 0.32125,
+      "ood_loss": 1.2558429718017579,
+      "best_val_accuracy": 0.4583333333333333,
+      "best_epoch": 7,
+      "epochs_run": 32,
+      "train_time_s": 0.155836820602417,
+      "commutative_ceiling": {}
+    },
+    {
+      "suite": "pilot_weyl",
+      "variant": "nc_weyl",
+      "seed": 0,
+      "n_train": 192,
+      "n_train_per_class": 64,
+      "params": 1741,
+      "algebra": "W_3(omega=e^(2pi i 1/3))",
+      "task": "weyl_order",
+      "iid_accuracy": 0.4375,
+      "iid_loss": 1.889337739944458,
+      "ood_accuracy": 0.3475,
+      "ood_loss": 2.2030564022064207,
+      "best_val_accuracy": 0.5104166666666666,
+      "best_epoch": 27,
+      "epochs_run": 52,
+      "train_time_s": 0.8493409156799316,
+      "commutative_ceiling": {}
+    },
+    {
+      "suite": "pilot_weyl",
+      "variant": "nc_weyl_fixed",
+      "seed": 0,
+      "n_train": 192,
+      "n_train_per_class": 64,
+      "params": 1669,
+      "algebra": "W_3(omega=e^(2pi i 1/3))",
+      "task": "weyl_order",
+      "iid_accuracy": 1.0,
+      "iid_loss": 9.100442606722936e-05,
+      "ood_accuracy": 1.0,
+      "ood_loss": 8.696571429027244e-05,
+      "best_val_accuracy": 1.0,
+      "best_epoch": 100,
+      "epochs_run": 100,
+      "train_time_s": 0.8146958351135254,
+      "commutative_ceiling": {}
+    },
+    {
+      "suite": "pilot_weyl",
+      "variant": "sum_weyl",
+      "seed": 0,
+      "n_train": 192,
+      "n_train_per_class": 64,
+      "params": 1741,
+      "algebra": "W_3(omega=e^(2pi i 1/3))",
+      "task": "weyl_order",
+      "iid_accuracy": 0.42875,
+      "iid_loss": 1.0951532459259032,
+      "ood_accuracy": 0.32,
+      "ood_loss": 1.1408827638626098,
+      "best_val_accuracy": 0.4791666666666667,
+      "best_epoch": 13,
+      "epochs_run": 38,
+      "train_time_s": 0.4694831371307373,
+      "commutative_ceiling": {}
+    },
+    {
+      "suite": "pilot_weyl",
+      "variant": "transformer",
+      "seed": 0,
+      "n_train": 192,
+      "n_train_per_class": 64,
+      "params": 80390,
+      "algebra": "M_4(R)",
+      "task": "weyl_order",
+      "iid_accuracy": 0.5125,
+      "iid_loss": 2.5441981506347657,
+      "ood_accuracy": 0.3425,
+      "ood_loss": 3.213965167999268,
+      "best_val_accuracy": 0.5625,
+      "best_epoch": 51,
+      "epochs_run": 76,
+      "train_time_s": 2.7014479637145996,
+      "commutative_ceiling": {}
+    }
+  ],
+  "extra": {}
+}

@@ -1,0 +1,19 @@
+{
+  "suite": "perm_s3",
+  "variant": "transformer",
+  "seed": 2,
+  "n_train": 48,
+  "n_train_per_class": 8,
+  "params": 80262,
+  "algebra": "R[S3]",
+  "task": "permutation_order",
+  "iid_accuracy": 0.217,
+  "iid_loss": 5.211974914550781,
+  "ood_accuracy": 0.16875,
+  "ood_loss": 5.015332809448243,
+  "best_val_accuracy": 0.22916666666666666,
+  "best_epoch": 20,
+  "epochs_run": 32,
+  "train_time_s": 5.279292821884155,
+  "commutative_ceiling": {}
+}

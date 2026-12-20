@@ -1,0 +1,101 @@
+{
+  "experiment": {
+    "suite": "perm_s3",
+    "variant": "sum",
+    "task": {
+      "kind": "permutation",
+      "train_lengths": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "ood_lengths": [
+        8,
+        12,
+        16
+      ],
+      "n_val_per_class": 48,
+      "n_iid": 4000,
+      "n_ood": 4000,
+      "seed": 2,
+      "n_train_per_class": 8,
+      "include_ceiling": false
+    },
+    "model": {
+      "kind": "operator",
+      "algebra": "matrix:3",
+      "compose": "sum",
+      "hidden": 64
+    },
+    "train": {
+      "epochs": 120,
+      "batch_size": 64,
+      "lr": 0.01,
+      "weight_decay": 0.01,
+      "patience": 25,
+      "device": "cpu",
+      "num_threads": 4
+    },
+    "seed": 2
+  },
+  "model": {
+    "kind": "operator",
+    "algebra": "matrix:3",
+    "operator_mode": "unitary",
+    "compose": "sum",
+    "readout": "state",
+    "state_init": "identity",
+    "hidden": 64,
+    "dropout": 0.1,
+    "num_classes": 6,
+    "init_std": 0.5,
+    "layers": 2,
+    "heads": 4,
+    "max_len": 128,
+    "fixed_generators": false
+  },
+  "train": {
+    "epochs": 120,
+    "batch_size": 64,
+    "lr": 0.01,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "warmup_frac": 0.05,
+    "patience": 25,
+    "eval_batch_size": 256,
+    "device": "cpu",
+    "amp": true,
+    "verbose": false,
+    "num_threads": 4
+  },
+  "task": {
+    "kind": "permutation",
+    "train_lengths": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "ood_lengths": [
+      8,
+      12,
+      16
+    ],
+    "n_val_per_class": 48,
+    "n_iid": 4000,
+    "n_ood": 4000,
+    "seed": 2,
+    "n_train_per_class": 8,
+    "include_ceiling": false
+  },
+  "vocab": [
+    "<pad>",
+    "e",
+    "(12)",
+    "(01)",
+    "(012)",
+    "(021)",
+    "(02)"
+  ]
+}

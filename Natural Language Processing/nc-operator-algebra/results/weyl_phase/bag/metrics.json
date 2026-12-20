@@ -1,0 +1,19 @@
+{
+  "suite": "pilot_weyl",
+  "variant": "bag",
+  "seed": 0,
+  "n_train": 192,
+  "n_train_per_class": 64,
+  "params": 5254,
+  "algebra": "W_3(omega=e^(2pi i 1/3))",
+  "task": "weyl_order",
+  "iid_accuracy": 0.38,
+  "iid_loss": 1.200557188987732,
+  "ood_accuracy": 0.32125,
+  "ood_loss": 1.2558429718017579,
+  "best_val_accuracy": 0.4583333333333333,
+  "best_epoch": 7,
+  "epochs_run": 32,
+  "train_time_s": 0.155836820602417,
+  "commutative_ceiling": {}
+}
