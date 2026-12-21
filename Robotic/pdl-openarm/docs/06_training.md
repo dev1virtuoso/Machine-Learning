@@ -24,7 +24,7 @@ obtain than "same trajectory, different setpoint".
 flowchart LR
     P["PairDataset<br/>12 096 pairs"] --> B1["image_a (2×3×128×128)"]
     P --> B2["image_b"]
-    P --> B3["advance frames (no contact, negative samples)"]
+    P --> B3["approach frames (no contact, negative samples)"]
     B1 --> E["ImageEncoder"]
     B2 --> E
     B3 --> E
@@ -37,8 +37,9 @@ flowchart LR
 ```
 
 Each batch provides two kinds of supervision at once: **contact detection** (onset,
-including negative samples) and **force ratio** (DEL). `task_only` sees only the former,
-so its representation is only required to "tell whether there is contact".
+including negative pre-contact samples from the `approach` phase) and **grip-force
+ratio** (DEL). `task_only` sees only the former, so its representation is only
+required to "tell whether the pads are touching the object".
 
 ## 3. Hyperparameters (`configs/default.yaml`)
 
@@ -58,7 +59,8 @@ so its representation is only required to "tell whether there is contact".
 
 ## 4. Model selection and checkpoints
 
-* Each epoch computes decodability on the **val templates** (3 unseen templates):
+* Each epoch computes decodability of the **hold-phase grip force** on the
+  **val templates** (3 unseen templates):
   * `task_only` / `oracle` / `force_inject`: $R^2$ of a full-latent ridge probe;
   * `pdl_*`: $R^2$ of the projected $u^\top z$ (the quantity PDL actually optimizes;
     with a frozen encoder the full-latent $R^2$ does not change, so only the projection

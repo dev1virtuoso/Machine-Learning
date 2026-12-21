@@ -7,126 +7,119 @@
 | Physics integration | 1000 Hz | The cell's `<option timestep="0.001">` |
 | Control / torque update | 500 Hz | 2 `mj_step` calls per control step |
 | Image recording | 30 Hz | One frame every 17 control steps |
-| Episode length | 3.55 s | 1775 control steps |
+| Episode length | ≈ 4.5 s | ≈ 2250 control steps |
 
-Phase durations (seconds): `settle 0.30 → traverse 0.55 → advance 0.40 → touch ≤0.8 → press 0.80 → hold 0.60 → retract 0.40`.
+Phase durations (seconds): `settle 0.30 → traverse 0.55 → approach 0.45 → close 0.90
+→ hold 0.60 → lift 0.50 → lower 0.40 → release 0.35 → retract 0.45`.
 
-## 2. Low-level control: computed-torque PD
+## 2. Low-level control: computed-torque PD (arm) + stock position servo (gripper)
 
-The stock cell uses `position` servos (kp = 200 / 100 / …). Measured under a 45 N
-axial load, the TCP position error exceeds 12 cm and the force loop cannot converge.
-During `press`, we therefore zero the servo gains for the right arm's seven joints
-and instead use:
-
-```python
-tau = kp * (q_des - q) - kd * qd + qfrc_bias          # qfrc_bias = gravity + Coriolis
-tau = clip(tau, ±tau_limit)                            # 40/27/7 N·m
-apply(tau + qfrc_bias_other_dofs)
-```
-
-* `kp = stiffness_scale × tau_limit` (default `20 ×` → 800 / 540 / 140 N·m/rad)
-* `kd = 0.08 × kp`
-* Gravity feedforward reduces static sag from **9.7 mm to 0.5 mm** (measured; see the
-  debugging notes in `docs/09`)
-
-This matches the real OpenArm's torque-control interface (DM motors in torque mode);
-it is not a "cheating rigid body".
+* **Arm**: the seven right-arm joints are driven by a computed-torque PD
+  (`τ = kp(q_des − q) − kd·qd + bias`, clipped to the actuator limits), exactly as in
+  the previous version; gravity is feed-forward through `qfrc_bias`.
+* **Gripper**: the vendored Galbot `position` actuator (kp 200, kv 0.35, torque limit
+  set to 12 N·m) receives a hinge-angle command from the grip-force servo. The angle
+  range is the official 0 … 1.703 rad (open … closed).
+* **Silicone pads**: each pad is a body on a prismatic joint along the closing axis
+  with `stiffness = 4.7 kN/m`, `damping = 8 N·s/m`, range 0 … 6.5 mm. The pads are
+  the only compliant elements; the object is rigid.
 
 ## 3. Kinematics and IK
 
-`sim/kinematics.py::ArmKinematics`
+`ArmKinematics` is bound to the site `galbot_tcp` (0.1465 m from the gripper root on
+the official `right_gripper_tcp_link`). IK is damped least squares on a scratch
+`MjData`, 4 iterations per control step.
 
-* FK/Jacobian are computed entirely on a **scratch `MjData`**, after copying the live
-  `qpos` (lifter, fingers, other arm), guaranteeing exact agreement with the simulator.
-* IK: damped least squares, `dq = Jᵀ(JJᵀ + 0.02²I)⁻¹[e_p; e_r]`, with joint clamping and
-  a maximum of 0.05 rad per step.
-* Orientation error uses the quaternion `quat2Vel` (avoiding the 180° singularity; a
-  `cross`-form error vanishes at 180° and once made IK diverge).
-* 7-DOF redundancy: `_follow()` does only 4 iterations per step with warm starts, and
-  **pins** the lateral position and orientation to the force-plate center; tracking
-  only the axial Jacobian row lets the arm drift along the null space (measured 3 cm
-  of z drift).
+The grasp pose puts the TCP at the block's `(x, y)` at `table_top + 0.105 m`, plus a
+`grasp_offset = 4 mm` along the approach axis: the pad centre sits 4 mm behind the
+TCP, so this centres the pads on the block's side faces. The pre-grasp pose is
+`pregrasp_gap = 0.110 m` in front of it.
 
-## 4. Force control: admittance
+## 4. Grip-force servo
 
-```python
-d_advance = clamp(gain * (F_target - F_measured), ±v_max) * dt
-x_cmd += d_advance
-q_ref  = IK(p_target(x_cmd), R_home)          # 4 iterations per control step
+The force loop is an integral controller on the **spring** force
+`F_spring = k(x_R + x_L) + c(ẋ_R + ẋ_L)` (smooth), while the label is the **contact**
+wrench (below). Per control step:
+
+```
+if F_target <= 0:            # release
+    q_cmd -= open_rate * dt
+elif F < 0.5 N:              # free travel until the pads touch
+    q_cmd = min(q_cmd + free_rate*dt, q_measured + lead, close_angle)
+else:                        # regulate
+    q_cmd += clip(gain * (F_target − F), ±max_rate) * dt
 ```
 
-| Parameter | Value |
-|---|---|
-| `admittance_gain` | 0.012 m/(N·s) |
-| `max_descend_speed` | 0.12 m/s |
-| Force cap | 70 N (exceeding it sets `valid=False` for the episode) |
-| Threshold to enter press | Contact force > 1.5 N |
+* `close` ramps `F_target` from 0 to the setpoint over the first 45 % of `close_time`.
+* The gripper **pre-closes during the approach** (open-loop to `q_touch −
+  preclose_margin`), so the controlled closure starts a few millimetres from contact
+  and low setpoints do not overshoot.
+* The gripper's mechanical advantage is `dx/dq ≈ 31.7 mm/rad` per pad; the 12 N·m
+  torque limit allows up to ≈ 190 N before saturation, the tested range is 4–45 N.
+* `release` opens at `open_rate = 3 rad/s` independent of force.
 
-The plant is a linear spring ($F = kx$), so the integrator converges directly to the
-setpoint. Measured hold-force error over 4–45 N is **0.01%–0.2%**, with a standard
-deviation below 0.02 N.
+Parameters (config): `grip_servo_gain = 0.05 rad/(N·s)`, `grip_servo_max_rate = 1.0
+rad/s`, `free_close_rate = 0.15 rad/s`, `preclose_margin = 2 mm`, `preclose_rate =
+2.5 rad/s`.
 
 ## 5. Sensor model
 
-| Sensor | Source | Purpose |
-|---|---|---|
-| Axial force `force_n` | Contact wrench on the foam geometry projected onto the press axis | **Ground-truth label**, controller feedback |
-| SEA force `sea_force` | $k\cdot q + c\cdot\dot q$ | Cross-validation (tests require the two to agree within 15%) |
-| Joint position/velocity | `qpos` / `qvel` | Proprioceptive-ceiling baseline |
-| Images | `cam_side` 128×128 RGB | Encoder input |
+Two independent measurements per control step, mirroring a real cell:
 
-**Sign convention**: pressing is positive. `mj_contactForce` returns the wrench acting
-on `geom2` along the `geom1→geom2` normal, so it must be negated when the tool is
-`geom1` (the comment and tests in `PressEnv.contact_force` lock this down).
+| Log key | Meaning | How |
+|---|---|---|
+| `force_n` | **grip force, ground truth** | sum of the normal components of every pad–object contact wrench (`mj_contactForce`) |
+| `sea_force` | silicone-spring force | `k(x_R + x_L) + c(ẋ_R + ẋ_L)` — an independent check that the silicone is the transducer |
+| `compression` | total compression | `x_R + x_L` |
+| `pad_r`, `pad_l`, `grip_angle`, `grip_cmd`, `object_z` | diagnostics | logged for every step |
+
+In the hold phase the two must agree (test `test_contact_force_agrees_with_silicone_deflection`).
 
 ## 6. Validity criteria (`Episode.valid`)
 
-1. Mean force over the last 60% of the hold phase is within 12% of the setpoint;
-2. Peak force over the whole episode < 70 N;
-3. Hold-phase position-tracking error < 2 cm;
-4. Compression does not reach 95% of the stroke.
+An episode is valid when, at the requested setpoint:
 
-Episodes that fail are flagged and dropped during pairing
-(`build_pairs(require_valid=True)`).
+1. mean hold grip force within 12 % of the setpoint (steady = last 60 % of hold);
+2. peak grip force < 90 N;
+3. hold-phase TCP error < 20 mm;
+4. no pad reaches 95 % of its 6.5 mm stroke (no bottoming out);
+5. the object is actually carried: its highest point during `lift` is ≥ 15 mm above
+   its resting pose.
+
+All 192 collected episodes (24 templates × 8 setpoints) are valid.
 
 ## 7. Force cues in the image
 
-The foam is rendered as a "visual proxy": **length shrinks with compression and the
-radius bulges to conserve volume** ($R = R_0\sqrt{L_0/L}$). This only changes
-`geom_size` / `geom_pos` of the visual geom (`contype=0`); it does not affect
-collision, so the physics is unchanged.
-
-During `press` the force ramps linearly from 0 to the setpoint; during `hold` it is
-steady. Comparing 4 N and 45 N hold frames, the foam length differs by 16 mm and the
-radius by ~7%; at 128×128 that is about 9 px, which together with lighting and the
-tool–plate gap is enough to learn from, but no longer "obvious at a glance" (see the
-variation design in §01).
+The visible pad geometry is re-scaled every control step as a volume-conserving
+squash of thickness `T − x` with lateral scale `√(T/(T−x))` (the collision slab on the
+slider is hidden; this is purely visual). At 45 N each pad is 4.8 mm thinner and ≈ 29 %
+wider; at 4 N the change is 0.43 mm. The elevated side camera (`cam_grasp`) sees both
+pads and the block between them, so the whole force range 4 → 45 N is a visible
+squeeze at 128×128, without the object hiding the pads.
 
 ## 8. Real-time replay (the live demo)
 
-`demo/session.py` runs the *unmodified* `PressEnv` and hangs everything off
-`PressEnv.step_callback`, which fires after every 500 Hz control step:
+`demo/session.py` runs the unmodified `GraspEnv` and hangs everything off
+`GraspEnv.step_callback` (called after every 500 Hz control step):
 
 | Work | Cadence | Why |
 |---|---|---|
-| Physics + torque control + IK | 500 Hz | unchanged from collection |
-| 128×128 encoder frame | display cadence (~15 Hz) | the model reads every ~66 ms, close to the 50-70 ms spacing of the stored frame pairs |
-| `ForceEstimator.predict` | 10-15 Hz | ~1.3 ms per call on CPU; no need for 500 Hz |
-| 560×560 display render + HUD | 15-20 Hz, self-adjusting | presentation only |
-| Wall-clock pacing | every step | `--speed 1.0` == real time |
+| Physics + torque control + IK + grip servo | 500 Hz | unchanged from collection |
+| 128×128 encoder frame | display cadence (~15 Hz) | the model reads every ~66 ms, close to the 50–70 ms spacing of stored frame pairs |
+| `ForceEstimator.predict` | 10–15 Hz | ~1.3 ms per call on CPU |
+| 560×560 display render + HUD | 15–20 Hz, self-adjusting | presentation only |
+| Wall-clock pacing | every step | `--speed 1.0` = real time |
 
 Notes from measurement:
 
-* **Physics is not the bottleneck**: an episode (1775 control steps, 3.55 s of
-  simulation) computes in ~0.25 s, i.e. ~14× faster than real time. Rendering is.
+* **Physics is not the bottleneck**: an episode (2250 control steps, 4.5 s of
+  simulation) computes in ~0.3 s, i.e. > 10× faster than real time. Rendering is.
 * **Two GL contexts cost more than the renders**: alternating a 560² and a 128²
   `mujoco.Renderer` costs ~43 ms per pair versus ~17 ms for one 560² render, because
-  each `Renderer` rebinds its own context. The demo therefore renders the encoder
-  view immediately after the display frame (one switch per display frame) instead of
-  at its own cadence.
+  each `Renderer` rebinds its own context. The demo renders the encoder view
+  immediately after the display frame (one switch per display frame).
 * **The encoder view is rendered natively at 128×128**, not downscaled from the 560²
-  view: doing the latter was measured to shift the estimate by a median 5.6% (max
-  10%), because the encoder was trained on native 128px renders.
-* Net effect on an M2 Max at 960×560: ~0.85× real time at 15-20 fps. The display
-  cadence degrades gracefully (down to 5 fps) rather than letting the simulated time
-  drift behind the clock.
+  view: downscaling shifts the estimate by a median 5.6 % because the encoder was
+  trained on native 128 px renders.
+* Net effect on an M2 Max at 960×560: ~0.85× real time at 15–20 fps; the display
+  cadence degrades gracefully rather than letting simulated time drift.

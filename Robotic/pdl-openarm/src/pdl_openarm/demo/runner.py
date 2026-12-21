@@ -53,9 +53,9 @@ class DemoOptions:
     renderer: str = "auto"              # auto | gl | tk
     record: str | None = None
     record_fps: float = 12.0
-    camera: str = "cam_side"
-    display_camera: str = "cam_side"
-    alternate_camera: str = "cam_above"
+    camera: str = "cam_grasp"
+    display_camera: str = "cam_grasp"
+    alternate_camera: str = "cam_side"
     setpoints: tuple[float, ...] = (4.0, 8.0, 16.0, 31.0, 45.0)
     train_device: str = "auto"
     inference_device: str = "cpu"
@@ -78,21 +78,20 @@ def dataset_env_config(cfg: RunConfig, data: str) -> RunConfig:
     """Rebuild ``cfg.env`` from the dataset manifest.
 
     A model is only valid inside the scene it was trained on.  The manifest is
-    the authoritative record of that scene (tool stiffness, plate, cameras,
-    render size, control rate), so the demo prefers it over the YAML file: a
-    config that drifted from the collected data would silently make the foam
-    compress by the wrong amount and shift every force reading.  (Concretely:
-    the shipped dataset was collected with ``ToolSpec.stiffness = 2500`` while
-    ``configs/default.yaml`` sets 1500.)
+    the authoritative record of that scene (gripper, silicone pad stiffness,
+    object, cameras, render size, control rate), so the demo prefers it over
+    the YAML file: a config that drifted from the collected data would silently
+    make the silicone compress by the wrong amount and shift every force
+    reading.
     """
     import dataclasses
 
     from pdl_openarm.config import (
         CameraSpec,
-        EnvConfig,
-        PadSpec,
+        GripperSpec,
+        ObjectSpec,
         SceneConfig,
-        ToolSpec,
+        SiliconeSpec,
         dataclass_from_dict,
     )
 
@@ -102,10 +101,11 @@ def dataset_env_config(cfg: RunConfig, data: str) -> RunConfig:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     scene_raw = manifest.get("scene", {})
     try:
-        tool = dataclass_from_dict(ToolSpec, manifest.get("tool", {}))
-        pad = dataclass_from_dict(PadSpec, scene_raw.get("pad", {}))
+        gripper = dataclass_from_dict(GripperSpec, manifest.get("gripper", {}))
+        silicone = dataclass_from_dict(SiliconeSpec, manifest.get("silicone", {}))
+        obj = dataclass_from_dict(ObjectSpec, manifest.get("object", {}))
         cameras = tuple(dataclass_from_dict(CameraSpec, c) for c in scene_raw.get("cameras", []))
-        scene_kwargs = {"pad": pad, "tool": tool}
+        scene_kwargs = {"gripper": gripper, "silicone": silicone, "object": obj}
         if cameras:
             scene_kwargs["cameras"] = cameras
         if "table_top" in scene_raw:
@@ -128,20 +128,23 @@ def dataset_env_config(cfg: RunConfig, data: str) -> RunConfig:
 def template_scenes(cfg: RunConfig) -> list[dict]:
     """Reproduce every collection-time scene variation (deterministic seeds).
 
-    ``collect_dataset`` draws the plate offsets and the per-template camera /
-    light / distractor seeds from ``cfg.data.seed``; regenerating them lets the
-    demo replay a *seen* template exactly, which is the Tier-1 condition the
-    model is calibrated for (same scene, only the force changes).
+    ``collect_dataset`` draws the object offsets/radii and the per-template
+    camera / light / distractor seeds from ``cfg.data.seed``; regenerating them
+    lets the demo replay a *seen* template exactly, which is the Tier-1
+    condition the model is calibrated for (same scene, only the grip force
+    changes).
     """
-    from pdl_openarm.data.collect import template_offsets
+    from pdl_openarm.data.collect import template_offsets, template_radii
 
     data_cfg = cfg.data
     offsets = template_offsets(data_cfg, data_cfg.seed)
+    radii = template_radii(data_cfg, cfg.env, data_cfg.seed)
     rng = np.random.default_rng(data_cfg.seed + 7)
     scenes = []
     for _ in range(data_cfg.n_templates):
         scenes.append({
             "offset": tuple(float(v) for v in offsets[len(scenes)]),
+            "radius": float(radii[len(scenes)]),
             "variation": {
                 "camera_jitter_pos": data_cfg.camera_jitter_pos,
                 "camera_jitter_deg": data_cfg.camera_jitter_deg,

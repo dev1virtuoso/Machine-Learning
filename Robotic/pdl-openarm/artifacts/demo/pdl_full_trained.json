@@ -1,31 +1,31 @@
 {
   "episodes": 5,
-  "samples": 102,
-  "r2_log_force": 0.8746,
-  "mae_n": 1.6511,
-  "onset_accuracy": 0.9706,
-  "wall_seconds": 26.51,
-  "sim_seconds": 17.75,
+  "samples": 59,
+  "r2_log_force": 0.9024,
+  "mae_n": 1.8239,
+  "onset_accuracy": 0.723,
+  "wall_seconds": 14.21,
+  "sim_seconds": 21.0,
   "per_setpoint": {
     "4.0": {
       "episodes": 1,
-      "mean_abs_err_n": 0.009
+      "mean_abs_err_n": 0.018
     },
     "8.0": {
       "episodes": 1,
-      "mean_abs_err_n": 0.025
+      "mean_abs_err_n": 0.064
     },
     "16.0": {
       "episodes": 1,
-      "mean_abs_err_n": 0.018
+      "mean_abs_err_n": 0.306
     },
     "31.0": {
       "episodes": 1,
-      "mean_abs_err_n": 0.154
+      "mean_abs_err_n": 1.523
     },
     "45.0": {
       "episodes": 1,
-      "mean_abs_err_n": 0.131
+      "mean_abs_err_n": 3.922
     }
   }
 }

@@ -1,39 +1,74 @@
-# Default PDL-on-OpenArm configuration.
+# Default PDL-on-OpenArm configuration: Galbot gripper + silicone pads, grasp task.
 # Every value here is a field of the corresponding dataclass in
 # src/pdl_openarm/config.py; omitted fields keep their defaults.
 env:
   render_size: 128
   control_dt: 0.002
   record_hz: 30.0
-  press_time: 0.80
+  settle_time: 0.30
+  traverse_time: 0.55
+  approach_time: 0.45
+  close_time: 0.90
   hold_time: 0.60
-  hover_gap: 0.120
-  pregrasp_gap: 0.015
-  approach_speed: 0.020
-  admittance_gain: 0.012
-  max_descend_speed: 0.12
+  lift_time: 0.50
+  lower_time: 0.40
+  release_time: 0.35
+  retract_time: 0.45
+  pregrasp_gap: 0.110
+  grasp_offset: 0.004
+  lift_height: 0.040
+  grip_ramp_fraction: 0.45
+  grip_servo_gain: 0.050
+  grip_servo_max_rate: 1.0
+  free_close_rate: 0.15
+  preclose_rate: 2.5
+  preclose_margin: 0.002
   control_mode: pd_torque
   stiffness_scale: 20.0
   damping_ratio: 0.08
   gravity_compensation: true
+  max_grip_force: 90.0
+  object_lift_tolerance: 0.015
   scene:
-    primary_camera: cam_side
-    pad:
+    primary_camera: cam_grasp
+    gripper:
+      # Galbot gripper: official linkage + stock position servo (kp 200, kv 0.35);
+      # the torque limit is raised from the stock 3.825 N·m (which caps grip
+      # force at ~21 N) to 12 N·m so the 45 N setpoint is reachable.
+      torque_limit: 12.0
+      standoff: 0.020
+    silicone:
+      # One pad per finger, inner face. 12 mm Shore 00-30 sheet (see docs/SILICONE.md)
+      thickness: 0.012
+      width: 0.018
+      length: 0.026
+      stiffness: 4700.0
+      damping: 8.0
+      stroke: 0.0065
+      shore: "00-30"
+      youngs_kpa: 120.0
+    object:
       x: 0.660
       y: -0.165
-      z: 1.118
-    tool:
-      stiffness: 1500.0
-      damping: 30.0
-      stroke: 0.045
+      half_width: 0.030
+      half_depth: 0.015
+      height: 0.160
+      grasp_height: 0.105
+      mass: 0.120
+      width_jitter: 0.003
 
 data:
   n_templates: 24
   force_setpoints: [4.0, 5.6, 8.0, 11.0, 16.0, 22.0, 31.0, 45.0]
-  n_descend_frames: 6
-  n_press_frames: 12
   n_hold_frames: 12
-  pad_jitter_xy: 0.012
+  n_close_frames: 12
+  n_approach_frames: 6
+  object_xy_jitter: 0.008
+  object_width_jitter: 0.003
+  camera_jitter_pos: 0.020
+  camera_jitter_deg: 3.0
+  light_jitter: 0.15
+  distractor_xy: [0.52, 0.05]
   seed: 20261129
   out_dir: artifacts/data/tier1
 

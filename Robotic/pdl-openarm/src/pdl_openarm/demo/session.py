@@ -2,7 +2,7 @@
 
 Structure
 ---------
-``PressEnv.run_episode`` already exposes a ``step_callback`` that fires after
+``GraspEnv.run_episode`` already exposes a ``step_callback`` that fires after
 every 500 Hz control step.  The demo hangs everything off that one hook:
 
 * render the 128x128 encoder view at ~15 Hz, keeping the last ``n_frames``
@@ -33,12 +33,12 @@ import numpy as np
 from pdl_openarm.config import RunConfig
 from pdl_openarm.demo.estimator import ForceEstimator, ModelState, Prediction
 from pdl_openarm.demo.viewer import SCENE, Hud, HudCanvas, Recorder
-from pdl_openarm.sim.env import PHASE_ID, PressEnv
+from pdl_openarm.sim.env import PHASE_ID, GraspEnv
 
 HOLD_PHASE = PHASE_ID["hold"]
 #: Phases the dataset stores frames for -- the only ones scored live, so the
 #: numbers are comparable with the offline benchmark.
-SCORED_PHASES = frozenset(PHASE_ID[p] for p in ("advance", "press", "hold"))
+SCORED_PHASES = frozenset(PHASE_ID[p] for p in ("approach", "close", "hold"))
 
 
 class DemoStop(Exception):
@@ -103,9 +103,9 @@ class DemoSession:
         view,
         *,
         setpoints: tuple[float, ...] = (4.0, 8.0, 16.0, 31.0, 45.0),
-        camera: str = "cam_side",
-        display_camera: str = "cam_side",
-        alternate_camera: str = "cam_above",
+        camera: str = "cam_grasp",
+        display_camera: str = "cam_grasp",
+        alternate_camera: str = "cam_side",
         speed: float = 1.0,
         max_episodes: int = 0,
         display_fps: float = 20.0,
@@ -138,7 +138,7 @@ class DemoSession:
         self.verbose = verbose
         self.rng = np.random.default_rng(seed)
 
-        self.env = PressEnv(cfg.env, render=True, camera=camera)
+        self.env = GraspEnv(cfg.env, render=True, camera=camera)
         self.env.step_callback = self.on_step
         self.scene_renderer = mujoco.Renderer(self.env.model, SCENE, SCENE)
         self.canvas = HudCanvas()
@@ -193,10 +193,10 @@ class DemoSession:
             self.estimator.apply(state)
 
     # -- hooks --------------------------------------------------------------
-    def on_step(self, env: PressEnv, phase: str) -> None:
+    def on_step(self, env: GraspEnv, phase: str) -> None:
         self.steps += 1
         self.phase = phase
-        self.measured = env.normal_force()
+        self.measured = env.grip_force()
 
         if self.view.should_quit:
             raise DemoStop()
@@ -210,7 +210,7 @@ class DemoSession:
         self._pace()
 
     # -- inference ----------------------------------------------------------
-    def _capture_model_frame(self, env: PressEnv) -> None:
+    def _capture_model_frame(self, env: GraspEnv) -> None:
         """Render the encoder view natively at 128x128.
 
         Downscaling the 560x560 view instead would be cheaper but shifts the
@@ -224,16 +224,16 @@ class DemoSession:
         while len(self.frame_buffer) < self.n_frames:      # pad the first stack
             self.frame_buffer.appendleft(frame)
 
-    def _infer(self, env: PressEnv) -> None:
+    def _infer(self, env: GraspEnv) -> None:
         self._apply_pending()
         if not self.frame_buffer:
             self._capture_model_frame(env)
         stack = np.stack(list(self.frame_buffer))
-        force_hint = env.normal_force() if self.estimator.cfg.force_input else None
+        force_hint = env.grip_force() if self.estimator.cfg.force_input else None
         prediction = self.estimator.predict(stack, force_input=force_hint)
         self.prediction = prediction
 
-        truth = float(env.normal_force())
+        truth = float(env.grip_force())
         scored = PHASE_ID.get(self.phase, -1) in SCORED_PHASES
         if scored and prediction.has_model and math.isfinite(prediction.onset_prob):
             self.onset_pairs.append((1.0 if truth > 0.5 else 0.0, prediction.onset_prob))
@@ -243,7 +243,7 @@ class DemoSession:
         self.history.append((self._sim_time, truth, prediction.force_n, self.target))
 
     # -- display ------------------------------------------------------------
-    def _display(self, env: PressEnv) -> None:
+    def _display(self, env: GraspEnv) -> None:
         start = time.perf_counter()
         cameras = self.visible_cameras or [self.camera]
         camera = cameras[getattr(self.view, "view_cycle", 0) % len(cameras)]
@@ -315,7 +315,8 @@ class DemoSession:
         return value
 
     def _slice_score(self, start: int) -> dict:
-        """Score one episode: R^2 over contact frames, mean prediction during hold."""
+        """Score one episode: R^2 over contact frames, mean prediction during hold
+        (the grip force regime)."""
         window = self.samples[start:]
         if not window:
             return {"n": 0, "r2": float("nan"), "mean_pred": float("nan")}
@@ -376,7 +377,8 @@ class DemoSession:
                     self.template = self.session_templates[
                         (self.episode // sweep) % len(self.session_templates)]
                     scene = self.episode_scenes[self.template]
-                    self.env.reset(scene["offset"], 0.0, variation=scene["variation"])
+                    self.env.reset(scene["offset"], 0.0, variation=scene["variation"],
+                                   radius=scene.get("radius"))
                 else:
                     offset = tuple(self.rng.uniform(-0.008, 0.008, size=2))
                     yaw = float(self.rng.uniform(-0.10, 0.10))

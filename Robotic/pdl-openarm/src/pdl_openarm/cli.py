@@ -36,13 +36,13 @@ def _override(cfg: RunConfig, section: str, **kwargs) -> RunConfig:
 # --------------------------------------------------------------------------- #
 def cmd_scene(args) -> int:
     from pdl_openarm.config import SceneConfig
-    from pdl_openarm.sim.env import PressEnv
+    from pdl_openarm.sim.env import GraspEnv
     from pdl_openarm.sim.scene import dump_scene
 
     cfg = load_config(args.config)
     xml_path = dump_scene(cfg.env.scene, args.dump)
     print(f"[scene] wrote {xml_path}")
-    env = PressEnv(cfg.env, render=True, camera=args.camera)
+    env = GraspEnv(cfg.env, render=True, camera=args.camera)
     env.reset((0.0, 0.0), 0.0)
     for _ in range(200):
         env.step_physics()
@@ -56,10 +56,10 @@ def cmd_scene(args) -> int:
 
 
 def cmd_sim_check(args) -> int:
-    from pdl_openarm.sim.env import PHASE_ID, PressEnv
+    from pdl_openarm.sim.env import PHASE_ID, GraspEnv
 
     cfg = load_config(args.config)
-    env = PressEnv(cfg.env, render=False)
+    env = GraspEnv(cfg.env, render=False)
     rows = []
     for force in args.force_points:
         for off in [(0.0, 0.0), (0.008, -0.006), (-0.008, 0.006)]:
@@ -270,10 +270,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("demo", help="live MuJoCo demo of a trained (or training) model",
                        formatter_class=argparse.RawDescriptionHelpFormatter,
                        description=(
-                           "Open the arm in MuJoCo and watch the model read the pressing\n"
-                           "force off the camera.  --mode trained uses an existing\n"
-                           "checkpoint; --mode train trains on screen and then switches to\n"
-                           "the freshly saved checkpoint."
+                           "Open the arm in MuJoCo, close the Galbot gripper on the\n"
+                           "object and watch the model read the grip force off the two\n"
+                           "silicone pads.  --mode trained uses an existing checkpoint;\n"
+                           "--mode train trains on screen and then switches to the\n"
+                           "freshly saved checkpoint."
                        ))
     p.add_argument("--mode", default="auto", choices=["auto", "train", "trained"],
                    help="auto: trained if a checkpoint exists, else train")
@@ -297,9 +298,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="window backend: OpenGL (fast) or Tk (portable)")
     p.add_argument("--record", default=None, help="write a .gif or .png of the demo")
     p.add_argument("--record-fps", type=float, default=12.0)
-    p.add_argument("--camera", default="cam_side", help="camera fed to the model")
-    p.add_argument("--display-camera", default="cam_side", help="camera shown in the window")
-    p.add_argument("--alternate-camera", default="cam_above",
+    p.add_argument("--camera", default="cam_grasp", help="camera fed to the model")
+    p.add_argument("--display-camera", default="cam_grasp", help="camera shown in the window")
+    p.add_argument("--alternate-camera", default="cam_side",
                    help="camera the [w] key switches to")
     p.add_argument("--setpoints", type=float, nargs="+", default=[4.0, 8.0, 16.0, 31.0, 45.0],
                    help="force setpoints the demo cycles through (N)")

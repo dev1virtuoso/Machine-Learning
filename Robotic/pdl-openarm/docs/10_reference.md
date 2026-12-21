@@ -26,14 +26,14 @@ the same command with the virtualenv handled for you.
 
 ## 2. Main classes
 
-### `pdl_openarm.sim.env.PressEnv`
+### `pdl_openarm.sim.env.GraspEnv`
 
 | Method | Description |
 |---|---|
 | `__init__(cfg: EnvConfig, scene=None, render=True, camera=None)` | Build the model and low-level controller |
-| `reset(pad_offset=(dy,dz), yaw=0, variation=None)` | Reset to home and apply scene variation |
-| `run_episode(force_sp, record_frames=True, camera=None, template=0) -> Episode` | Run one episode |
-| `contact_force()`, `normal_force()`, `compression()`, `sea_force()` | Sensing |
+| `reset(object_offset=(dx,dy), yaw=0, variation=None, radius=None)` | Reset to home, place the block (`radius` = half-width), apply scene variation |
+| `run_episode(force_sp, record_frames=True, camera=None, template=0) -> Episode` | Run one grasp episode (grip-force setpoint) |
+| `grip_force()`, `spring_force()`, `pad_compression()`, `compression()`, `grip_angle()`, `grip_opening()`, `object_z()` | Sensing |
 | `render(camera=None) -> uint8[H,W,3]` | Rendering |
 | `step_callback` | Debug hook `fn(env, phase)` |
 
@@ -75,7 +75,7 @@ probe; `apply(ModelState)` swaps weights between inferences and
 (`onset_prob`, `force_n`, `projection`).  `fit_calibration(...)` fits the scalar
 ridge `ln F ~ u^T z` on a fixed frame set.  `state_from_checkpoint(path, device,
 calib_root, calib_templates)` builds a `ModelState` from a saved run.
-`DemoSession` drives `PressEnv` with a step callback (inference cadence,
+`DemoSession` drives `GraspEnv` with a step callback (inference cadence,
 display cadence, wall-clock pacing, live scoring); `LiveTrainer` runs
 `train_variant` in a daemon thread and publishes `ModelState`s through the new
 `on_epoch` hook; `HudCanvas` renders the composited frame, `LiveWindow` shows
@@ -100,8 +100,8 @@ it, `Recorder` writes a gif.
 
 | Section | Key fields |
 |---|---|
-| `env` | `render_size`, `control_dt`, `record_hz`, phase durations, `admittance_gain`, `control_mode`, `stiffness_scale`, `damping_ratio` |
-| `data` | `force_setpoints`, `n_templates`, frame counts, `pad_jitter_xy`, `camera_jitter_*`, `light_jitter`, `seed` |
+| `env` | `render_size`, `control_dt`, `record_hz`, phase durations, `grasp_offset`, `lift_height`, `grip_servo_gain`, `grip_servo_max_rate`, `free_close_rate`, `preclose_rate`, `preclose_margin`, `stiffness_scale`, `damping_ratio`; nested `scene` = `gripper` / `silicone` / `object` / `cameras` |
+| `data` | `force_setpoints`, `n_templates`, frame counts (`n_approach_frames`, `n_close_frames`, `n_hold_frames`), `object_xy_jitter`, `object_width_jitter`, `camera_jitter_*`, `light_jitter`, `seed` |
 | `pdl` | `n_dimensions`, `beta`, `lam`, `gamma`, `loss_kind`, `init_kind`, `beta_null`, `null_pair_fraction`, `reorthonormalize_every` |
 | `model` | `latent_dim`, `n_frames`, `width`, `force_input` |
 | `train` | `epochs`, `batch_size`, `lr_encoder`, `lr_direction`, `seed`, `out_dir` |

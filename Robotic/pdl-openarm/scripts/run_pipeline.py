@@ -23,9 +23,9 @@ RESULTS = ROOT / "artifacts/results"
 
 
 def run_sim_check(cfg) -> None:
-    from pdl_openarm.sim.env import PHASE_ID, PressEnv
+    from pdl_openarm.sim.env import PHASE_ID, GraspEnv
 
-    env = PressEnv(cfg.env, render=False)
+    env = GraspEnv(cfg.env, render=False)
     rows = []
     for force in (4.0, 8.0, 16.0, 31.0, 45.0):
         for off in [(0.0, 0.0), (0.008, -0.006)]:

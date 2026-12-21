@@ -1,11 +1,10 @@
 """Kinematics of the OpenArm right arm: FK, Jacobian, damped-least-squares IK.
 
 The arm is a 7-DOF redundant manipulator.  All control in this project is
-expressed on the *nominal tool centre point* (``pdl_tool_tcp``): the
-uncompressed tip of the series-elastic tool, i.e. a frame that is rigidly
-attached to the flange.  Using the nominal TCP (rather than the compressed tip)
-keeps the force loop a pure position loop on a compliant plant, which is what
-makes the admittance controller stable at 500 Hz.
+expressed on the *grasp point* (``galbot_tcp``): the frame between the two
+silicone pads on the Galbot gripper, rigidly attached to the flange.  The arm is
+a pure position loop on this point; the grip force is regulated by the gripper
+hinge servo, not by moving the arm.
 """
 from __future__ import annotations
 

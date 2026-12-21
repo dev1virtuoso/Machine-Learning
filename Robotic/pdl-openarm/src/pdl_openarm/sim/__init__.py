@@ -5,9 +5,10 @@ from pdl_openarm.sim.scene import (
     build_spec,
     dump_scene,
     openarm_asset,
-    set_pad_pose,
+    set_object_pose,
+    update_silicone_visual,
 )
-from pdl_openarm.sim.env import EnvConfig, Episode, PressEnv
+from pdl_openarm.sim.env import EnvConfig, Episode, GraspEnv
 
 __all__ = [
     "SceneConfig",
@@ -15,8 +16,9 @@ __all__ = [
     "build_spec",
     "dump_scene",
     "openarm_asset",
-    "set_pad_pose",
+    "set_object_pose",
+    "update_silicone_visual",
     "EnvConfig",
     "Episode",
-    "PressEnv",
+    "GraspEnv",
 ]

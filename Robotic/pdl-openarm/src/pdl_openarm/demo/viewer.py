@@ -187,7 +187,7 @@ class HudCanvas:
         return y + 12
 
     def _force_block(self, draw, hud: Hud, y: int) -> int:
-        draw.text((CX, y), "CONTACT FORCE", font=self.f["cap"], fill=DIM)
+        draw.text((CX, y), "GRIP FORCE", font=self.f["cap"], fill=DIM)
         draw.text((X1, y), "[N]", font=self.f["cap"], fill=DIM, anchor="ra")
         y += 18
 
@@ -229,7 +229,7 @@ class HudCanvas:
         else:
             state = "CONTACT" if prob >= 0.5 else "no contact"
         col = ACCENT if (not math.isnan(prob) and prob >= 0.5) else DIM
-        draw.text((CX, y), "onset", font=self.f["label"], fill=DIM)
+        draw.text((CX, y), "contact", font=self.f["label"], fill=DIM)
         draw.text((CX + 52, y), "\u2014" if math.isnan(prob) else f"p = {prob:.2f}", font=self.f["smallb"], fill=FG)
         draw.text((X1, y), state, font=self.f["smallb"], fill=col, anchor="ra")
         y += 18

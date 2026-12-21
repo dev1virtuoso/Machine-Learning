@@ -72,7 +72,7 @@ class PairDataset(Dataset):
             # otherwise be trivially one-class)
             phase = arrays["frame_phase"]
             contact = force > 0.5
-            self.pre_contact.append(list(zip(*np.where((phase == PHASE_ID["advance"]) & ~contact))))
+            self.pre_contact.append(list(zip(*np.where((phase == PHASE_ID["approach"]) & ~contact))))
             parts.append(build_pairs(arrays, frame_kind=frame_kind))
         for t_idx, part in enumerate(parts):
             part["template_a"] = np.full(len(part["log_alpha"]), t_idx, dtype=np.int64)

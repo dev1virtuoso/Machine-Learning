@@ -11,10 +11,10 @@ flowchart TB
     CLI --> EVAL
 
     subgraph SIM["sim/ — MuJoCo"]
-        S1["scene.py<br/>MjSpec composes official cell + force plate + SEA tool + cameras + distractors"]
+        S1["scene.py<br/>MjSpec composes official cell + Galbot gripper + silicone pads + block + cameras + distractors"]
         S2["kinematics.py<br/>FK / Jacobian / DLS-IK (scratch MjData)"]
         S3["controller.py<br/>min-jerk trajectory / slerp / admittance"]
-        S4["env.py<br/>PressEnv: phase machine, sensing, recording"]
+        S4["env.py<br/>GraspEnv: phase machine, grip-force servo, sensing, recording"]
         S1 --> S4
         S2 --> S4
         S3 --> S4
@@ -84,7 +84,7 @@ demo/estimator.py   checkpoint -> ForceEstimator
                     ln F = probe(p)               (1-D ridge, fitted once)
                     F = exp(ln F),  contact = sigmoid(head(z))
 
-demo/session.py     drives PressEnv via its step_callback:
+demo/session.py     drives GraspEnv via its step_callback:
                     500 Hz control -> render 128^2 at display cadence, score every
                     estimate against env.normal_force(), pace to wall clock
 
@@ -112,7 +112,7 @@ Two boundaries are deliberate:
 ```mermaid
 sequenceDiagram
     participant C as collect.py
-    participant E as PressEnv
+    participant E as GraspEnv
     participant M as MuJoCo
     participant S as EpisodeStore
     participant T as train.py
@@ -120,10 +120,10 @@ sequenceDiagram
 
     loop template t ∈ 0..23
         loop force_sp ∈ {4 … 45} N
-            C->>E: reset(pad_offset, variation)
+            C->>E: reset(object_offset, variation, half_width)
             C->>E: run_episode(force_sp)
             E->>M: 500 Hz: IK → PD torque → mj_step
-            M-->>E: contact force / qpos / images
+            M-->>E: pad contact force / spring force / qpos / images
             E-->>C: Episode (log + frames + valid)
         end
         C->>S: save_template(tNNN.npz)
@@ -139,8 +139,8 @@ sequenceDiagram
 
 | Interface | Signature | Guarantee |
 |---|---|---|
-| Scene | `build_model(SceneConfig) -> MjModel` | Stable node names (`pdl_pad` / `pdl_tool_*` / `pdl_tool_tcp`) |
-| Environment | `PressEnv.run_episode(force_sp) -> Episode` | `log` contains `force_n` (N, compression positive), `compression` (m), `phase` |
+| Scene | `build_model(SceneConfig) -> MjModel` | Stable node names (`pdl_object` / `pdl_silicone_*` / `galbot_tcp`) |
+| Environment | `GraspEnv.run_episode(force_sp) -> Episode` | `log` contains `force_n` (grip force, N), `compression` (m), `phase` |
 | Data | `EpisodeStore.template(i) -> dict[str, ndarray]` | Keys match `data/schema.py`; `valid` is already marked |
 | Encoder | `encoder(images) -> z (B, D)` | Images `(B, 3·n_frames, H, W)`, normalized to [−1, 1] |
 | Directions | `DimensionalDecomposition.project(z) -> (u·z, z_⊥)` | `u` is a unit vector (`u.norm()==1`) |
@@ -154,12 +154,12 @@ sequenceDiagram
 2. **Computed-torque PD**: the cell's stock position servo (kp=200) sags >10 cm under
    45 N of contact and cannot do force control. We instead drive the joints with
    `qfrc_applied = qfrc_bias + kp·e − kd·q̇` (within the joint torque limits).
-   The fingers and lifter keep their stock servos.
-3. **Nominal TCP**: IK tracks the "uncompressed foam face" (`pdl_tool_tcp`), so force
-   control is a pure position loop acting on an elastic plant — stable and
-   analytically tractable.
+   The Galbot gripper and the lifter keep their stock position servos.
+3. **Nominal TCP**: IK tracks the grasp point site `galbot_tcp` (between the two
+   pads), so the arm is a pure position loop while the *gripper* hinge runs the
+   force loop on the silicone springs — the arm never has to move to regulate force.
 4. **Phase-based recording**: fixed frame counts are taken from each of the
-   `advance / press / hold` phases, and pairs are aligned by phase and phase progress,
+   `approach / close / hold` phases, and pairs are aligned by phase and phase progress,
    eliminating temporal-alignment error.
 5. **Template split**: training/validation/test templates never overlap (18 / 3 / 3).
    The probe is fit only on in-range forces of the test templates, then extrapolated

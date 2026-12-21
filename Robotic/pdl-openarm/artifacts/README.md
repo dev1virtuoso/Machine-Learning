@@ -19,7 +19,7 @@ reported results; the large, regenerable outputs are ignored by Git.
 
 | Path | Contents | How to regenerate |
 |---|---|---|
-| `data/tier1/` | Tier-1 dataset (~50 MB, 24 templates × 8 setpoints) | `pdl-openarm collect --out artifacts/data/tier1` |
+| `data/tier1/` | Tier-1 grasp dataset (~80 MB, 24 templates × 8 grip-force setpoints) | `pdl-openarm collect --out artifacts/data/tier1` |
 | `runs/demo_<variant>/` | Checkpoints produced by a live training demo | `./demo.sh --mode train` |
 | `demo/*.gif` | Recordings of the live demo (a few MB each) | `./demo.sh --headless --episodes 5 --record artifacts/demo/demo.gif` |
 | `runs/` | Per-variant checkpoints and training logs (~17 MB) | `pdl-openarm train ...` or `python scripts/run_experiments.py` |

@@ -37,59 +37,85 @@ def dataclass_from_dict(cls: type, data: dict[str, Any]):
 # simulation
 # --------------------------------------------------------------------------- #
 @dataclass(frozen=True)
-class ToolSpec:
-    """Series-elastic force-sensing tool bolted to the right flange.
+class GripperSpec:
+    """Galbot parallel-jaw gripper mounted on the OpenArm right flange.
 
-    The tool is a compliant pad: a foam tip slides on a prismatic joint against
-    a collar, spring ``stiffness`` N/m with ``stroke`` m of travel.  Compression
-    is therefore a direct, visible transducer of the axial contact force, which
-    is exactly the condition PDL is designed for (force information present in
-    the observation, but not organised in the representation).
+    Geometry and dynamics come from the vendored official description
+    (``vendor/galbot_gripper``): drive hinge ``right_gripper_joint`` in
+    ``[0, 1.703]`` rad, TCP at 0.1465 m, actuator kp = 200, kv = 0.35, torque
+    limit ±3.825 N·m.  ``0 rad`` is fully open (~0.125 m between the finger
+    faces), ``1.703 rad`` is fully closed.
+
+    ``mount_quat`` orients the gripper base on the OpenArm flange so that the
+    Galbot approach axis (+x, towards the fingers) is the flange approach
+    (-z) and the finger opening axis (+y) is the flange +y.  At the home
+    posture that makes the gripper point along world +x with the fingers
+    opening along world ±y: it can close around a vertical cylinder standing
+    on the cell table.
     """
 
-    mount_z: float = 0.030          # collar centre, distance from the flange
-    collar_half_len: float = 0.014
-    collar_radius: float = 0.022
-    shaft_length: float = 0.070     # rigid shaft from collar bottom to foam top
-    shaft_radius: float = 0.010
-    foam_length: float = 0.090      # compliant foam, slides on the SEA joint
-    tip_radius: float = 0.020
-    stroke: float = 0.045
-    stiffness: float = 2500.0
-    damping: float = 30.0
-    tip_mass: float = 0.08
-
-    @property
-    def flange_to_tip(self) -> float:
-        """Distance from the flange origin to the uncompressed tip face (m).
-
-        0.200 m: the probe reaches 11 cm past the closed gripper jaws, so only
-        the foam tip can touch the plate.
-        """
-        return self.mount_z + self.collar_half_len + self.shaft_length + self.foam_length
+    mount_quat: tuple[float, float, float, float] = (0.70710678, 0.0, 0.70710678, 0.0)
+    open_angle: float = 0.0
+    close_angle: float = 1.703
+    kp: float = 200.0
+    kv: float = 0.35
+    torque_limit: float = 12.0         # N·m; the stock Galbot value 3.825 caps grip force at ~21 N
+    finger_face_y: float = 0.0055      # |finger-local y| of the inner blade face
+    open_width: float = 0.125          # gap between the inner faces, fully open (m)
+    close_width: float = 0.0023        # gap, fully closed (m)
+    standoff: float = 0.020            # spacer between the flange and the gripper palm (m)
+    pad_gap_slope: float = 0.0617      # d(pad-surface gap)/d(hinge angle), measured from the official link geometry (m/rad)
 
 
 @dataclass(frozen=True)
-class PadSpec:
-    """Vertical force plate: the contact target the tool presses along +x.
+class SiliconeSpec:
+    """Soft silicone pad bonded to the inner face of each finger.
 
-    A plate on a post, facing the arm.  Pressing horizontally means the tool
-    can stay along the gripper axis (its natural direction) for the whole
-    episode, so the wrist never has to leave its comfortable range and the tool
-    never approaches the arm's own collision geometry.
+    Two pads (one per finger) are the only compliant element and the only force
+    transducer: each pad is a box on a prismatic spring joint along the closing
+    axis, so the grip force is ``F = k * (x_left + x_right)`` with ``x`` the visible
+    compression.  The numbers match a 12 mm sheet of Shore 00-30 silicone cut to
+    26 x 18 mm (see docs/SILICONE.md): equivalent stiffness
+    ``k = E*A/t ~ 120 kPa * 26*18 mm^2 / 12 mm ~ 4.7 kN/m`` per pad.
+
+    ``face_y``, ``center_x`` locate the pad in the finger's local frame (the
+    finger body frame at the reference grasp angle).
     """
 
-    x: float = 0.660            # front face of the plate
-    y: float = -0.165
-    z: float = 1.118            # plate centre height
-    half_w: float = 0.070
-    half_h: float = 0.070
-    thickness: float = 0.020
-    friction: tuple[float, float, float] = (1.0, 0.02, 0.001)
+    thickness: float = 0.0120
+    width: float = 0.0180          # finger-local z
+    length: float = 0.0260         # finger-local x
+    stiffness: float = 4700.0      # N/m per pad
+    damping: float = 8.0
+    stroke: float = 0.0065
+    friction: tuple[float, float, float] = (1.2, 0.02, 0.001)
+    face_y: float = 0.0055
+    center_x: float = 0.0070
+    # documented material (not used by the simulation, kept with the data)
+    shore: str = "00-30"
+    youngs_kpa: float = 120.0
 
-    @property
-    def face_center(self) -> tuple[float, float, float]:
-        return (self.x, self.y, self.z)
+
+@dataclass(frozen=True)
+class ObjectSpec:
+    """Rigid block standing on the cell table that the gripper picks up.
+
+    ``half_width`` is along the closing axis (y) and is what the pads squeeze;
+    ``half_depth`` is along the approach axis (x) and must stay shorter than the
+    pads (26 mm), otherwise the long Galbot fingers reach the block's far face
+    and pinch it with bare metal instead of silicone.
+    """
+
+    x: float = 0.660
+    y: float = -0.165
+    half_width: float = 0.030
+    half_depth: float = 0.015
+    height: float = 0.160
+    grasp_height: float = 0.105        # TCP height above the table when grasping
+    mass: float = 0.120
+    friction: tuple[float, float, float] = (1.0, 0.02, 0.001)
+    rgba: tuple[float, float, float, float] = (0.86, 0.28, 0.20, 1.0)
+    width_jitter: float = 0.003
 
 
 @dataclass(frozen=True)
@@ -103,11 +129,11 @@ class CameraSpec:
 
 def default_cameras() -> tuple[CameraSpec, ...]:
     return (
-        # Close third-person view of tool and pad: the compression is legible.
-        CameraSpec("cam_side", (0.520, -0.450, 1.300), (0.665, -0.165, 1.115), 32.0),
-        # Head-height view from above the plate: a different vantage point of
-        # the same physical scene (used for cross-view robustness checks).
-        CameraSpec("cam_above", (0.550, -0.520, 1.520), (0.660, -0.165, 1.110), 34.0),
+        # Elevated side view of the grasp: both silicone pads and their
+        # compression are legible.
+        CameraSpec("cam_grasp", (0.470, -0.430, 1.430), (0.655, -0.165, 1.075), 30.0),
+        # Lower side view (second vantage point).
+        CameraSpec("cam_side", (0.560, -0.520, 1.220), (0.655, -0.165, 1.075), 34.0),
         # Context view of the whole cell workspace.
         CameraSpec("cam_wide", (0.90, -0.72, 1.58), (0.40, -0.16, 1.05), 55.0),
     )
@@ -115,17 +141,14 @@ def default_cameras() -> tuple[CameraSpec, ...]:
 
 @dataclass(frozen=True)
 class SceneConfig:
-    pad: PadSpec = field(default_factory=PadSpec)
-    tool: ToolSpec = field(default_factory=ToolSpec)
+    gripper: GripperSpec = field(default_factory=GripperSpec)
+    silicone: SiliconeSpec = field(default_factory=SiliconeSpec)
+    object: ObjectSpec = field(default_factory=ObjectSpec)
     cameras: tuple[CameraSpec, ...] = field(default_factory=default_cameras)
     table_top: float = 1.005
     offscreen_size: int = 1024
-    primary_camera: str = "cam_side"
-    occlusion_camera: str = "cam_above"
-
-    @property
-    def pad_top(self) -> float:
-        return self.table_top
+    primary_camera: str = "cam_grasp"
+    occlusion_camera: str = "cam_side"
 
 
 @dataclass(frozen=True)
@@ -136,21 +159,29 @@ class EnvConfig:
     record_hz: float = 30.0
     settle_time: float = 0.30
     traverse_time: float = 0.55
-    descend_time: float = 0.40
-    press_time: float = 0.80
+    approach_time: float = 0.45
+    close_time: float = 0.90
     hold_time: float = 0.60
-    retract_time: float = 0.40
-    hover_gap: float = 0.120
-    pregrasp_gap: float = 0.015
-    approach_speed: float = 0.020      # m/s, touch phase
+    lift_time: float = 0.50
+    lower_time: float = 0.40
+    release_time: float = 0.35
+    retract_time: float = 0.45
+    pregrasp_gap: float = 0.110      # TCP distance in front of the grasp pose
+    grasp_offset: float = 0.004      # TCP sits this far ahead of the pad centre (pads centred on the object)
+    lift_height: float = 0.040       # TCP rise during the carry phase
+    grip_ramp_fraction: float = 0.45  # share of close_time spent ramping to the setpoint
+    grip_servo_gain: float = 0.050   # rad / (N s): integral gain of the grip-force servo
+    grip_servo_max_rate: float = 1.0  # rad/s cap on the gripper command rate
+    free_close_rate: float = 0.15    # rad/s while the fingers travel without contact
+    preclose_rate: float = 2.5       # rad/s: open-loop pre-close during the approach
+    preclose_margin: float = 0.002   # pad-surface clearance to the object after pre-close (m)
+    open_rate: float = 3.0           # rad/s while releasing
     control_mode: str = "pd_torque"      # "pd_torque" (computed torque) | "servo"
     stiffness_scale: float = 20.0        # PD stiffness per N.m of joint torque limit
     damping_ratio: float = 0.08          # kd = damping_ratio * kp
     gravity_compensation: bool = True    # feed-forward qfrc_bias
-    admittance_gain: float = 1.2e-2      # m / (N s)
-    max_descend_speed: float = 0.12      # m/s
-    force_safety_factor: float = 1.6
-    max_force: float = 70.0
+    max_grip_force: float = 90.0
+    object_lift_tolerance: float = 0.015
 
     @property
     def substeps(self) -> int:
@@ -166,19 +197,18 @@ class DataConfig:
     force_setpoints: tuple[float, ...] = (4.0, 5.6, 8.0, 11.0, 16.0, 22.0, 31.0, 45.0)
     n_templates: int = 24
     n_hold_frames: int = 12
-    n_press_frames: int = 12
-    n_descend_frames: int = 6
-    pad_jitter_xy: float = 0.012
-    pad_jitter_yaw: float = 0.20      # rad
+    n_close_frames: int = 12
+    n_approach_frames: int = 6
+    object_xy_jitter: float = 0.008
+    object_width_jitter: float = 0.003
     camera_jitter_pos: float = 0.020  # m, per-template camera displacement
     camera_jitter_deg: float = 3.0    # deg, per-template camera rotation
     light_jitter: float = 0.15        # +-15% key light intensity
     distractor_xy: tuple[float, float] = (0.52, 0.05)
     seed: int = 20261129
     out_dir: str = "artifacts/data/tier1"
-    validity_tol: float = 0.12        # relative force-tracking tolerance for a valid episode
-    render_occluded: bool = False     # also render the occlusion camera into a sibling dir
-
+    validity_tol: float = 0.12        # relative grip-force tolerance for a valid episode
+    render_occluded: bool = False
 
 # --------------------------------------------------------------------------- #
 # PDL

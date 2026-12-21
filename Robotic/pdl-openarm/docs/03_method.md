@@ -132,8 +132,9 @@ selection also uses the projected $R^2$.
 ## 6b. Deployment form of the same estimator (live demo)
 
 Algorithm 2 is an offline procedure (encode a dataset, fit a ridge probe, report
-$R^2$). The live demo runs the *same* quantity online, which is the closest thing to
-the deployment form of report §7.1:
+$R^2$). The live demo runs the *same* quantity online — the gripper closes on the block, the
+pads compress, and the reading is produced from camera frames only — which is the
+closest thing to the deployment form of report §7.1:
 
 $$\hat F = \exp\bigl(a\,(u^\top z) + b\bigr), \qquad z = E(2\times128^2\ \text{frames})$$
 
@@ -153,5 +154,5 @@ $\ln F$ while the orthogonal residual carries the scene is the method, made visi
 |---|---|---|---|
 | Backbone | Pretrained VLM/VLA | Small CNN trained from scratch | Purer geometry conclusions, but absolute R² cannot be compared directly with the report's numbers |
 | Data | RH20T / ForceVLA-Data / TaF / EgoPhys | MuJoCo Tier-1 (controllable, pairable) | Yields **exact** $\ln\alpha$; lower external validity |
-| Force sensing | Wrist F/T, tactile | SEA compression + contact wrench | Physically equivalent ($F=kx$), and cross-validated against contact force |
+| Force sensing | Wrist F/T, tactile | Two silicone pads (k = 4.7 kN/m) on the gripper fingers: spring compression + contact wrench | Physically equivalent ($F=kx$), measured while grasping, cross-validated against the contact wrench |
 | Deployment monitoring | Described in §7.4 | `runner.py::monitor` ($u^\top z$ correlation, calibration interval, out-of-range fraction) | Quantifiable |

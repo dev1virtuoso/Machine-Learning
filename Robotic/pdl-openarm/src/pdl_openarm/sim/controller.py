@@ -102,3 +102,64 @@ class AdmittanceForceController:
         speed = self.gain * (force_target - force_measured)
         speed = float(np.clip(speed, -self.max_speed, self.max_speed))
         return speed * self.dt
+
+
+class GripForceServo:
+    """Integral force controller for the Galbot gripper drive.
+
+    The plant is the silicone pad spring: commanding the drive hinge deeper by
+    ``dq`` compresses the pads by ``dx ~ 0.039 m * dq`` (per radian of the
+    official linkage), so force rises steeply with the command.  The servo
+    integrates the force error into the hinge command, with three rates:
+
+    * free travel  — no contact yet (``F < contact_eps``): close at ``free_rate``;
+    * regulation   — ``dq/dt = clip(gain * (F_target - F), -max_rate, max_rate)``;
+    * release      — ``F_target <= 0``: open at ``open_rate`` until fully open.
+
+    The actuator itself is the gripper's stock position servo (kp 200, kv 0.35,
+    torque limit 3.825 N m), so the command written here is a hinge angle.
+    """
+
+    def __init__(
+        self,
+        gain: float = 0.02,
+        max_rate: float = 2.0,
+        free_rate: float = 1.5,
+        open_rate: float = 3.0,
+        open_angle: float = 0.0,
+        close_angle: float = 1.703,
+        dt: float = 0.002,
+        contact_eps: float = 0.5,
+        lead: float = 0.35,
+    ):
+        self.gain = float(gain)
+        self.max_rate = float(max_rate)
+        self.free_rate = float(free_rate)
+        self.open_rate = float(open_rate)
+        self.open_angle = float(open_angle)
+        self.close_angle = float(close_angle)
+        self.dt = float(dt)
+        self.contact_eps = float(contact_eps)
+        self.lead = float(lead)
+
+    def reset(self, angle: float | None = None) -> None:
+        self._angle = self.open_angle if angle is None else float(angle)
+
+    def step(self, target: float, force: float, command: float, angle: float | None = None,
+             open_loop: bool = False) -> float:
+        """Return the next hinge command angle (rad).
+
+        ``angle`` is the measured hinge angle; during free travel the command is
+        kept at most ``lead`` rad ahead of it so it cannot wind up against the
+        mechanical stop before the pads even touch.
+        """
+        dt = self.dt
+        if target <= 0.0:                       # release: open the fingers
+            return max(self.open_angle, command - self.open_rate * dt)
+        if open_loop or force < self.contact_eps:   # free travel until contact
+            nxt = min(self.close_angle, command + self.free_rate * dt)
+            if angle is not None:
+                nxt = min(nxt, angle + self.lead)
+            return nxt
+        rate = float(np.clip(self.gain * (target - force), -self.max_rate, self.max_rate))
+        return float(np.clip(command + rate * dt, self.open_angle, self.close_angle))

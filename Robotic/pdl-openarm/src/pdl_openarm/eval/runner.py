@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader
 from pdl_openarm.config import RunConfig
 from pdl_openarm.data.dataset import FrameDataset, ProbeDataset, encode_dataset, frames_to_tensor
 from pdl_openarm.data.schema import EpisodeStore
+from pdl_openarm.sim.env import PHASE_ID
 from pdl_openarm.eval.benchmark import context_calibrated_probe, dimensional_probing_benchmark
 from pdl_openarm.eval.extrapolate import zero_shot_extrapolation
 from pdl_openarm.eval.probe import RidgeProbe, group_kfold_splits, r2_score
@@ -88,7 +89,7 @@ def proprioceptive_ceiling(root: str, templates: list[int], in_range_max: float)
         qv = arrays["qvel"][np.arange(idx.shape[0])[:, None], idx]
         force = arrays["force_n"][np.arange(idx.shape[0])[:, None], idx]
         phase = arrays["frame_phase"]
-        keep = (phase == 5) & (force > 1.0) & (force <= in_range_max)
+        keep = (phase == PHASE_ID["hold"]) & (force > 1.0) & (force <= in_range_max)
         for k, f in zip(*np.where(keep)):
             feats.append(np.concatenate([q[k, f], qv[k, f]]))
             forces.append(force[k, f])

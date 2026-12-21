@@ -173,7 +173,7 @@ def _sim_figure(sim: dict, out: Path) -> None:
     ax.plot([0, 50], [0, 50], "k--", lw=0.8)
     ax.set_xlabel("force setpoint (N)")
     ax.set_ylabel("measured hold force (N)")
-    ax.set_title("Simulated force-plate tracking")
+    ax.set_title("Simulated grip-force tracking")
     ax.grid(alpha=0.25)
     fig.tight_layout()
     fig.savefig(out)
@@ -254,11 +254,11 @@ def build_report(results_dir: str | Path, out_path: str | Path, figures_dir: str
     if sim:
         lines.append("## 1. Simulation validity\n")
         lines.append(
-            f"Force-plate tracking over {len(sim['rows'])} episodes: mean relative error "
+            f"Grip-force tracking over {len(sim['rows'])} episodes: mean relative error "
             f"**{sim['mean_rel_err'] * 100:.2f}%**, worst **{sim['max_rel_err'] * 100:.2f}%**, "
             f"all episodes valid: **{sim['all_valid']}**.\n"
         )
-        lines.append("| setpoint (N) | plate offset (mm) | measured (N) | std (N) | rel. error | compression (mm) | valid |")
+        lines.append("| setpoint (N) | object offset (mm) | measured (N) | std (N) | rel. error | compression (mm) | valid |")
         lines.append("|---|---|---|---|---|---|---|")
         for row in sim["rows"]:
             off = row.get("pad_offset", [0.0, 0.0])

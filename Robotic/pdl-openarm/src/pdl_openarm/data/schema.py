@@ -1,24 +1,24 @@
 """On-disk layout of a PDL dataset.
 
-One ``.npz`` file per task template (a fixed plate pose + approach trajectory)::
+One ``.npz`` file per task template (fixed object pose/radius + camera context)::
 
     templates/t000.npz
         images        (K, F, H, W, 3) uint8    selected RGB frames
         frame_log_idx (K, F) int32            index of each frame in the log arrays
         frame_phase   (K, F) int8             phases.PHASES id of each frame
         frame_progress(K, F) float32          0..1 progress inside its phase
-        force_n       (K, T) float32          axial force (N), ground truth
-        sea_force     (K, T) float32          force implied by the tool deflection
-        compression   (K, T) float32          tool deflection (m)
+        force_n       (K, T) float32          grip force from the pad contact wrench (N)
+        sea_force     (K, T) float32          grip force implied by the silicone deflection
+        compression   (K, T) float32          total pad compression (m)
         qpos          (K, T, 7) float32       arm joint positions
         qvel          (K, T, 7) float32
         tcp           (K, T, 3) float32       nominal TCP position
         phase         (K, T) int8
-        cmd           (K, T) float32          commanded axial position
-        force_sp      (K,) float32            force setpoint of the episode
+        cmd           (K, T) float32          commanded axial TCP coordinate
+        force_sp      (K,) float32            grip force setpoint of the episode
         valid         (K,) bool
-        pad_offset    (2,) float32            per-template plate displacement (m)
-        axis          (3,) float32            pressing axis in world coordinates
+        pad_offset    (3,) float32            per-template object dx, dy (m) and radius (m)
+        axis          (3,) float32            approach axis in world coordinates
         camera        () <U16
 
 ``K`` is the number of force setpoints, ``F`` the number of stored frames and
@@ -35,7 +35,7 @@ import numpy as np
 
 from pdl_openarm.sim.env import PHASE_ID, Episode, select_frames
 
-FRAME_PHASES = ("advance", "press", "hold")
+FRAME_PHASES = ("approach", "close", "hold")
 
 
 @dataclass
@@ -49,12 +49,14 @@ class Manifest:
     control_dt: float
     record_hz: float
     frames_per_episode: int
-    n_advance_frames: int
-    n_press_frames: int
+    n_approach_frames: int
+    n_close_frames: int
     n_hold_frames: int
-    pad_jitter_xy: float
+    object_xy_jitter: float
     seed: int
-    tool: dict[str, Any] = field(default_factory=dict)
+    gripper: dict[str, Any] = field(default_factory=dict)
+    silicone: dict[str, Any] = field(default_factory=dict)
+    object: dict[str, Any] = field(default_factory=dict)
     scene: dict[str, Any] = field(default_factory=dict)
     valid_fraction: float = 0.0
     notes: str = ""

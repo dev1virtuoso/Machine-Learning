@@ -1,10 +1,11 @@
 """Tier-1 dimensional-pair data collection in MuJoCo.
 
-For each *template* (a fixed plate pose and approach trajectory) the same
-episode is executed at every force setpoint.  Because the scene, the camera and
-the trajectory are identical, any two episodes of a template differ only by the
-force-induced compression of the compliant tool: they are exact dimensional
-pairs in the sense of report Section 3.3 / 4.4 (Tier 1).
+For each *template* (a fixed object pose/radius, camera, lighting and
+distractor) the same grasp episode is executed at every **grip-force** setpoint.
+Because the scene, the camera and the trajectory are identical, any two
+episodes of a template differ only by the force-induced compression of the two
+silicone pads: they are exact dimensional pairs in the sense of report
+Section 3.3 / 4.4 (Tier 1).
 """
 from __future__ import annotations
 
@@ -17,14 +18,21 @@ import numpy as np
 from pdl_openarm.config import DataConfig, EnvConfig
 from pdl_openarm.data.schema import Manifest, episode_to_arrays, save_template
 from pdl_openarm.data.pairs import build_pairs
-from pdl_openarm.sim.env import PressEnv
+from pdl_openarm.sim.env import GraspEnv
 
 
 def template_offsets(cfg: DataConfig, seed: int) -> np.ndarray:
-    """Per-template plate displacements ``(dy, dz)`` in metres."""
+    """Per-template object displacements ``(dx, dy)`` in metres."""
     rng = np.random.default_rng(seed)
-    raw = rng.normal(0.0, cfg.pad_jitter_xy / 2.0, size=(cfg.n_templates, 2))
-    return np.clip(raw, -cfg.pad_jitter_xy, cfg.pad_jitter_xy)
+    raw = rng.normal(0.0, cfg.object_xy_jitter / 2.0, size=(cfg.n_templates, 2))
+    return np.clip(raw, -cfg.object_xy_jitter, cfg.object_xy_jitter)
+
+
+def template_radii(cfg: DataConfig, env_cfg: EnvConfig, seed: int) -> np.ndarray:
+    """Per-template object half-width (the squeezed dimension): nominal + jitter."""
+    rng = np.random.default_rng(seed + 13)
+    raw = rng.uniform(-cfg.object_width_jitter, cfg.object_width_jitter, size=cfg.n_templates)
+    return env_cfg.scene.object.half_width + raw
 
 
 def collect_dataset(
@@ -38,9 +46,10 @@ def collect_dataset(
     """Run the full collection sweep and write a dataset directory."""
     out = Path(out_dir or cfg.out_dir)
     (out / "templates").mkdir(parents=True, exist_ok=True)
-    env = PressEnv(env_cfg or EnvConfig(), render=True, camera=camera)
+    env = GraspEnv(env_cfg or EnvConfig(), render=True, camera=camera)
     env.camera = camera or env.camera
     offsets = template_offsets(cfg, cfg.seed)
+    radii = template_radii(cfg, env.cfg, cfg.seed)
     rng = np.random.default_rng(cfg.seed + 7)
     variations = [
         {
@@ -62,15 +71,16 @@ def collect_dataset(
         render_size=env.cfg.render_size,
         control_dt=env.cfg.control_dt,
         record_hz=env.cfg.record_hz,
-        frames_per_episode=cfg.n_descend_frames + cfg.n_press_frames + cfg.n_hold_frames,
-        n_advance_frames=cfg.n_descend_frames,
-        n_press_frames=cfg.n_press_frames,
+        frames_per_episode=cfg.n_approach_frames + cfg.n_close_frames + cfg.n_hold_frames,
+        n_approach_frames=cfg.n_approach_frames,
+        n_close_frames=cfg.n_close_frames,
         n_hold_frames=cfg.n_hold_frames,
-        pad_jitter_xy=cfg.pad_jitter_xy,
         seed=cfg.seed,
-        tool=dict(env.cfg.scene.tool.__dict__),
+        object_xy_jitter=cfg.object_xy_jitter,
+        gripper=dict(env.cfg.scene.gripper.__dict__),
+        silicone=dict(env.cfg.scene.silicone.__dict__),
+        object=dict(env.cfg.scene.object.__dict__),
         scene={
-            "pad": dict(env.cfg.scene.pad.__dict__),
             "cameras": [c.__dict__ for c in env.cfg.scene.cameras],
             "table_top": env.cfg.scene.table_top,
         },
@@ -83,10 +93,10 @@ def collect_dataset(
     for ti in indices:
         episodes = []
         for sp in setpoints:
-            env.reset(tuple(offsets[ti]), 0.0, variation=variations[ti])
+            env.reset(tuple(offsets[ti]), 0.0, variation=variations[ti], radius=float(radii[ti]))
             ep = env.run_episode(sp, record_frames=True, camera=env.camera, template=ti)
             episodes.append(
-                episode_to_arrays(ep, cfg.n_descend_frames, cfg.n_press_frames, cfg.n_hold_frames)
+                episode_to_arrays(ep, cfg.n_approach_frames, cfg.n_close_frames, cfg.n_hold_frames)
             )
             valid_count += int(ep.valid)
             done += 1

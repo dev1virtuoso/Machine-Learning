@@ -15,7 +15,7 @@ a GPU, use `MUJOCO_GL=osmesa`.
 ## 2. Typical workflow
 
 ```bash
-# 1) Validate the scene and force tracking
+# 1) Validate the scene and grip-force tracking
 pdl-openarm scene --preview artifacts/scene/preview.png
 pdl-openarm sim-check --out artifacts/sim/sim_check.json
 
@@ -49,13 +49,14 @@ python scripts/run_experiments.py --epochs 16
 
 | Symptom | Adjustment |
 |---|---|
-| Force does not reach the setpoint | Increase `admittance_gain` (0.02) and `max_descend_speed` |
-| Force oscillation | Decrease `admittance_gain`, increase `damping_ratio` |
+| Grip force does not reach the setpoint | raise `env.scene.gripper.torque_limit` (the stock 3.825 N·m caps it at ≈21 N); check `preclose_margin` |
+| Grip force oscillates / overshoots at low setpoints | lower `grip_servo_gain`, lower `free_close_rate`, raise `preclose_margin` |
+| Object slips out while closing | centre the pads (`grasp_offset`), keep object depth < 26 mm, check pad friction |
 | Large position-tracking error | Increase `stiffness_scale` (25–30); watch the torque limits |
 | Images too dark | `light_jitter` / `<light>` intensity, or use `cam_wide` |
 | Training too slow | Compare `--batch-size 96`, `--epochs 12`, `--device cpu` |
 | Out of MPS memory | Lower `batch_size`, set `n_frames=1` |
-| Demo visibly slower than real time | `--display-fps 12`, `--headless`, or `--renderer gl`; rendering, not physics, is the cost (physics runs ~14× real time) |
+| Demo visibly slower than real time | `--display-fps 12`, `--headless`, or `--renderer gl`; rendering, not physics, is the cost (physics runs >10× real time) |
 | Demo window is choppy | the Tk fallback costs ~30 ms per 960×560 frame; ensure GLFW/PyOpenGL are importable so the OpenGL window is used (`--renderer gl`) |
 | Live demo epoch drags | `--max-steps-per-epoch 50` (an uncapped epoch is 210 batches) |
 
@@ -68,37 +69,35 @@ python scripts/run_experiments.py --epochs 16
 2. **180° orientation singularity**: `0.5·Σ cross(r_i, r*_i)` is zero at 180°, so IK
    converges to a wrong "reversed but zero-error" solution. We use the
    `mju_quat2Vel` rotation vector instead.
-3. **Tool self-collides with the arm**: mounting the tool along the flange's -x
-   direction pushes it into the wrist collision mesh. It now runs along the gripper
-   axis (flange -z), lengthened to 0.200 m, with a regression test.
-4. **Gripper hits the plate first**: the fingertips are shorter than the tool, but if the
-   tool is too short (< 0.12 m) they touch first. A 0.200 m tool fixes this.
+3. **Galbot palm overlaps the wrist**: bolted directly to the OpenArm flange, the
+   Galbot gripper base penetrated the OpenArm `link5` collision mesh by ~6 mm and the
+   arm could not reach the grasp pose. Fixed with a 20 mm standoff and an exclude
+   between every gripper body and the right-arm links.
+4. **Silicone pads hit their own knuckles**: the pad sits proud of the finger blade
+   and overlaps the inner-knuckle geometry at rest (≈3.5 mm penetration, a phantom 17 N
+   grip force). All pad ↔ gripper-body pairs are excluded in `sim/scene.py`.
 5. **Contact-force sign**: `mj_contactForce` returns the wrench acting on `geom2`; when
-   the tool is `geom1` it must be negated. Cross-validated against the SEA spring force.
-6. **Admittance sign**: the controller output is defined as "advance along the press
-   axis", with positive meaning deeper. An early version kept the vertical-press
-   "negative z" convention, so every press immediately backed off.
+   a pad is `geom1` the normal must be counted per contact. Cross-validated against the
+   silicone spring force (`sea_force`).
+6. **Cylinder squeezed out of the gripper**: with a round object wider than the pad the
+   contact normal is not along the closing axis and the cylinder pops out at ~30 N;
+   the Galbot finger tips also grazed its far side. The object is now a flat-faced block
+   (depth 30 mm < pad span) and the pads are centred on it (`grasp_offset = 4 mm`).
 7. **Probe leakage**: splitting by frame lets frames of the same episode appear in both
    train and test, inflating $R^2$ (measured 0.999). We now group by
    `(template, episode)`.
 8. **MPS adaptive pool**: `AdaptiveAvgPool2d(3)` is unsupported on 8×8 feature maps; we
    use 4×4.
-9. **Config drifted from the data**: the shipped dataset was collected with
-   `ToolSpec.stiffness = 2500` (the dataclass default, because `collect` was run
-   without `--config`), while `configs/default.yaml` sets 1500. Building the demo
-   environment from the YAML made the foam compress 1.67× too far for the same force,
-   so every live reading came out ~1.6× high (4 N read as 6.7 N). `demo/runner.py`
-   now rebuilds `cfg.env` from `artifacts/data/tier1/manifest.json`, and the live demo
-   replays each template's exact collection-time scene (plate offset, camera jitter,
-   light, distractor) from `data.seed` / `data.seed + 7`. This is also why the demo
-   reports in-scene numbers: a model is only valid inside its data-generating scene.
-10. **Tk cannot animate at demo speed**: rebuilding a `PhotoImage` or pasting into it
-    costs ~30 ms per 960×560 frame on macOS (the pixels go through the Tcl
-    interpreter), capping the demo at ~10 fps. The window is now an OpenGL textured
-    quad via GLFW/PyOpenGL (both already MuJoCo dependencies) at ~3 ms, with Tk kept
-    as an automatic fallback. Writing the encoder view with `env.render()` at its own
-    cadence also ping-ponged two GL contexts (~26 ms per switch), fixed by rendering
-    it immediately after the display frame.
+9. **YAML drifted from the data**: a model is only valid inside its data-generating
+   scene. `demo/runner.py` rebuilds `cfg.env` from the dataset manifest (gripper,
+   silicone stiffness, object, cameras) and replaying each template's collection-time
+   scene, so a YAML edit can never silently change the pad compression behind a
+   checkpoint's back.
+10. **Demo-only issues (carried over)**: Tk costs ~30 ms per 960×560 frame, so the
+    window is an OpenGL textured quad (GLFW/PyOpenGL) with Tk as fallback; the 128²
+    encoder view is rendered natively (downscaling the 560² view shifts the reading by
+    ~5.6 %) and rendered right after the display frame to avoid GL context ping-pong;
+    the live score is cached instead of recomputed every frame.
 11. **Retina framebuffer**: the OpenGL viewport was set from the window size in
     points (960x560) instead of `glfw.get_framebuffer_size` (1920x1120), so the
     whole demo was drawn into the bottom-left quarter of the window. The viewport
@@ -109,11 +108,12 @@ python scripts/run_experiments.py --epochs 16
 
 | Simulation | Real robot | What needs to change |
 |---|---|---|
-| Computed-torque PD | OpenArm DM motors in torque mode | Replace `PressEnv.step_physics` with CAN-FD commands |
-| SEA compression | Encoder on the foam/elastic tool, or wrist F/T | `sea_force()` |
-| Contact wrench | Wrist 6-axis F/T | `contact_force()` |
-| `cam_side` | External RealSense / head camera | `CameraSpec` |
-| Force plate | Force-calibration rig or workpiece | `PadSpec` |
+| Computed-torque PD | OpenArm DM motors in torque mode | Replace `GraspEnv.step_physics` with CAN-FD commands |
+| Galbot gripper + position servo | Galbot gripper, `set_gripper_command(width_m, velocity_mps)` | `GripperSpec`; angle ↔ width from the official linkage |
+| Silicone pad deflection | pad thickness from a side camera / depth, or stack a compliant caliper | `sea_force()` |
+| Grip contact wrench | wrist 6-axis F/T, or a pad load cell | `grip_force()` |
+| `cam_grasp` | external RealSense / head camera | `CameraSpec` |
+| Grasp block | any 60 mm wide rigid block (density ~0.4 g/cm³) | `ObjectSpec` |
 
 The PDL training pipeline is completely unchanged: as long as `(x, x', α)` and images
 can be put into the same `PairDataset`, `pdl/train.py` can be reused as is.
