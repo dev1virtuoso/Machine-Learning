@@ -1,0 +1,28 @@
+# Virtual environment and Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local model cache, datasets, and generated artifacts
+.cache/
+data/
+artifacts/
+reports/
+*.npz
+
+# Version control, tests, and documentation are not needed in the image
+.git/
+.gitignore
+.github/
+tests/
+docs/
+*.ipynb
+
+# Local configuration and secrets
+.env
+.env.*
+.DS_Store

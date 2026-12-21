@@ -1,0 +1,17 @@
+# Small, fully offline configuration used by the test suite and `mtg demo`.
+backend:
+  kind: hash
+probe:
+  epochs: 30
+  hidden: 128
+  embed_dim: 32
+data:
+  n_worlds: 8
+  items_per_world: 12
+  n_entities: 3
+  n_transitive: 2
+paths:
+  data: data/tiny
+  features: data/tiny_features
+  probes: artifacts/tiny_probes
+  reports: reports/tiny

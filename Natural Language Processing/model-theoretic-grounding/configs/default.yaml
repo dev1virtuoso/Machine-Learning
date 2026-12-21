@@ -1,0 +1,59 @@
+# Default configuration for the model-theoretic grounding toolkit.
+# Every value here is optional: mtg/config.py ships the same defaults.
+
+backend:
+  kind: auto                 # auto | qwen | hash
+  model_id: Qwen/Qwen2.5-0.5B-Instruct
+  device: auto               # auto | mps | cuda | cpu
+  dtype: float32
+  layers: [12, 24]           # hidden layers kept by the encoder
+  max_length: 512
+  cache_dir: .cache/hf
+  fallback:
+    kind: hash
+
+probe:
+  layers: [-1]               # which encoder layer(s) to pool for the probes
+  epochs: 40
+  batch_size: 64
+  lr: 0.003
+  weight_decay: 0.01
+  hidden: 256
+  dropout: 0.1
+  embed_dim: 64
+  seed: 0
+  device: auto
+  patience: 8
+  class_weights: false   # inverse-frequency CE; improves macro-F1 but costs accuracy
+
+data:
+  n_worlds: 60
+  items_per_world: 15
+  seed: 0
+  n_entities: 3
+  n_nouns: 2
+  n_attributes: 2
+  n_intransitive: 1
+  n_transitive: 2
+  closed_world_facts: true
+  include_places: true
+  include_ill_typed: true
+
+grounding:
+  max_parses: 8
+  use_probes: true
+  use_type_probe_for_parse_selection: true
+  type_weight: 1.0
+  verity_threshold: 0.5
+  uncertainty_band: 0.0
+
+server:
+  host: 127.0.0.1
+  port: 8000
+
+paths:
+  lexicon: configs/lexicon/core.yaml
+  data: data/corpus
+  features: data/features
+  probes: artifacts/probes
+  reports: reports

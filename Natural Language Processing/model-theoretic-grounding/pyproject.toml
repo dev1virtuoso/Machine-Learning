@@ -1,0 +1,83 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "model-theoretic-grounding"
+version = "0.1.0"
+description = "Model-theoretic semantic grounding for language models: categorial parsing, typed lambda semantics, finite-model checking, and lightweight hidden-state probes."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "MTG contributors" }]
+keywords = [
+  "nlp",
+  "formal-semantics",
+  "model-theory",
+  "categorial-grammar",
+  "montague",
+  "probing",
+  "grounding",
+  "interpretability",
+  "qwen",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Text Processing :: Linguistic",
+]
+dependencies = [
+  "numpy>=1.24",
+  "PyYAML>=6.0",
+  "typer>=0.12",
+  "rich>=13.0",
+  "torch>=2.0",
+]
+
+[project.optional-dependencies]
+hf = ["transformers>=4.56", "tokenizers>=0.19", "safetensors>=0.4"]
+serve = ["fastapi>=0.110", "uvicorn>=0.29", "pydantic>=2.6"]
+dev = ["pytest>=8.0", "httpx>=0.27", "ruff>=0.5", "fastapi>=0.110", "pydantic>=2.6"]
+all = [
+  "transformers>=4.56",
+  "tokenizers>=0.19",
+  "safetensors>=0.4",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "pydantic>=2.6",
+  "pytest>=8.0",
+  "httpx>=0.27",
+  "ruff>=0.5",
+]
+
+[project.scripts]
+mtg = "mtg.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-org/model-theoretic-grounding"
+Documentation = "https://github.com/your-org/model-theoretic-grounding/tree/main/docs"
+Issues = "https://github.com/your-org/model-theoretic-grounding/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mtg"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "configs", "docs", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "slow: tests that load a real language model",
+  "network: tests that need the Hugging Face hub",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501", "B008", "UP007"]

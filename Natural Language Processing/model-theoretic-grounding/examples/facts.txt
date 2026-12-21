@@ -1,0 +1,33 @@
+David is a artist.
+David is not a man.
+Emma is a artist.
+Emma is not a man.
+Gina is not a artist.
+Gina is a man.
+David is not happy.
+David is not kind.
+Emma is not happy.
+Emma is not kind.
+Gina is happy.
+Gina is kind.
+David does not work.
+Emma does not work.
+Gina does not work.
+David finds Emma.
+David does not like Emma.
+David does not find Gina.
+David does not like Gina.
+Emma finds David.
+Emma does not like David.
+Emma finds Gina.
+Emma does not like Gina.
+Gina finds David.
+Gina does not like David.
+Gina does not find Emma.
+Gina likes Emma.
+David is not in the garden.
+David is not in the market.
+Emma is not in the garden.
+Emma is in the market.
+Gina is in the garden.
+Gina is in the market.

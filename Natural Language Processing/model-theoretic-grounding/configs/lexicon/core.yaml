@@ -1,0 +1,247 @@
+# Core English lexicon for the model-theoretic grounding toolkit.
+#
+# Every entry is a word, a categorial category and a *typed* lambda term.
+# Loading the lexicon type-checks each term against the semantic type of its
+# category (see mtg.lexicon.Lexicon.validate), so the file doubles as a
+# machine-checked fragment of Montague semantics.
+#
+# Category notation:  X/Y needs a Y on its right,  X\Y needs a Y on its left.
+# Aliases (q, vp, tv, adj, pp) are expanded by mtg.cats.parse_cat.
+
+name: core-en
+version: 1
+metadata:
+  description: >-
+    Controlled English fragment: entities, common nouns, adjectives,
+    intransitive/transitive verbs, determiners (every/some/no/the/a), negation,
+    VP and NP modification, coordination of sentences/VPs/nouns, subject
+    relatives, copula with predicate nominals, and locative PPs.
+
+atoms:
+  s: t
+  np: e
+  n: e -> t
+
+symbols:
+  # ---- entities -------------------------------------------------------
+  anna: e
+  ben: e
+  cara: e
+  david: e
+  emma: e
+  felix: e
+  gina: e
+  hugo: e
+  # ---- common nouns (e -> t) ------------------------------------------
+  man: e -> t
+  woman: e -> t
+  teacher: e -> t
+  doctor: e -> t
+  child: e -> t
+  student: e -> t
+  artist: e -> t
+  friend: e -> t
+  dog: e -> t
+  cat: e -> t
+  garden: e -> t
+  market: e -> t
+  # ---- adjectives (e -> t) --------------------------------------------
+  tall: e -> t
+  kind: e -> t
+  clever: e -> t
+  tired: e -> t
+  red: e -> t
+  blue: e -> t
+  round: e -> t
+  old: e -> t
+  happy: e -> t
+  young: e -> t
+  quiet: e -> t
+  quick: e -> t
+  # ---- intransitive verbs (e -> t) ------------------------------------
+  run: e -> t
+  sleep: e -> t
+  sing: e -> t
+  dance: e -> t
+  laugh: e -> t
+  smile: e -> t
+  work: e -> t
+  walk: e -> t
+  # ---- transitive verbs (e -> e -> t) ---------------------------------
+  like: e -> e -> t
+  see: e -> e -> t
+  chase: e -> e -> t
+  own: e -> e -> t
+  help: e -> e -> t
+  know: e -> e -> t
+  feed: e -> e -> t
+  paint: e -> e -> t
+  visit: e -> e -> t
+  find: e -> e -> t
+  # ---- locative relation (e -> e -> t) --------------------------------
+  in: e -> e -> t
+
+entries:
+  # ===== proper names ==================================================
+  - {word: anna,  cat: np, term: anna,  gloss: entity constant}
+  - {word: ben,   cat: np, term: ben}
+  - {word: cara,  cat: np, term: cara}
+  - {word: david, cat: np, term: david}
+  - {word: emma,  cat: np, term: emma}
+  - {word: felix, cat: np, term: felix}
+  - {word: gina,  cat: np, term: gina}
+  - {word: hugo,  cat: np, term: hugo}
+
+  # ===== common nouns ==================================================
+  - {word: man,     cat: n, term: man,     gloss: predicative noun}
+  - {word: woman,   cat: n, term: woman}
+  - {word: teacher, cat: n, term: teacher}
+  - {word: doctor,  cat: n, term: doctor}
+  - {word: child,   cat: n, term: child}
+  - {word: student, cat: n, term: student}
+  - {word: artist,  cat: n, term: artist}
+  - {word: friend,  cat: n, term: friend}
+  - {word: dog,     cat: n, term: dog}
+  - {word: cat,     cat: n, term: cat}
+  - {word: garden,  cat: n, term: garden}
+  - {word: market,  cat: n, term: market}
+
+  # ===== adjectives: attributive (n/n) and predicative (n) =============
+  - {word: tall,   cat: adj, term: '\P:(e->t). \x:e. (P(x) and tall(x))',   gloss: attributive adjective}
+  - {word: tall,   cat: vp,   term: tall,                                     gloss: predicative adjective}
+  - {word: kind,   cat: adj, term: '\P:(e->t). \x:e. (P(x) and kind(x))'}
+  - {word: kind,   cat: vp,   term: kind}
+  - {word: clever, cat: adj, term: '\P:(e->t). \x:e. (P(x) and clever(x))'}
+  - {word: clever, cat: vp,   term: clever}
+  - {word: tired,  cat: adj, term: '\P:(e->t). \x:e. (P(x) and tired(x))'}
+  - {word: tired,  cat: vp,   term: tired}
+  - {word: red,    cat: adj, term: '\P:(e->t). \x:e. (P(x) and red(x))'}
+  - {word: red,    cat: vp,   term: red}
+  - {word: blue,   cat: adj, term: '\P:(e->t). \x:e. (P(x) and blue(x))'}
+  - {word: blue,   cat: vp,   term: blue}
+  - {word: round,  cat: adj, term: '\P:(e->t). \x:e. (P(x) and round(x))'}
+  - {word: round,  cat: vp,   term: round}
+  - {word: old,    cat: adj, term: '\P:(e->t). \x:e. (P(x) and old(x))'}
+  - {word: old,    cat: vp,   term: old}
+  - {word: happy,  cat: adj, term: '\P:(e->t). \x:e. (P(x) and happy(x))'}
+  - {word: happy,  cat: vp,   term: happy}
+  - {word: young,  cat: adj, term: '\P:(e->t). \x:e. (P(x) and young(x))'}
+  - {word: young,  cat: vp,   term: young}
+  - {word: quiet,  cat: adj, term: '\P:(e->t). \x:e. (P(x) and quiet(x))'}
+  - {word: quiet,  cat: vp,   term: quiet}
+  - {word: quick,  cat: adj, term: '\P:(e->t). \x:e. (P(x) and quick(x))'}
+  - {word: quick,  cat: vp,   term: quick}
+
+  # ===== verbs ==========================================================
+  - {word: run,    cat: vp, term: run,    gloss: intransitive verb, tags: [verb]}
+  - {word: sleep,  cat: vp, term: sleep, tags: [verb]}
+  - {word: sing,   cat: vp, term: sing, tags: [verb]}
+  - {word: dance,  cat: vp, term: dance, tags: [verb]}
+  - {word: laugh,  cat: vp, term: laugh, tags: [verb]}
+  - {word: smile,  cat: vp, term: smile, tags: [verb]}
+  - {word: work,   cat: vp, term: work, tags: [verb]}
+  - {word: walk,   cat: vp, term: walk, tags: [verb]}
+  - {word: like,  cat: tv, term: '\y:e. \x:e. like(x, y)',  gloss: transitive verb (object first), tags: [verb]}
+  - {word: see,   cat: tv, term: '\y:e. \x:e. see(x, y)', tags: [verb]}
+  - {word: chase, cat: tv, term: '\y:e. \x:e. chase(x, y)', tags: [verb]}
+  - {word: own,   cat: tv, term: '\y:e. \x:e. own(x, y)', tags: [verb]}
+  - {word: help,  cat: tv, term: '\y:e. \x:e. help(x, y)', tags: [verb]}
+  - {word: know,  cat: tv, term: '\y:e. \x:e. know(x, y)', tags: [verb]}
+  - {word: feed,  cat: tv, term: '\y:e. \x:e. feed(x, y)', tags: [verb]}
+  - {word: paint, cat: tv, term: '\y:e. \x:e. paint(x, y)', tags: [verb]}
+  - {word: visit, cat: tv, term: '\y:e. \x:e. visit(x, y)', tags: [verb]}
+  - {word: find,  cat: tv, term: '\y:e. \x:e. find(x, y)', tags: [verb]}
+
+  # ===== determiners ====================================================
+  - word: every
+    cat: q/n
+    term: '\P:(e->t). \Q:(e->t). forall x:e. (P(x) -> Q(x))'
+    gloss: universal generalised quantifier
+  - word: some
+    cat: q/n
+    term: '\P:(e->t). \Q:(e->t). exists x:e. (P(x) and Q(x))'
+    gloss: existential generalised quantifier
+  - word: 'no'
+    cat: q/n
+    term: '\P:(e->t). \Q:(e->t). not exists x:e. (P(x) and Q(x))'
+    gloss: negative generalised quantifier
+  - word: the
+    cat: q/n
+    term: '\P:(e->t). \Q:(e->t). Q(iota x:e. P(x))'
+    gloss: definite description (presupposes unique existence)
+  - word: a
+    cat: q/n
+    term: '\P:(e->t). \Q:(e->t). exists x:e. (P(x) and Q(x))'
+    gloss: indefinite article, quantificational use
+  - word: everyone
+    cat: q
+    term: '\Q:(e->t). forall x:e. Q(x)'
+    gloss: universal pronoun
+  - word: someone
+    cat: q
+    term: '\Q:(e->t). exists x:e. Q(x)'
+    gloss: existential pronoun
+  - word: a
+    cat: vp/n
+    term: '\P:(e->t). \x:e. P(x)'
+    gloss: indefinite article forming a predicate nominal VP
+  - word: a
+    cat: n/n
+    term: '\P:(e->t). P'
+    gloss: indefinite article, predicate-nominal use (no existential import)
+
+  # ===== copula, negation, auxiliaries ==================================
+  - word: is
+    cat: "(s\\np)/n"
+    term: '\P:(e->t). P'
+    gloss: copula introducing a predicate nominal
+  - word: is
+    cat: "(s\\np)/(s\\np)"
+    term: '\P:(e->t). P'
+    gloss: copula, identity on a verb phrase
+  - word: not
+    cat: "(s\\np)/(s\\np)"
+    term: '\P:(e->t). \x:e. not P(x)'
+    gloss: verb-phrase negation
+  - word: does
+    cat: "(s\\np)/(s\\np)"
+    term: '\P:(e->t). P'
+    gloss: do-support (semantically vacuous)
+
+  # ===== predication, modification, coordination ========================
+  - word: who
+    cat: "(n\\n)/(s\\np)"
+    term: '\P:(e->t). \Q:(e->t). \x:e. (Q(x) and P(x))'
+    gloss: subject relative pronoun
+  - word: and
+    cat: "(s\\s)/s"
+    term: '\p:t. \q:t. (p and q)'
+    gloss: sentence coordination
+  - word: and
+    cat: "((s\\np)\\(s\\np))/(s\\np)"
+    term: '\P:(e->t). \Q:(e->t). \x:e. (P(x) and Q(x))'
+    gloss: verb-phrase coordination
+  - word: and
+    cat: "(n\\n)/n"
+    term: '\P:(e->t). \Q:(e->t). \x:e. (P(x) and Q(x))'
+    gloss: noun coordination
+  - word: or
+    cat: "(s\\s)/s"
+    term: '\p:t. \q:t. (p or q)'
+    gloss: sentence disjunction
+  - word: quickly
+    cat: "(s\\np)\\(s\\np)"
+    term: '\P:(e->t). \x:e. (P(x) and quick(x))'
+    gloss: manner adverb
+  - word: slowly
+    cat: "(s\\np)\\(s\\np)"
+    term: '\P:(e->t). \x:e. (P(x) and quiet(x))'
+    gloss: manner adverb
+  - word: in
+    cat: "(s\\np)/q"
+    term: '\Q:((e->t)->t). \x:e. Q(\y:e. in(x, y))'
+    gloss: locative preposition forming a verb phrase
+  - word: in
+    cat: "((s\\np)\\(s\\np))/q"
+    term: '\Q:((e->t)->t). \P:(e->t). \x:e. (P(x) and Q(\y:e. in(x, y)))'
+    gloss: locative preposition taking a quantified object

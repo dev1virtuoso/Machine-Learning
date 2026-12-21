@@ -1,0 +1,263 @@
+{
+  "id": "w0042",
+  "model": {
+    "id": "w0042",
+    "entities": [
+      "david",
+      "emma",
+      "gina",
+      "place_garden",
+      "place_market"
+    ],
+    "situations": [],
+    "types": {
+      "artist": {
+        "->": [
+          "e",
+          "t"
+        ]
+      },
+      "david": "e",
+      "emma": "e",
+      "find": {
+        "->": [
+          "e",
+          {
+            "->": [
+              "e",
+              "t"
+            ]
+          }
+        ]
+      },
+      "garden": {
+        "->": [
+          "e",
+          "t"
+        ]
+      },
+      "gina": "e",
+      "happy": {
+        "->": [
+          "e",
+          "t"
+        ]
+      },
+      "in": {
+        "->": [
+          "e",
+          {
+            "->": [
+              "e",
+              "t"
+            ]
+          }
+        ]
+      },
+      "kind": {
+        "->": [
+          "e",
+          "t"
+        ]
+      },
+      "like": {
+        "->": [
+          "e",
+          {
+            "->": [
+              "e",
+              "t"
+            ]
+          }
+        ]
+      },
+      "man": {
+        "->": [
+          "e",
+          "t"
+        ]
+      },
+      "market": {
+        "->": [
+          "e",
+          "t"
+        ]
+      },
+      "place_garden": "e",
+      "place_market": "e",
+      "work": {
+        "->": [
+          "e",
+          "t"
+        ]
+      }
+    },
+    "interp": {
+      "artist": {
+        "arity": 1,
+        "tuples": [
+          [
+            "david"
+          ],
+          [
+            "emma"
+          ]
+        ]
+      },
+      "david": "david",
+      "emma": "emma",
+      "find": {
+        "arity": 2,
+        "tuples": [
+          [
+            "david",
+            "emma"
+          ],
+          [
+            "emma",
+            "david"
+          ],
+          [
+            "emma",
+            "gina"
+          ],
+          [
+            "gina",
+            "david"
+          ]
+        ]
+      },
+      "garden": {
+        "arity": 1,
+        "tuples": [
+          [
+            "place_garden"
+          ]
+        ]
+      },
+      "gina": "gina",
+      "happy": {
+        "arity": 1,
+        "tuples": [
+          [
+            "gina"
+          ]
+        ]
+      },
+      "in": {
+        "arity": 2,
+        "tuples": [
+          [
+            "emma",
+            "place_market"
+          ],
+          [
+            "gina",
+            "place_garden"
+          ],
+          [
+            "gina",
+            "place_market"
+          ]
+        ]
+      },
+      "kind": {
+        "arity": 1,
+        "tuples": [
+          [
+            "gina"
+          ]
+        ]
+      },
+      "like": {
+        "arity": 2,
+        "tuples": [
+          [
+            "gina",
+            "emma"
+          ]
+        ]
+      },
+      "man": {
+        "arity": 1,
+        "tuples": [
+          [
+            "gina"
+          ]
+        ]
+      },
+      "market": {
+        "arity": 1,
+        "tuples": [
+          [
+            "place_market"
+          ]
+        ]
+      },
+      "place_garden": "place_garden",
+      "place_market": "place_market",
+      "work": {
+        "arity": 1,
+        "tuples": []
+      }
+    },
+    "metadata": {
+      "seed": 42
+    }
+  },
+  "facts": [
+    "David is a artist.",
+    "David is not a man.",
+    "Emma is a artist.",
+    "Emma is not a man.",
+    "Gina is not a artist.",
+    "Gina is a man.",
+    "David is not happy.",
+    "David is not kind.",
+    "Emma is not happy.",
+    "Emma is not kind.",
+    "Gina is happy.",
+    "Gina is kind.",
+    "David does not work.",
+    "Emma does not work.",
+    "Gina does not work.",
+    "David finds Emma.",
+    "David does not like Emma.",
+    "David does not find Gina.",
+    "David does not like Gina.",
+    "Emma finds David.",
+    "Emma does not like David.",
+    "Emma finds Gina.",
+    "Emma does not like Gina.",
+    "Gina finds David.",
+    "Gina does not like David.",
+    "Gina does not find Emma.",
+    "Gina likes Emma.",
+    "David is not in the garden.",
+    "David is not in the market.",
+    "Emma is not in the garden.",
+    "Emma is in the market.",
+    "Gina is in the garden.",
+    "Gina is in the market."
+  ],
+  "seed": 42,
+  "nouns": [
+    "artist",
+    "man"
+  ],
+  "attributes": [
+    "happy",
+    "kind"
+  ],
+  "intransitives": [
+    "work"
+  ],
+  "transitives": [
+    "find",
+    "like"
+  ],
+  "metadata": {
+    "n_entities": 3,
+    "closed_world_facts": true
+  }
+}

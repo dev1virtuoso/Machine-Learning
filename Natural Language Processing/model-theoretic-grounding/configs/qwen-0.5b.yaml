@@ -1,0 +1,18 @@
+# Reference configuration: Qwen2.5-0.5B-Instruct on one consumer GPU or Apple Silicon,
+# frozen encoder, probes under 1M parameters.
+backend:
+  kind: qwen
+  model_id: Qwen/Qwen2.5-0.5B-Instruct
+  device: auto
+  dtype: float32
+  layers: [12, 24]
+  max_length: 512
+  cache_dir: .cache/hf
+probe:
+  layers: [-1]
+  epochs: 60
+  hidden: 256
+  class_weights: false
+data:
+  n_worlds: 80
+  items_per_world: 15
