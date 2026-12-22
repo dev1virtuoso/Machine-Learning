@@ -1,0 +1,84 @@
+{
+  "config": {
+    "task": "binding",
+    "group": "S3",
+    "n_vars": 6,
+    "chain_depth": 0,
+    "distractors": [
+      0,
+      8,
+      64
+    ],
+    "noise_levels": [],
+    "noise_kind": "token",
+    "noise_distractors": 16,
+    "n_eval": 50,
+    "eval_seed": 0,
+    "systems": [
+      "transformer"
+    ],
+    "train_distractors": 0,
+    "train_size": 400,
+    "val_size": 80,
+    "epochs": 12,
+    "batch_size": 32,
+    "lr": 0.01,
+    "d_model": 64,
+    "n_layers": 2,
+    "n_heads": 4,
+    "max_len": 256,
+    "neural_max_statements": 256,
+    "bounded_window": 16,
+    "statement_budget": 150000,
+    "min_eval": 3,
+    "seeds": [
+      0
+    ],
+    "patience": null
+  },
+  "metadata": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.13.12",
+    "timestamp": "2026-12-12T00:37:55+0800"
+  },
+  "failures": {},
+  "observations": [
+    {
+      "system": "transformer",
+      "task": "binding",
+      "axis": "distractors",
+      "value": 0.0,
+      "n": 50,
+      "accuracy": 0.22,
+      "ci_low": 0.12,
+      "ci_high": 0.34,
+      "latency_ms_per_example": 160.44817083980888,
+      "note": ""
+    },
+    {
+      "system": "transformer",
+      "task": "binding",
+      "axis": "distractors",
+      "value": 8.0,
+      "n": 50,
+      "accuracy": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "latency_ms_per_example": 107.24711084039882,
+      "note": ""
+    },
+    {
+      "system": "transformer",
+      "task": "binding",
+      "axis": "distractors",
+      "value": 64.0,
+      "n": 50,
+      "accuracy": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "latency_ms_per_example": 110.85368165979162,
+      "note": ""
+    }
+  ]
+}

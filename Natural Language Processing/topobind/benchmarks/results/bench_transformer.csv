@@ -1,0 +1,4 @@
+system,task,axis,value,n,accuracy,ci_low,ci_high,latency_ms_per_example,note
+transformer,binding,distractors,0.0,50,0.22,0.12,0.34,160.44817083980888,
+transformer,binding,distractors,8.0,50,0.0,0.0,0.0,107.24711084039882,
+transformer,binding,distractors,64.0,50,0.0,0.0,0.0,110.85368165979162,

@@ -1,0 +1,95 @@
+{
+  "config": {
+    "task": "binding",
+    "group": "S3",
+    "n_vars": 8,
+    "chain_depth": 3,
+    "distractors": [
+      0,
+      1000000
+    ],
+    "noise_levels": [],
+    "noise_kind": "token",
+    "noise_distractors": 16,
+    "n_eval": 4,
+    "eval_seed": 0,
+    "systems": [
+      "topobind",
+      "bounded_window"
+    ],
+    "train_distractors": 8,
+    "train_size": 1200,
+    "val_size": 200,
+    "epochs": 12,
+    "batch_size": 32,
+    "lr": 0.003,
+    "d_model": 96,
+    "n_layers": 2,
+    "n_heads": 4,
+    "max_len": 1024,
+    "neural_max_statements": 256,
+    "bounded_window": 16,
+    "statement_budget": 4000000,
+    "min_eval": 2,
+    "seeds": [
+      0
+    ]
+  },
+  "metadata": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.13.12",
+    "timestamp": "2026-12-12T00:22:04+0800"
+  },
+  "failures": {},
+  "observations": [
+    {
+      "system": "topobind",
+      "task": "binding",
+      "axis": "distractors",
+      "value": 0.0,
+      "n": 4,
+      "accuracy": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "latency_ms_per_example": 6.344312510918826,
+      "note": ""
+    },
+    {
+      "system": "topobind",
+      "task": "binding",
+      "axis": "distractors",
+      "value": 1000000.0,
+      "n": 4,
+      "accuracy": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "latency_ms_per_example": 253839.0866145055,
+      "note": ""
+    },
+    {
+      "system": "bounded_window",
+      "task": "binding",
+      "axis": "distractors",
+      "value": 0.0,
+      "n": 4,
+      "accuracy": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "latency_ms_per_example": 0.0,
+      "note": "window=16"
+    },
+    {
+      "system": "bounded_window",
+      "task": "binding",
+      "axis": "distractors",
+      "value": 1000000.0,
+      "n": 4,
+      "accuracy": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "latency_ms_per_example": 0.0,
+      "note": "window=16"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "group": "S3",
+  "n_sites": 8,
+  "measurements": [
+    {
+      "n_ops": 10000,
+      "seconds": 4.581,
+      "ops_per_second": 2183.0,
+      "ok": true,
+      "answer_correct": true
+    },
+    {
+      "n_ops": 100000,
+      "seconds": 13.818,
+      "ops_per_second": 7236.7,
+      "ok": true,
+      "answer_correct": true
+    },
+    {
+      "n_ops": 1000000,
+      "seconds": 121.037,
+      "ops_per_second": 8262.0,
+      "ok": true,
+      "answer_correct": true
+    }
+  ]
+}

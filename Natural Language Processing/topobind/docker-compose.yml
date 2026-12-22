@@ -1,0 +1,64 @@
+# TopoBind deployment compose file.
+#
+#   docker compose up --build                 # offline deterministic backend
+#   docker compose --profile qwen up --build  # also start a local Ollama server
+#
+# The default backend is `rule` (deterministic, no model), so the service is
+# healthy out of the box.  To use Qwen through the bundled Ollama service set
+# TOPOBIND_LLM_BACKEND=ollama, start the `qwen` profile, and pull a model once:
+#   docker compose --profile qwen exec ollama ollama pull qwen3.5:9b
+
+services:
+  topobind:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: topobind:1.0.0
+    container_name: topobind
+    ports:
+      - "${TOPOBIND_PORT:-8000}:8000"
+    environment:
+      TOPOBIND_GROUP: ${TOPOBIND_GROUP:-S3}
+      TOPOBIND_LLM_BACKEND: ${TOPOBIND_LLM_BACKEND:-rule}
+      TOPOBIND_OLLAMA_URL: ${TOPOBIND_OLLAMA_URL:-http://ollama:11434}
+      TOPOBIND_OLLAMA_MODEL: ${TOPOBIND_OLLAMA_MODEL:-qwen3.5:9b}
+      TOPOBIND_OPENAI_BASE: ${TOPOBIND_OPENAI_BASE:-}
+      TOPOBIND_OPENAI_MODEL: ${TOPOBIND_OPENAI_MODEL:-}
+      TOPOBIND_OPENAI_KEY: ${TOPOBIND_OPENAI_KEY:-}
+      TOPOBIND_MAX_REPAIRS: ${TOPOBIND_MAX_REPAIRS:-2}
+      TOPOBIND_SAMPLES: ${TOPOBIND_SAMPLES:-1}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  # Optional local Qwen transport.  Enable with `--profile qwen`.
+  ollama:
+    image: ollama/ollama:latest
+    container_name: topobind-ollama
+    profiles: ["qwen"]
+    ports:
+      - "11434:11434"
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  ollama-models:

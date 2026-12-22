@@ -1,0 +1,5 @@
+system,task,axis,value,n,accuracy,ci_low,ci_high,latency_ms_per_example,note
+topobind,binding,distractors,0.0,4,1.0,1.0,1.0,6.344312510918826,
+topobind,binding,distractors,1000000.0,4,1.0,1.0,1.0,253839.0866145055,
+bounded_window,binding,distractors,0.0,4,1.0,1.0,1.0,0.0,window=16
+bounded_window,binding,distractors,1000000.0,4,0.0,0.0,0.0,0.0,window=16
