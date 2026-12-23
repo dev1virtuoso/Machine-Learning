@@ -1,0 +1,53 @@
+{
+  "backend": "qwen",
+  "dataset": "esc50-core50map",
+  "n_clips": 180,
+  "runs": {
+    "primary": {
+      "hypothesis": "Fisher-Rao geodesic association outperforms the flat baseline",
+      "supported": false,
+      "alpha": 0.05,
+      "co_primary_endpoints": [
+        "pairwise distractor trials",
+        "full-ranking top-1"
+      ],
+      "primary_endpoint_supported": false,
+      "ranking_endpoint_supported": false,
+      "evidence": "neither endpoint",
+      "pvalue": 1.0,
+      "ranking_pvalue": 0.0625,
+      "accuracy_fisher": 0.9777777777777777,
+      "accuracy_baseline": 0.9666666666666667,
+      "difference": 0.011111111111111072,
+      "bootstrap_95_ci": [
+        0.0,
+        0.03333333333333333
+      ],
+      "effect_size_cohens_h": 0.06795020183880274,
+      "statement": "NOT SUPPORTED at alpha: neither the pairwise nor the full-ranking test established an advantage over the flat baseline; the core hypothesis needs reassessment at this scale (a valid negative result)."
+    },
+    "hard": {
+      "hypothesis": "Fisher-Rao geodesic association outperforms the flat baseline",
+      "supported": false,
+      "alpha": 0.05,
+      "co_primary_endpoints": [
+        "pairwise distractor trials",
+        "full-ranking top-1"
+      ],
+      "primary_endpoint_supported": false,
+      "ranking_endpoint_supported": false,
+      "evidence": "neither endpoint",
+      "pvalue": 0.2890625,
+      "ranking_pvalue": 0.0625,
+      "accuracy_fisher": 0.9333333333333333,
+      "accuracy_baseline": 0.8888888888888888,
+      "difference": 0.04444444444444451,
+      "bootstrap_95_ci": [
+        -0.022222222222222223,
+        0.1111111111111111
+      ],
+      "effect_size_cohens_h": 0.15735899710219492,
+      "statement": "NOT SUPPORTED at alpha: neither the pairwise nor the full-ranking test established an advantage over the flat baseline; the core hypothesis needs reassessment at this scale (a valid negative result)."
+    }
+  }
+}

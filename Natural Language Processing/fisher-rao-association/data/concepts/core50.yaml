@@ -1,0 +1,68 @@
+name: core50
+version: 1
+description: >
+  A balanced 50-concept environmental-audio vocabulary spanning animals, human
+  sounds, nature, urban/mechanical events, music and signals.  Labels are used
+  as text prompts for CLAP; `token` is the single-word surface form used for
+  next-token scoring with Qwen2-Audio.
+prompt_templates:
+  - "the sound of {label}"
+  - "a recording of {label}"
+  - "{label}"
+concepts:
+  # ---------------------------------------------------------------- animals
+  - { id: barking,     label: dog barking,        token: bark,       category: animals }
+  - { id: meowing,     label: cat meowing,        token: cat,       category: animals }
+  - { id: chirping,    label: bird chirping,      token: tweet,      category: animals }
+  - { id: croaking,    label: frog croaking,      token: frog,      category: animals }
+  - { id: buzzing,     label: insect buzzing,     token: buzz,       category: animals }
+  - { id: neighing,    label: horse neighing,     token: neigh,      category: animals }
+  - { id: mooing,      label: cow mooing,         token: moo,        category: animals }
+  - { id: crowing,     label: rooster crowing,    token: crow,       category: animals }
+  # ------------------------------------------------------------------ human
+  - { id: crying,      label: baby crying,        token: crying,     category: human }
+  - { id: laughter,    label: human laughter,     token: laughter,   category: human }
+  - { id: coughing,    label: coughing,           token: cough,      category: human }
+  - { id: sneezing,    label: sneezing,           token: sniff,     category: human }
+  - { id: footsteps,   label: footsteps,          token: footsteps,  category: human }
+  - { id: clapping,    label: clapping hands,     token: clap,   category: human }
+  - { id: applause,    label: applause,           token: applause,   category: human }
+  - { id: whispering,  label: whispering,         token: whisper, category: human }
+  - { id: screaming,   label: screaming,          token: screaming,  category: human }
+  - { id: snoring,     label: snoring,            token: sleep,    category: human }
+  # ----------------------------------------------------------------- nature
+  - { id: rain,        label: rain,               token: rain,       category: nature }
+  - { id: thunder,     label: thunder,            token: thunder,    category: nature }
+  - { id: wind,        label: wind blowing,       token: wind,       category: nature }
+  - { id: waves,       label: ocean waves,        token: waves,      category: nature }
+  - { id: stream,      label: flowing water,      token: stream,     category: nature }
+  - { id: fire,        label: fire crackling,     token: fire,       category: nature }
+  - { id: rustling,    label: leaves rustling,    token: leaves,   category: nature }
+  - { id: hail,        label: hail falling,       token: hail,       category: nature }
+  # ------------------------------------------------------- urban / machines
+  - { id: engine,      label: car engine,         token: engine,     category: urban }
+  - { id: horn,        label: car horn,           token: horn,       category: urban }
+  - { id: siren,       label: siren,              token: ambulance,      category: urban }
+  - { id: train,       label: train passing,      token: train,      category: urban }
+  - { id: aircraft,    label: aircraft flying,    token: aircraft,   category: urban }
+  - { id: motorcycle,  label: motorcycle engine,  token: motorcycle, category: urban }
+  - { id: ticking,     label: clock ticking,      token: ticking,    category: urban }
+  - { id: knocking,    label: door knocking,      token: knocking,   category: urban }
+  - { id: glass,       label: glass breaking,     token: glass,      category: urban }
+  - { id: typing,      label: keyboard typing,    token: typing,     category: urban }
+  - { id: drilling,    label: drilling,           token: drilling,   category: urban }
+  - { id: vacuum,      label: vacuum cleaner,     token: vacuum,     category: urban }
+  # ------------------------------------------------------------------ music
+  - { id: piano,       label: piano music,        token: piano,      category: music }
+  - { id: guitar,      label: guitar music,       token: guitar,     category: music }
+  - { id: drums,       label: drumming,           token: drums,      category: music }
+  - { id: violin,      label: violin music,       token: violin,     category: music }
+  - { id: singing,     label: singing voice,      token: singing,    category: music }
+  - { id: synth,       label: electronic music,   token: synth,      category: music }
+  # --------------------------------------------------------------- signals
+  - { id: alarm,       label: alarm clock,        token: alarm,      category: signals }
+  - { id: ringing,     label: telephone ringing,  token: ringing,    category: signals }
+  - { id: notification, label: notification beep, token: notification, category: signals }
+  - { id: beeping,     label: microwave beeping,  token: beep,    category: signals }
+  - { id: boiling,     label: water boiling,      token: boiling,    category: signals }
+  - { id: dishes,      label: dishes clattering,  token: dishes,     category: signals }

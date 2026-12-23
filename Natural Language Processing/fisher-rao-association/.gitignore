@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment / secrets
+.env
+.env.*
+
+# Model + dataset caches (never commit weights or third-party corpora)
+.cache/
+/models/
+data/raw/
+data/esc50/
+data/speech_commands/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Generated run artifacts (small text reports are kept, large payloads are not)
+results/*/
+!results/.gitkeep
+data/demo/audio/*.wav
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

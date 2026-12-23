@@ -1,0 +1,1829 @@
+{
+  "experiment": "exp1_geodesic_vs_euclidean",
+  "created_utc": "2026-12-13T05:23:26.894378+00:00",
+  "dataset": "esc50-core50map-hard",
+  "backend": "qwen_audio",
+  "baseline": "euclidean",
+  "platform": {
+    "python": "3.12.11",
+    "system": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "config": {
+    "experiment": {
+      "n_trials": 200,
+      "n_distractors": 5,
+      "bootstrap_samples": 1000,
+      "alpha": 0.05,
+      "seed": 0,
+      "latency_repeats": 20,
+      "train_fraction": 0.5,
+      "min_train_per_concept": 1
+    },
+    "geometry": {
+      "floor": 1e-08,
+      "smoothing": 0.15,
+      "geodesic_points": 17,
+      "calibration": "temperature",
+      "temperature": null,
+      "anchor_mode": "text",
+      "onehot_smoothing": 0.02,
+      "baseline": "euclidean",
+      "strength_temperature": 0.25,
+      "curvature": 0.25,
+      "pullback_dims": 8,
+      "pullback_points": 11
+    }
+  },
+  "data": {
+    "n_clips": 180,
+    "n_train": 90,
+    "n_test": 90,
+    "n_concepts": 30,
+    "n_concepts_in_test": 30
+  },
+  "fit": {
+    "backend": "qwen_audio",
+    "n_concepts": 30,
+    "n_train": 90,
+    "anchor_mode": "text",
+    "temperature": 1.2101917562291253,
+    "calibration": {
+      "method": "temperature",
+      "temperature": 1.2101917562291253,
+      "n_samples": 90,
+      "n_classes": 30,
+      "accuracy": 0.8444444444444444,
+      "nll_before": 0.6871250261617143,
+      "nll_after": 0.6662028288281238,
+      "nll_improvement": 0.020922197333590575,
+      "ece_before": 0.08237850150637291,
+      "ece_after": 0.09647532217770066,
+      "ece_improvement": -0.014096820671327753,
+      "mean_confidence": 0.8121303007182312,
+      "mean_entropy": 0.6662028302141848,
+      "usable": true,
+      "notes": []
+    },
+    "mean_anchor_entropy_nats": 2.007071286812617,
+    "prior": [
+      0.02600021,
+      0.03371161,
+      0.01369551,
+      0.03018165,
+      0.01867997,
+      0.02484207,
+      0.02588257,
+      0.05361129,
+      0.05255668,
+      0.03673569,
+      0.01865004,
+      0.04192619,
+      0.02526342,
+      0.02367237,
+      0.05250645,
+      0.01960576,
+      0.03636209,
+      0.03409204,
+      0.04913844,
+      0.06091946,
+      0.05196582,
+      0.00674135,
+      0.03037576,
+      0.03087325,
+      0.03339148,
+      0.03892621,
+      0.03343988,
+      0.03523646,
+      0.0136919,
+      0.04732439
+    ],
+    "notes": []
+  },
+  "ranking": {
+    "fisher": {
+      "top1_accuracy": 0.7777777777777778,
+      "top3_accuracy": 0.9,
+      "mean_rank": 2.088888888888889,
+      "median_rank": 1.0,
+      "mrr": 0.8498824221046443,
+      "normalised_mrr": 0.8447059539013562,
+      "n": 90
+    },
+    "euclidean": {
+      "top1_accuracy": 0.7222222222222222,
+      "top3_accuracy": 0.8222222222222222,
+      "mean_rank": 2.911111111111111,
+      "median_rank": 1.0,
+      "mrr": 0.7924444480146235,
+      "normalised_mrr": 0.7852873600151278,
+      "n": 90
+    }
+  },
+  "ranking_test": {
+    "endpoint": "full-ranking top-1 (all concepts)",
+    "n": 90,
+    "fisher_top1": 0.7777777777777778,
+    "baseline_top1": 0.7222222222222222,
+    "difference": 0.05555555555555558,
+    "mcnemar": {
+      "n_discordant": 5,
+      "b_fisher_only": 5,
+      "c_baseline_only": 0,
+      "statistic": 5.0,
+      "pvalue": 0.0625,
+      "alpha": 0.05,
+      "significant": false,
+      "odds_ratio": Infinity
+    },
+    "paired_bootstrap": {
+      "mean_difference": 0.05555555555555555,
+      "ci_low": 0.011111111111111112,
+      "ci_high": 0.1,
+      "std_error": 0.02334191441217312,
+      "n_boot": 1000,
+      "significant": true
+    }
+  },
+  "primary": {
+    "n_trials": 90,
+    "n_distractors": 5,
+    "fisher_accuracy": 0.9333333333333333,
+    "baseline_accuracy": 0.8888888888888888,
+    "fisher_accuracy_ci": {
+      "mean": 0.9333333333333333,
+      "ci_low": 0.8777777777777778,
+      "ci_high": 0.9888888888888889,
+      "std": 0.25084128112136317,
+      "n_boot": 1000
+    },
+    "baseline_accuracy_ci": {
+      "mean": 0.8888888888888888,
+      "ci_low": 0.8222222222222222,
+      "ci_high": 0.9555555555555556,
+      "std": 0.31603030875998483,
+      "n_boot": 1000
+    },
+    "mcnemar": {
+      "n_discordant": 8,
+      "b_fisher_only": 6,
+      "c_baseline_only": 2,
+      "statistic": 2.0,
+      "pvalue": 0.2890625,
+      "alpha": 0.05,
+      "significant": false,
+      "odds_ratio": 3.0
+    },
+    "paired_bootstrap": {
+      "mean_difference": 0.044444444444444446,
+      "ci_low": -0.022222222222222223,
+      "ci_high": 0.1111111111111111,
+      "std_error": 0.03138815387782753,
+      "n_boot": 1000,
+      "significant": false
+    },
+    "mean_strength_margin": 0.22401647497773677
+  },
+  "directionality": {
+    "mean": -0.016819342681794327,
+    "fraction_positive": 0.4888888888888889,
+    "std": 0.13953172312307313
+  },
+  "holonomy": {
+    "n_triples": 10,
+    "mean_abs_angle_deg": 12.78492560845958,
+    "mean_curvature_ratio": 0.25,
+    "max_gauss_bonnet_relative_error": 2.1126540971510385e-15,
+    "theory_curvature": 0.25,
+    "examples": [
+      {
+        "concepts": [
+          "aircraft",
+          "chirping",
+          "barking"
+        ],
+        "angle_deg": 12.948409737763969,
+        "area": 0.9039695312851078,
+        "curvature_ratio": 0.25,
+        "gauss_bonnet_relative_error": 7.368985255820512e-16
+      },
+      {
+        "concepts": [
+          "aircraft",
+          "chirping",
+          "barking"
+        ],
+        "angle_deg": 12.948409737763969,
+        "area": 0.9039695312851078,
+        "curvature_ratio": 0.25,
+        "gauss_bonnet_relative_error": 7.368985255820512e-16
+      },
+      {
+        "concepts": [
+          "aircraft",
+          "chirping",
+          "barking"
+        ],
+        "angle_deg": 12.948409737763969,
+        "area": 0.9039695312851078,
+        "curvature_ratio": 0.25,
+        "gauss_bonnet_relative_error": 7.368985255820512e-16
+      },
+      {
+        "concepts": [
+          "alarm",
+          "siren",
+          "crowing"
+        ],
+        "angle_deg": 6.342574985664437,
+        "area": 0.4427952662179061,
+        "curvature_ratio": 0.25,
+        "gauss_bonnet_relative_error": 3.760958311867316e-16
+      },
+      {
+        "concepts": [
+          "alarm",
+          "siren",
+          "crowing"
+        ],
+        "angle_deg": 6.342574985664437,
+        "area": 0.4427952662179061,
+        "curvature_ratio": 0.25,
+        "gauss_bonnet_relative_error": 3.760958311867316e-16
+      }
+    ]
+  },
+  "latency": {
+    "geometry": {
+      "distance": {
+        "n": 20,
+        "mean_ms": 0.031972856959328055,
+        "p50_ms": 0.03197952173650265,
+        "p95_ms": 0.0323791871778667,
+        "p99_ms": 0.03244306659325957,
+        "max_ms": 0.03245903644710779
+      },
+      "distance_to_all_concepts": {
+        "n": 20,
+        "mean_ms": 0.013724935706704855,
+        "p50_ms": 0.013625016435980797,
+        "p95_ms": 0.014150526840239763,
+        "p99_ms": 0.01516286516562104,
+        "max_ms": 0.015415949746966362
+      },
+      "geodesic_path": {
+        "n": 20,
+        "mean_ms": 0.6539833033457398,
+        "p50_ms": 0.6527500227093697,
+        "p95_ms": 0.6646875175647438,
+        "p99_ms": 0.67703747889027,
+        "max_ms": 0.6801249692216516
+      },
+      "holonomy_triangle": {
+        "n": 10,
+        "mean_ms": 0.6497461115941405,
+        "p50_ms": 0.63331302953884,
+        "p95_ms": 0.7422127993777393,
+        "p99_ms": 0.7740425737574697,
+        "max_ms": 0.7820000173524022
+      },
+      "relaxation_flow_ms": 107.9031249973923,
+      "interactive_budget_ms": 50.0,
+      "within_budget": {
+        "distance": true,
+        "distance_to_all_concepts": true,
+        "geodesic_path": true
+      }
+    },
+    "inference": {
+      "n": 3,
+      "mean_ms": 3806.572416331619,
+      "p50_ms": 3867.2323749633506,
+      "p95_ms": 3921.8973994022235,
+      "p99_ms": 3926.756512685679,
+      "max_ms": 3927.9712910065427,
+      "backend": "qwen_audio",
+      "device": "mps"
+    }
+  },
+  "examples": [
+    {
+      "clip_id": "3-193767-A-47",
+      "fisher_top": [
+        {
+          "concept_id": "aircraft",
+          "label": "aircraft flying",
+          "probability": 0.5470891971366989,
+          "distance": 1.097204359413217,
+          "strength": 0.012415402530238318,
+          "rank": 0,
+          "metadata": {
+            "category": "urban",
+            "prior": 0.030873254951030472,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "chirping",
+          "label": "bird chirping",
+          "probability": 0.005025425616087987,
+          "distance": 2.0310077804009565,
+          "strength": 0.00029633170039734135,
+          "rank": 1,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.013695512439613375,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "barking",
+          "label": "dog barking",
+          "probability": 0.006081878433148452,
+          "distance": 2.150518427779538,
+          "strength": 0.00018372440701587686,
+          "rank": 2,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.026000212552562556,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "sneezing",
+          "label": "sneezing",
+          "probability": 0.0068487554201890665,
+          "distance": 2.1627318509941675,
+          "strength": 0.00017496451011036595,
+          "rank": 3,
+          "metadata": {
+            "category": "human",
+            "prior": 0.01865003669846573,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "crowing",
+          "label": "rooster crowing",
+          "probability": 0.0050855762519068076,
+          "distance": 2.167711333293954,
+          "strength": 0.00017151405640430335,
+          "rank": 4,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.025882568167728385,
+            "metric": "fisher"
+          }
+        }
+      ],
+      "baseline_top": [
+        {
+          "concept_id": "aircraft",
+          "label": "aircraft flying",
+          "probability": 0.5470891971366989,
+          "distance": 0.29082295347337206,
+          "strength": 0.31245593932900056,
+          "rank": 0,
+          "metadata": {
+            "category": "urban",
+            "prior": 0.030873254951030472,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "barking",
+          "label": "dog barking",
+          "probability": 0.006081878433148452,
+          "distance": 0.6647572703817388,
+          "strength": 0.0700161687454653,
+          "rank": 1,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.026000212552562556,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "crowing",
+          "label": "rooster crowing",
+          "probability": 0.0050855762519068076,
+          "distance": 0.7111363832408135,
+          "strength": 0.05816069285220378,
+          "rank": 2,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.025882568167728385,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "sneezing",
+          "label": "sneezing",
+          "probability": 0.0068487554201890665,
+          "distance": 0.7323272354190281,
+          "strength": 0.05343395136600349,
+          "rank": 3,
+          "metadata": {
+            "category": "human",
+            "prior": 0.01865003669846573,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "chirping",
+          "label": "bird chirping",
+          "probability": 0.005025425616087987,
+          "distance": 0.8070943114454848,
+          "strength": 0.03962174299859705,
+          "rank": 4,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.013695512439613375,
+            "metric": "euclidean"
+          }
+        }
+      ]
+    },
+    {
+      "clip_id": "2-74361-A-47",
+      "fisher_top": [
+        {
+          "concept_id": "aircraft",
+          "label": "aircraft flying",
+          "probability": 0.7898710295952941,
+          "distance": 0.9454488835360617,
+          "strength": 0.02278174927089311,
+          "rank": 0,
+          "metadata": {
+            "category": "urban",
+            "prior": 0.030873254951030472,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "chirping",
+          "label": "bird chirping",
+          "probability": 0.005019303514435557,
+          "distance": 2.12452496576356,
+          "strength": 0.00020385535432200386,
+          "rank": 1,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.013695512439613375,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "barking",
+          "label": "dog barking",
+          "probability": 0.005242469970937227,
+          "distance": 2.2709695400813454,
+          "strength": 0.00011348065678989712,
+          "rank": 2,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.026000212552562556,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "crowing",
+          "label": "rooster crowing",
+          "probability": 0.005058594943160525,
+          "distance": 2.2903721566272086,
+          "strength": 0.00010500646623537875,
+          "rank": 3,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.025882568167728385,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "sneezing",
+          "label": "sneezing",
+          "probability": 0.005765074050232314,
+          "distance": 2.3076767011797283,
+          "strength": 9.798395622175235e-05,
+          "rank": 4,
+          "metadata": {
+            "category": "human",
+            "prior": 0.01865003669846573,
+            "metric": "fisher"
+          }
+        }
+      ],
+      "baseline_top": [
+        {
+          "concept_id": "aircraft",
+          "label": "aircraft flying",
+          "probability": 0.7898710295952941,
+          "distance": 0.34198214305974944,
+          "strength": 0.2546338693024174,
+          "rank": 0,
+          "metadata": {
+            "category": "urban",
+            "prior": 0.030873254951030472,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "barking",
+          "label": "dog barking",
+          "probability": 0.005242469970937227,
+          "distance": 0.8413395308592535,
+          "strength": 0.03454964086606794,
+          "rank": 1,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.026000212552562556,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "crowing",
+          "label": "rooster crowing",
+          "probability": 0.005058594943160525,
+          "distance": 0.8784444258137237,
+          "strength": 0.02978418582762662,
+          "rank": 2,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.025882568167728385,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "sneezing",
+          "label": "sneezing",
+          "probability": 0.005765074050232314,
+          "distance": 0.898257663169771,
+          "strength": 0.02751481608461314,
+          "rank": 3,
+          "metadata": {
+            "category": "human",
+            "prior": 0.01865003669846573,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "chirping",
+          "label": "bird chirping",
+          "probability": 0.005019303514435557,
+          "distance": 0.950766668777571,
+          "strength": 0.02230227305238782,
+          "rank": 4,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.013695512439613375,
+            "metric": "euclidean"
+          }
+        }
+      ]
+    },
+    {
+      "clip_id": "4-161103-A-47",
+      "fisher_top": [
+        {
+          "concept_id": "aircraft",
+          "label": "aircraft flying",
+          "probability": 0.8025110249991151,
+          "distance": 0.942734895815007,
+          "strength": 0.023030414126638914,
+          "rank": 0,
+          "metadata": {
+            "category": "urban",
+            "prior": 0.030873254951030472,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "chirping",
+          "label": "bird chirping",
+          "probability": 0.005012322921315293,
+          "distance": 2.1322933595855633,
+          "strength": 0.0001976182461016685,
+          "rank": 1,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.013695512439613375,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "barking",
+          "label": "dog barking",
+          "probability": 0.005291400736467031,
+          "distance": 2.2857599620283664,
+          "strength": 0.00010696168752734171,
+          "rank": 2,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.026000212552562556,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "crowing",
+          "label": "rooster crowing",
+          "probability": 0.005050993109849002,
+          "distance": 2.299295572984772,
+          "strength": 0.00010132450285120286,
+          "rank": 3,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.025882568167728385,
+            "metric": "fisher"
+          }
+        },
+        {
+          "concept_id": "sneezing",
+          "label": "sneezing",
+          "probability": 0.005151818386571912,
+          "distance": 2.309369922744579,
+          "strength": 9.732256432533788e-05,
+          "rank": 4,
+          "metadata": {
+            "category": "human",
+            "prior": 0.01865003669846573,
+            "metric": "fisher"
+          }
+        }
+      ],
+      "baseline_top": [
+        {
+          "concept_id": "aircraft",
+          "label": "aircraft flying",
+          "probability": 0.8025110249991151,
+          "distance": 0.3522398370458655,
+          "strength": 0.24439748354865715,
+          "rank": 0,
+          "metadata": {
+            "category": "urban",
+            "prior": 0.030873254951030472,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "barking",
+          "label": "dog barking",
+          "probability": 0.005291400736467031,
+          "distance": 0.8528864987463162,
+          "strength": 0.0329901583113529,
+          "rank": 1,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.026000212552562556,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "crowing",
+          "label": "rooster crowing",
+          "probability": 0.005050993109849002,
+          "distance": 0.8893856793555464,
+          "strength": 0.028508792873250303,
+          "rank": 2,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.025882568167728385,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "sneezing",
+          "label": "sneezing",
+          "probability": 0.005151818386571912,
+          "distance": 0.9087137852202068,
+          "strength": 0.02638775661775559,
+          "rank": 3,
+          "metadata": {
+            "category": "human",
+            "prior": 0.01865003669846573,
+            "metric": "euclidean"
+          }
+        },
+        {
+          "concept_id": "chirping",
+          "label": "bird chirping",
+          "probability": 0.005012322921315293,
+          "distance": 0.9604007042602037,
+          "strength": 0.0214591786286132,
+          "rank": 4,
+          "metadata": {
+            "category": "animals",
+            "prior": 0.013695512439613375,
+            "metric": "euclidean"
+          }
+        }
+      ]
+    }
+  ],
+  "human_choices": null,
+  "verdict": {
+    "hypothesis": "Fisher-Rao geodesic association outperforms the flat baseline",
+    "supported": false,
+    "alpha": 0.05,
+    "co_primary_endpoints": [
+      "pairwise distractor trials",
+      "full-ranking top-1"
+    ],
+    "primary_endpoint_supported": false,
+    "ranking_endpoint_supported": false,
+    "evidence": "neither endpoint",
+    "pvalue": 0.2890625,
+    "ranking_pvalue": 0.0625,
+    "accuracy_fisher": 0.9333333333333333,
+    "accuracy_baseline": 0.8888888888888888,
+    "difference": 0.04444444444444451,
+    "bootstrap_95_ci": [
+      -0.022222222222222223,
+      0.1111111111111111
+    ],
+    "effect_size_cohens_h": 0.15735899710219492,
+    "statement": "NOT SUPPORTED at alpha: neither the pairwise nor the full-ranking test established an advantage over the flat baseline; the core hypothesis needs reassessment at this scale (a valid negative result)."
+  },
+  "trials": [
+    {
+      "trial": 0,
+      "clip_id": "4-178402-A-43",
+      "true_concept": "horn",
+      "fisher_choice": "engine",
+      "baseline_choice": "buzzing",
+      "fisher_correct": false,
+      "baseline_correct": false,
+      "fisher_true_distance": 0.6579074908831214,
+      "fisher_strength_margin": -0.009484870410739227,
+      "directionality": 0.036445972417716
+    },
+    {
+      "trial": 1,
+      "clip_id": "4-160999-A-10",
+      "true_concept": "rain",
+      "fisher_choice": "rain",
+      "baseline_choice": "rain",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.633560386644419,
+      "fisher_strength_margin": 0.07911982925060651,
+      "directionality": 0.061123184003601075
+    },
+    {
+      "trial": 2,
+      "clip_id": "5-260434-A-39",
+      "true_concept": "glass",
+      "fisher_choice": "glass",
+      "baseline_choice": "glass",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.22253304600932916,
+      "fisher_strength_margin": 0.4105178220469519,
+      "directionality": 0.03626699099059212
+    },
+    {
+      "trial": 3,
+      "clip_id": "5-233160-A-1",
+      "true_concept": "crowing",
+      "fisher_choice": "crowing",
+      "baseline_choice": "crowing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.9890175820801801,
+      "fisher_strength_margin": 0.016782403678884474,
+      "directionality": 0.05211971140445347
+    },
+    {
+      "trial": 4,
+      "clip_id": "5-156999-D-19",
+      "true_concept": "thunder",
+      "fisher_choice": "thunder",
+      "baseline_choice": "thunder",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.42505140833667115,
+      "fisher_strength_margin": 0.18251554856288568,
+      "directionality": -0.31288918778114805
+    },
+    {
+      "trial": 5,
+      "clip_id": "5-156999-D-19",
+      "true_concept": "thunder",
+      "fisher_choice": "thunder",
+      "baseline_choice": "thunder",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.42505140833667115,
+      "fisher_strength_margin": 0.18254312229547653,
+      "directionality": -0.31288918778114805
+    },
+    {
+      "trial": 6,
+      "clip_id": "1-54918-B-14",
+      "true_concept": "chirping",
+      "fisher_choice": "chirping",
+      "baseline_choice": "aircraft",
+      "fisher_correct": true,
+      "baseline_correct": false,
+      "fisher_true_distance": 2.056944110009591,
+      "fisher_strength_margin": 9.322987413050795e-05,
+      "directionality": 0.280588907629625
+    },
+    {
+      "trial": 7,
+      "clip_id": "1-54084-A-42",
+      "true_concept": "siren",
+      "fisher_choice": "siren",
+      "baseline_choice": "siren",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.6004360708188433,
+      "fisher_strength_margin": 0.09036635332522353,
+      "directionality": -0.13888714405464173
+    },
+    {
+      "trial": 8,
+      "clip_id": "5-199284-A-45",
+      "true_concept": "train",
+      "fisher_choice": "train",
+      "baseline_choice": "train",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.6794824560296143,
+      "fisher_strength_margin": 0.06593151658816819,
+      "directionality": 0.04060742482911357
+    },
+    {
+      "trial": 9,
+      "clip_id": "5-195557-A-19",
+      "true_concept": "thunder",
+      "fisher_choice": "thunder",
+      "baseline_choice": "thunder",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.20161356843402153,
+      "fisher_strength_margin": 0.446285188295031,
+      "directionality": -0.24952762096823805
+    },
+    {
+      "trial": 10,
+      "clip_id": "5-150409-A-42",
+      "true_concept": "siren",
+      "fisher_choice": "engine",
+      "baseline_choice": "siren",
+      "fisher_correct": false,
+      "baseline_correct": true,
+      "fisher_true_distance": 2.1138801492103463,
+      "fisher_strength_margin": -0.00030076824629856827,
+      "directionality": 0.0781962741879468
+    },
+    {
+      "trial": 11,
+      "clip_id": "5-198411-D-20",
+      "true_concept": "crying",
+      "fisher_choice": "crying",
+      "baseline_choice": "crying",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.3963430222714304,
+      "fisher_strength_margin": 0.2047250314386075,
+      "directionality": -0.07164730222730054
+    },
+    {
+      "trial": 12,
+      "clip_id": "4-161103-A-47",
+      "true_concept": "aircraft",
+      "fisher_choice": "aircraft",
+      "baseline_choice": "aircraft",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.9427348958150076,
+      "fisher_strength_margin": 0.02297629358272128,
+      "directionality": 0.03327675427671747
+    },
+    {
+      "trial": 13,
+      "clip_id": "5-171118-A-26",
+      "true_concept": "laughter",
+      "fisher_choice": "laughter",
+      "baseline_choice": "laughter",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.4308962539345567,
+      "fisher_strength_margin": 0.003166574582076999,
+      "directionality": -0.003889810811812597
+    },
+    {
+      "trial": 14,
+      "clip_id": "1-76831-B-42",
+      "true_concept": "siren",
+      "fisher_choice": "siren",
+      "baseline_choice": "siren",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.6006601000316857,
+      "fisher_strength_margin": 0.09024430392425369,
+      "directionality": -0.12473186487356379
+    },
+    {
+      "trial": 15,
+      "clip_id": "5-209992-A-44",
+      "true_concept": "engine",
+      "fisher_choice": "engine",
+      "baseline_choice": "sneezing",
+      "fisher_correct": true,
+      "baseline_correct": false,
+      "fisher_true_distance": 2.1142901155158547,
+      "fisher_strength_margin": 4.2970176993975794e-05,
+      "directionality": -0.06192789313661166
+    },
+    {
+      "trial": 16,
+      "clip_id": "1-34495-A-14",
+      "true_concept": "chirping",
+      "fisher_choice": "chirping",
+      "baseline_choice": "aircraft",
+      "fisher_correct": true,
+      "baseline_correct": false,
+      "fisher_true_distance": 1.886245230387293,
+      "fisher_strength_margin": 0.0001944316634852857,
+      "directionality": 0.13329436424619182
+    },
+    {
+      "trial": 17,
+      "clip_id": "1-73123-A-26",
+      "true_concept": "laughter",
+      "fisher_choice": "laughter",
+      "baseline_choice": "laughter",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.432566041917905,
+      "fisher_strength_margin": 0.003120863615328527,
+      "directionality": -0.005636074559039452
+    },
+    {
+      "trial": 18,
+      "clip_id": "5-195557-A-19",
+      "true_concept": "thunder",
+      "fisher_choice": "thunder",
+      "baseline_choice": "thunder",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.20161356843402153,
+      "fisher_strength_margin": 0.4463716101520355,
+      "directionality": -0.24952762096823805
+    },
+    {
+      "trial": 19,
+      "clip_id": "1-76831-B-42",
+      "true_concept": "siren",
+      "fisher_choice": "siren",
+      "baseline_choice": "siren",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.6006601000316857,
+      "fisher_strength_margin": 0.08689141246733552,
+      "directionality": -0.12473186487356379
+    },
+    {
+      "trial": 20,
+      "clip_id": "1-81001-B-30",
+      "true_concept": "knocking",
+      "fisher_choice": "knocking",
+      "baseline_choice": "knocking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.2296651695521094,
+      "fisher_strength_margin": 0.39901117619759446,
+      "directionality": 0.03279377387559779
+    },
+    {
+      "trial": 21,
+      "clip_id": "4-160999-A-10",
+      "true_concept": "rain",
+      "fisher_choice": "rain",
+      "baseline_choice": "rain",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.633560386644419,
+      "fisher_strength_margin": 0.07900706303052202,
+      "directionality": 0.061123184003601075
+    },
+    {
+      "trial": 22,
+      "clip_id": "4-183882-B-28",
+      "true_concept": "snoring",
+      "fisher_choice": "snoring",
+      "baseline_choice": "snoring",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.6923844564579954,
+      "fisher_strength_margin": 0.06260533127654541,
+      "directionality": 0.16796087860842543
+    },
+    {
+      "trial": 23,
+      "clip_id": "1-70300-A-45",
+      "true_concept": "train",
+      "fisher_choice": "train",
+      "baseline_choice": "train",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.8030296296923871,
+      "fisher_strength_margin": 0.04017921257374095,
+      "directionality": -0.03417034687979025
+    },
+    {
+      "trial": 24,
+      "clip_id": "2-104952-A-16",
+      "true_concept": "wind",
+      "fisher_choice": "wind",
+      "baseline_choice": "wind",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.9035738502120322,
+      "fisher_strength_margin": 0.026305788340798015,
+      "directionality": -0.015370601437266417
+    },
+    {
+      "trial": 25,
+      "clip_id": "5-197121-A-45",
+      "true_concept": "train",
+      "fisher_choice": "train",
+      "baseline_choice": "train",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.5498678441060171,
+      "fisher_strength_margin": 0.1107933450152761,
+      "directionality": 0.14073134777024457
+    },
+    {
+      "trial": 26,
+      "clip_id": "5-171118-A-26",
+      "true_concept": "laughter",
+      "fisher_choice": "laughter",
+      "baseline_choice": "laughter",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.4308962539345567,
+      "fisher_strength_margin": 0.0032104114485044266,
+      "directionality": -0.003889810811812597
+    },
+    {
+      "trial": 27,
+      "clip_id": "3-155584-A-14",
+      "true_concept": "chirping",
+      "fisher_choice": "barking",
+      "baseline_choice": "barking",
+      "fisher_correct": false,
+      "baseline_correct": false,
+      "fisher_true_distance": 2.1818843071640317,
+      "fisher_strength_margin": -9.015309509661465e-06,
+      "directionality": 0.06813060485907782
+    },
+    {
+      "trial": 28,
+      "clip_id": "3-177083-A-22",
+      "true_concept": "clapping",
+      "fisher_choice": "clapping",
+      "baseline_choice": "clapping",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.2469605096933403,
+      "fisher_strength_margin": 0.006087234843714908,
+      "directionality": -0.24381009833597228
+    },
+    {
+      "trial": 29,
+      "clip_id": "3-166422-A-11",
+      "true_concept": "waves",
+      "fisher_choice": "waves",
+      "baseline_choice": "waves",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.5036063269597872,
+      "fisher_strength_margin": 0.13327282160368442,
+      "directionality": -0.023869145482727217
+    },
+    {
+      "trial": 30,
+      "clip_id": "3-126358-A-3",
+      "true_concept": "mooing",
+      "fisher_choice": "mooing",
+      "baseline_choice": "mooing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.38909722652264866,
+      "fisher_strength_margin": 0.21074308240526637,
+      "directionality": 0.004265258192489372
+    },
+    {
+      "trial": 31,
+      "clip_id": "3-102908-A-4",
+      "true_concept": "croaking",
+      "fisher_choice": "croaking",
+      "baseline_choice": "croaking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.22489718549817012,
+      "fisher_strength_margin": 0.4065667354745121,
+      "directionality": -0.05523035521003186
+    },
+    {
+      "trial": 32,
+      "clip_id": "2-74361-A-47",
+      "true_concept": "aircraft",
+      "fisher_choice": "aircraft",
+      "baseline_choice": "aircraft",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.9454488835360612,
+      "fisher_strength_margin": 0.022721648657515713,
+      "directionality": 0.023856109150654996
+    },
+    {
+      "trial": 33,
+      "clip_id": "2-112213-B-39",
+      "true_concept": "glass",
+      "fisher_choice": "glass",
+      "baseline_choice": "glass",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.29166801892802585,
+      "fisher_strength_margin": 0.3113385344397539,
+      "directionality": 0.04002254438343421
+    },
+    {
+      "trial": 34,
+      "clip_id": "2-112213-B-39",
+      "true_concept": "glass",
+      "fisher_choice": "glass",
+      "baseline_choice": "glass",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.29166801892802585,
+      "fisher_strength_margin": 0.3113385344397539,
+      "directionality": 0.04002254438343421
+    },
+    {
+      "trial": 35,
+      "clip_id": "4-172742-A-32",
+      "true_concept": "typing",
+      "fisher_choice": "typing",
+      "baseline_choice": "typing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.007599350483778314,
+      "fisher_strength_margin": 0.9699613203887791,
+      "directionality": 0.01530674200368896
+    },
+    {
+      "trial": 36,
+      "clip_id": "2-89516-A-37",
+      "true_concept": "alarm",
+      "fisher_choice": "alarm",
+      "baseline_choice": "alarm",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.157533337389292,
+      "fisher_strength_margin": 0.009239370558705974,
+      "directionality": 0.09553386252105506
+    },
+    {
+      "trial": 37,
+      "clip_id": "2-112213-B-39",
+      "true_concept": "glass",
+      "fisher_choice": "glass",
+      "baseline_choice": "glass",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.29166801892802585,
+      "fisher_strength_margin": 0.31133581459945153,
+      "directionality": 0.04002254438343421
+    },
+    {
+      "trial": 38,
+      "clip_id": "3-120644-A-12",
+      "true_concept": "fire",
+      "fisher_choice": "fire",
+      "baseline_choice": "fire",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.2302293656780375,
+      "fisher_strength_margin": 0.3980888023302099,
+      "directionality": -0.09151146057009771
+    },
+    {
+      "trial": 39,
+      "clip_id": "2-104952-A-16",
+      "true_concept": "wind",
+      "fisher_choice": "wind",
+      "baseline_choice": "wind",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.9035738502120322,
+      "fisher_strength_margin": 0.026305788340798015,
+      "directionality": -0.015370601437266417
+    },
+    {
+      "trial": 40,
+      "clip_id": "5-180156-B-43",
+      "true_concept": "horn",
+      "fisher_choice": "horn",
+      "baseline_choice": "horn",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.02662131633413196,
+      "fisher_strength_margin": 0.895639118567013,
+      "directionality": 0.009549963726167733
+    },
+    {
+      "trial": 41,
+      "clip_id": "2-130978-A-21",
+      "true_concept": "sneezing",
+      "fisher_choice": "sneezing",
+      "baseline_choice": "sneezing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.6392550986143324,
+      "fisher_strength_margin": 0.0011409364963648988,
+      "directionality": 0.24694045019255967
+    },
+    {
+      "trial": 42,
+      "clip_id": "3-152007-D-20",
+      "true_concept": "crying",
+      "fisher_choice": "crying",
+      "baseline_choice": "crying",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.24795680692643302,
+      "fisher_strength_margin": 0.3707831479037531,
+      "directionality": -0.1060743949850938
+    },
+    {
+      "trial": 43,
+      "clip_id": "3-152007-A-20",
+      "true_concept": "crying",
+      "fisher_choice": "crying",
+      "baseline_choice": "crying",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.41059750927968514,
+      "fisher_strength_margin": 0.193371217593881,
+      "directionality": -0.06901173251514356
+    },
+    {
+      "trial": 44,
+      "clip_id": "1-62849-A-38",
+      "true_concept": "ticking",
+      "fisher_choice": "ticking",
+      "baseline_choice": "ticking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.15239766997070284,
+      "fisher_strength_margin": 0.5434936272024331,
+      "directionality": -0.0023347183215412406
+    },
+    {
+      "trial": 45,
+      "clip_id": "1-39901-B-11",
+      "true_concept": "waves",
+      "fisher_choice": "waves",
+      "baseline_choice": "waves",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.5071218174537097,
+      "fisher_strength_margin": 0.13147584887608818,
+      "directionality": -0.021095975023518884
+    },
+    {
+      "trial": 46,
+      "clip_id": "1-52290-A-30",
+      "true_concept": "knocking",
+      "fisher_choice": "knocking",
+      "baseline_choice": "knocking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.22931123715915147,
+      "fisher_strength_margin": 0.39954931762642193,
+      "directionality": 0.03275006382732224
+    },
+    {
+      "trial": 47,
+      "clip_id": "4-182368-A-12",
+      "true_concept": "fire",
+      "fisher_choice": "fire",
+      "baseline_choice": "fire",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.42268114845272986,
+      "fisher_strength_margin": 0.18431875653458565,
+      "directionality": -0.020430066602908126
+    },
+    {
+      "trial": 48,
+      "clip_id": "4-181955-A-3",
+      "true_concept": "mooing",
+      "fisher_choice": "mooing",
+      "baseline_choice": "mooing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.4352336201287454,
+      "fisher_strength_margin": 0.17465698937478438,
+      "directionality": -0.2559334790319022
+    },
+    {
+      "trial": 49,
+      "clip_id": "4-164206-A-10",
+      "true_concept": "rain",
+      "fisher_choice": "rain",
+      "baseline_choice": "rain",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.1572383885746088,
+      "fisher_strength_margin": 0.5331030660207252,
+      "directionality": -0.06337949689169446
+    },
+    {
+      "trial": 50,
+      "clip_id": "3-177083-A-22",
+      "true_concept": "clapping",
+      "fisher_choice": "clapping",
+      "baseline_choice": "clapping",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.2469605096933403,
+      "fisher_strength_margin": 0.005932384899678007,
+      "directionality": -0.24381009833597228
+    },
+    {
+      "trial": 51,
+      "clip_id": "4-169508-A-37",
+      "true_concept": "alarm",
+      "fisher_choice": "alarm",
+      "baseline_choice": "alarm",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.2605076172321514,
+      "fisher_strength_margin": 0.352679282846096,
+      "directionality": -0.0008751983349300288
+    },
+    {
+      "trial": 52,
+      "clip_id": "5-220027-A-21",
+      "true_concept": "sneezing",
+      "fisher_choice": "sneezing",
+      "baseline_choice": "sneezing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.5610231660368943,
+      "fisher_strength_margin": 0.0011367715405563904,
+      "directionality": 0.17984940897106955
+    },
+    {
+      "trial": 53,
+      "clip_id": "1-72195-B-37",
+      "true_concept": "alarm",
+      "fisher_choice": "alarm",
+      "baseline_choice": "alarm",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.24486379837865285,
+      "fisher_strength_margin": 0.37543769942856053,
+      "directionality": -0.0057970255411234
+    },
+    {
+      "trial": 54,
+      "clip_id": "5-197446-A-7",
+      "true_concept": "buzzing",
+      "fisher_choice": "buzzing",
+      "baseline_choice": "sneezing",
+      "fisher_correct": true,
+      "baseline_correct": false,
+      "fisher_true_distance": 1.508904847878403,
+      "fisher_strength_margin": 0.0003131793089325911,
+      "directionality": 0.27630755905892984
+    },
+    {
+      "trial": 55,
+      "clip_id": "1-19501-A-7",
+      "true_concept": "buzzing",
+      "fisher_choice": "buzzing",
+      "baseline_choice": "aircraft",
+      "fisher_correct": true,
+      "baseline_correct": false,
+      "fisher_true_distance": 1.5327029297310637,
+      "fisher_strength_margin": 0.0008034729852776671,
+      "directionality": 0.27851506747268373
+    },
+    {
+      "trial": 56,
+      "clip_id": "2-88724-A-38",
+      "true_concept": "ticking",
+      "fisher_choice": "ticking",
+      "baseline_choice": "ticking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.1303057738181948,
+      "fisher_strength_margin": 0.5936644434041848,
+      "directionality": 0.05354559706198796
+    },
+    {
+      "trial": 57,
+      "clip_id": "5-9032-A-0",
+      "true_concept": "barking",
+      "fisher_choice": "barking",
+      "baseline_choice": "barking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.693217866883479,
+      "fisher_strength_margin": 0.0008771018963425327,
+      "directionality": -0.02599181375014235
+    },
+    {
+      "trial": 58,
+      "clip_id": "5-231551-A-36",
+      "true_concept": "vacuum",
+      "fisher_choice": "vacuum",
+      "baseline_choice": "vacuum",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.5576266038494497,
+      "fisher_strength_margin": 0.10733116095056015,
+      "directionality": -0.4835382327019581
+    },
+    {
+      "trial": 59,
+      "clip_id": "1-18755-A-4",
+      "true_concept": "croaking",
+      "fisher_choice": "croaking",
+      "baseline_choice": "croaking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.2537159229408607,
+      "fisher_strength_margin": 0.3622630113688143,
+      "directionality": -0.0012207435080983516
+    },
+    {
+      "trial": 60,
+      "clip_id": "1-155858-F-25",
+      "true_concept": "footsteps",
+      "fisher_choice": "footsteps",
+      "baseline_choice": "footsteps",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.07617626046767295,
+      "fisher_strength_margin": 0.7372744505564169,
+      "directionality": 0.0009550890483119285
+    },
+    {
+      "trial": 61,
+      "clip_id": "4-161103-A-47",
+      "true_concept": "aircraft",
+      "fisher_choice": "aircraft",
+      "baseline_choice": "aircraft",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.9427348958150076,
+      "fisher_strength_margin": 0.022832795880537195,
+      "directionality": 0.03327675427671747
+    },
+    {
+      "trial": 62,
+      "clip_id": "3-152007-D-20",
+      "true_concept": "crying",
+      "fisher_choice": "crying",
+      "baseline_choice": "crying",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.24795680692643302,
+      "fisher_strength_margin": 0.37077475660166204,
+      "directionality": -0.1060743949850938
+    },
+    {
+      "trial": 63,
+      "clip_id": "5-180156-B-43",
+      "true_concept": "horn",
+      "fisher_choice": "horn",
+      "baseline_choice": "horn",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.02662131633413196,
+      "fisher_strength_margin": 0.3367961971916431,
+      "directionality": 0.009549963726167733
+    },
+    {
+      "trial": 64,
+      "clip_id": "1-155858-F-25",
+      "true_concept": "footsteps",
+      "fisher_choice": "footsteps",
+      "baseline_choice": "footsteps",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.07617626046767295,
+      "fisher_strength_margin": 0.73728768047401,
+      "directionality": 0.0009550890483119285
+    },
+    {
+      "trial": 65,
+      "clip_id": "5-198411-D-20",
+      "true_concept": "crying",
+      "fisher_choice": "crying",
+      "baseline_choice": "crying",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.3963430222714304,
+      "fisher_strength_margin": 0.20482941579575625,
+      "directionality": -0.07164730222730054
+    },
+    {
+      "trial": 66,
+      "clip_id": "1-54084-A-42",
+      "true_concept": "siren",
+      "fisher_choice": "siren",
+      "baseline_choice": "siren",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.6004360708188433,
+      "fisher_strength_margin": 0.09029369566744834,
+      "directionality": -0.13888714405464173
+    },
+    {
+      "trial": 67,
+      "clip_id": "1-73123-A-26",
+      "true_concept": "laughter",
+      "fisher_choice": "laughter",
+      "baseline_choice": "laughter",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.432566041917905,
+      "fisher_strength_margin": 0.0031873869919310334,
+      "directionality": -0.005636074559039452
+    },
+    {
+      "trial": 68,
+      "clip_id": "4-164859-A-1",
+      "true_concept": "crowing",
+      "fisher_choice": "crowing",
+      "baseline_choice": "crowing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.1324485587507316,
+      "fisher_strength_margin": 0.010106839486250182,
+      "directionality": 0.11152653054894894
+    },
+    {
+      "trial": 69,
+      "clip_id": "5-171118-A-26",
+      "true_concept": "laughter",
+      "fisher_choice": "laughter",
+      "baseline_choice": "laughter",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.4308962539345567,
+      "fisher_strength_margin": 0.003166574582076999,
+      "directionality": -0.003889810811812597
+    },
+    {
+      "trial": 70,
+      "clip_id": "1-62849-A-38",
+      "true_concept": "ticking",
+      "fisher_choice": "ticking",
+      "baseline_choice": "ticking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.15239766997070284,
+      "fisher_strength_margin": 0.543517714918964,
+      "directionality": -0.0023347183215412406
+    },
+    {
+      "trial": 71,
+      "clip_id": "2-141681-B-36",
+      "true_concept": "vacuum",
+      "fisher_choice": "laughter",
+      "baseline_choice": "laughter",
+      "fisher_correct": false,
+      "baseline_correct": false,
+      "fisher_true_distance": 2.4539682084890035,
+      "fisher_strength_margin": -3.558855942172175e-05,
+      "directionality": -0.32344942733574517
+    },
+    {
+      "trial": 72,
+      "clip_id": "3-120644-A-12",
+      "true_concept": "fire",
+      "fisher_choice": "fire",
+      "baseline_choice": "fire",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.2302293656780375,
+      "fisher_strength_margin": 0.3980888023302099,
+      "directionality": -0.09151146057009771
+    },
+    {
+      "trial": 73,
+      "clip_id": "4-182368-A-12",
+      "true_concept": "fire",
+      "fisher_choice": "fire",
+      "baseline_choice": "fire",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.42268114845272986,
+      "fisher_strength_margin": 0.18423930201544314,
+      "directionality": -0.020430066602908126
+    },
+    {
+      "trial": 74,
+      "clip_id": "2-98676-A-24",
+      "true_concept": "coughing",
+      "fisher_choice": "coughing",
+      "baseline_choice": "coughing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.527190888943227,
+      "fisher_strength_margin": 0.12130566333923525,
+      "directionality": -0.022994415780847696
+    },
+    {
+      "trial": 75,
+      "clip_id": "1-19501-A-7",
+      "true_concept": "buzzing",
+      "fisher_choice": "buzzing",
+      "baseline_choice": "buzzing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.5327029297310637,
+      "fisher_strength_margin": 0.0020750330669924394,
+      "directionality": 0.27851506747268373
+    },
+    {
+      "trial": 76,
+      "clip_id": "3-193767-A-47",
+      "true_concept": "aircraft",
+      "fisher_choice": "aircraft",
+      "baseline_choice": "aircraft",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.097204359413217,
+      "fisher_strength_margin": 0.012321610235223029,
+      "directionality": -0.13842012860099684
+    },
+    {
+      "trial": 77,
+      "clip_id": "2-74361-A-47",
+      "true_concept": "aircraft",
+      "fisher_choice": "aircraft",
+      "baseline_choice": "aircraft",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.9454488835360612,
+      "fisher_strength_margin": 0.022733419421503108,
+      "directionality": 0.023856109150654996
+    },
+    {
+      "trial": 78,
+      "clip_id": "2-125520-A-43",
+      "true_concept": "horn",
+      "fisher_choice": "horn",
+      "baseline_choice": "horn",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.29550521726604106,
+      "fisher_strength_margin": 0.2540277596740419,
+      "directionality": 0.013432003051303607
+    },
+    {
+      "trial": 79,
+      "clip_id": "4-170247-B-12",
+      "true_concept": "fire",
+      "fisher_choice": "fire",
+      "baseline_choice": "fire",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.2829174432888033,
+      "fisher_strength_margin": 0.3224200504571777,
+      "directionality": -0.06775671232650406
+    },
+    {
+      "trial": 80,
+      "clip_id": "3-144028-A-0",
+      "true_concept": "barking",
+      "fisher_choice": "barking",
+      "baseline_choice": "barking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.5184313885172853,
+      "fisher_strength_margin": 0.0012917281800717661,
+      "directionality": 0.08895834816404799
+    },
+    {
+      "trial": 81,
+      "clip_id": "1-137-A-32",
+      "true_concept": "typing",
+      "fisher_choice": "typing",
+      "baseline_choice": "typing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.00809455529803719,
+      "fisher_strength_margin": 0.968042207818259,
+      "directionality": 0.018971726665626267
+    },
+    {
+      "trial": 82,
+      "clip_id": "5-209992-A-44",
+      "true_concept": "engine",
+      "fisher_choice": "engine",
+      "baseline_choice": "sneezing",
+      "fisher_correct": true,
+      "baseline_correct": false,
+      "fisher_true_distance": 2.1142901155158547,
+      "fisher_strength_margin": 4.2970176993975794e-05,
+      "directionality": -0.06192789313661166
+    },
+    {
+      "trial": 83,
+      "clip_id": "3-103599-B-25",
+      "true_concept": "footsteps",
+      "fisher_choice": "footsteps",
+      "baseline_choice": "footsteps",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.07392699059043059,
+      "fisher_strength_margin": 0.7439106623098307,
+      "directionality": 0.0022585253568677566
+    },
+    {
+      "trial": 84,
+      "clip_id": "3-103599-B-25",
+      "true_concept": "footsteps",
+      "fisher_choice": "footsteps",
+      "baseline_choice": "footsteps",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.07392699059043059,
+      "fisher_strength_margin": 0.7439235746635693,
+      "directionality": 0.0022585253568677566
+    },
+    {
+      "trial": 85,
+      "clip_id": "3-159346-A-36",
+      "true_concept": "vacuum",
+      "fisher_choice": "croaking",
+      "baseline_choice": "siren",
+      "fisher_correct": false,
+      "baseline_correct": false,
+      "fisher_true_distance": 2.4065956259953314,
+      "fisher_strength_margin": -5.998639999443859e-05,
+      "directionality": -0.4446750564982719
+    },
+    {
+      "trial": 86,
+      "clip_id": "4-194754-A-0",
+      "true_concept": "barking",
+      "fisher_choice": "barking",
+      "baseline_choice": "barking",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.6584173171310534,
+      "fisher_strength_margin": 0.0011618462378106063,
+      "directionality": 0.11366107898038717
+    },
+    {
+      "trial": 87,
+      "clip_id": "1-137-A-32",
+      "true_concept": "typing",
+      "fisher_choice": "typing",
+      "baseline_choice": "typing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.00809455529803719,
+      "fisher_strength_margin": 0.96809122605521,
+      "directionality": 0.018971726665626267
+    },
+    {
+      "trial": 88,
+      "clip_id": "4-172742-A-32",
+      "true_concept": "typing",
+      "fisher_choice": "typing",
+      "baseline_choice": "typing",
+      "fisher_correct": true,
+      "baseline_correct": true,
+      "fisher_true_distance": 0.007599350483778314,
+      "fisher_strength_margin": 0.9700106104012647,
+      "directionality": 0.01530674200368896
+    },
+    {
+      "trial": 89,
+      "clip_id": "1-34495-A-14",
+      "true_concept": "chirping",
+      "fisher_choice": "rain",
+      "baseline_choice": "chirping",
+      "fisher_correct": false,
+      "baseline_correct": true,
+      "fisher_true_distance": 1.886245230387293,
+      "fisher_strength_margin": -0.00035205391763729705,
+      "directionality": 0.13329436424619182
+    }
+  ]
+}

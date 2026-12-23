@@ -1,0 +1,38 @@
+# FRAD service deployment (CPU-only).
+#
+#   docker compose up --build
+#
+# The default configuration uses the synthetic backend, so the container starts
+# without downloading any model weights.  Point FRAD_CONFIG at configs/clap.yaml
+# (or configs/qwen_audio.yaml) and mount the model cache to run a real backend.
+# GPU acceleration is NOT provided by this compose file; see the Dockerfile's
+# GPU caveat before claiming CUDA/MPS support.
+services:
+  frad:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: frad:latest
+    ports:
+      - "8000:8000"
+    environment:
+      FRAD_CONFIG: /app/configs/default.yaml
+      FRAD_LOG_LEVEL: INFO
+      # To serve a fitted calibration/anchor state, drop `state.npz` into the
+      # `frad-state` volume and uncomment:
+      # FRAD_STATE: /app/state/state.npz
+    volumes:
+      # Persistent fitted state (calibration temperature + concept anchors).
+      - frad-state:/app/state
+      # Generated experiment reports.
+      - ./results:/app/results
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  frad-state:

@@ -1,0 +1,42 @@
+# Default FRAD configuration: runs anywhere, no model downloads.
+# The synthetic backend is a deterministic simulator used for tests, CI and the
+# quickstart demo; it is NOT a semantic audio model.
+backend:
+  name: synthetic
+  device: cpu
+  dtype: float32
+  target_sample_rate: 16000
+  max_audio_seconds: 5.0
+
+concepts:
+  path: data/concepts/core50.yaml
+  prompt_templates:
+    - "the sound of {label}"
+    - "a recording of {label}"
+    - "{label}"
+
+geometry:
+  floor: 1.0e-8
+  geodesic_points: 17
+  calibration: temperature
+  temperature: null
+  anchor_mode: prototype
+  onehot_smoothing: 0.02
+  baseline: euclidean
+  strength_temperature: 0.25
+  curvature: 0.25
+
+experiment:
+  n_trials: 200
+  n_distractors: 1
+  bootstrap_samples: 2000
+  alpha: 0.05
+  seed: 0
+  latency_repeats: 100
+  train_fraction: 0.5
+  min_train_per_concept: 1
+
+output_dir: results
+cache_dir: .cache
+log_level: INFO
+seed: 0

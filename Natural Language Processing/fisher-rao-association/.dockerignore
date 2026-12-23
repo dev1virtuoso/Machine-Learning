@@ -1,0 +1,44 @@
+# Files never needed inside the runtime image.
+.git
+.gitignore
+.gitattributes
+.venv
+venv
+__pycache__
+*.py[cod]
+*.egg-info
+.eggs
+build
+dist
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+coverage.xml
+
+# Tests, docs and local run artifacts are not part of the serving image.
+tests
+docs
+results
+deployment
+
+# Generated demo audio (gitignored, regenerable with scripts/make_demo_assets.py)
+# and third-party corpora / model caches.
+data/demo
+data/raw
+data/esc50
+data/speech_commands
+.cache
+models
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Container definitions themselves.
+Dockerfile
+.dockerignore
+docker-compose.yml
+Makefile

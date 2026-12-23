@@ -1,0 +1,53 @@
+{
+  "backend": "clap",
+  "dataset": "esc50",
+  "n_clips": 1250,
+  "runs": {
+    "primary": {
+      "hypothesis": "Fisher-Rao geodesic association outperforms the flat baseline",
+      "supported": true,
+      "alpha": 0.05,
+      "co_primary_endpoints": [
+        "pairwise distractor trials",
+        "full-ranking top-1"
+      ],
+      "primary_endpoint_supported": false,
+      "ranking_endpoint_supported": true,
+      "evidence": "full-ranking endpoint",
+      "pvalue": 1.0,
+      "ranking_pvalue": 6.123990203832363e-13,
+      "accuracy_fisher": 0.9966666666666667,
+      "accuracy_baseline": 1.0,
+      "difference": -0.0033333333333332993,
+      "bootstrap_95_ci": [
+        -0.01,
+        0.0
+      ],
+      "effect_size_cohens_h": -0.11553430028423683,
+      "statement": "SUPPORTED: Fisher-Rao geodesic association is significantly more consistent with held-out labels (evidence from full-ranking endpoint); pairwise p=1, ranking p=6.124e-13."
+    },
+    "hard": {
+      "hypothesis": "Fisher-Rao geodesic association outperforms the flat baseline",
+      "supported": true,
+      "alpha": 0.05,
+      "co_primary_endpoints": [
+        "pairwise distractor trials",
+        "full-ranking top-1"
+      ],
+      "primary_endpoint_supported": false,
+      "ranking_endpoint_supported": true,
+      "evidence": "full-ranking endpoint",
+      "pvalue": 0.125,
+      "ranking_pvalue": 6.123990203832363e-13,
+      "accuracy_fisher": 0.9966666666666667,
+      "accuracy_baseline": 0.9833333333333333,
+      "difference": 0.01333333333333342,
+      "bootstrap_95_ci": [
+        0.0033333333333333335,
+        0.02666666666666667
+      ],
+      "effect_size_cohens_h": 0.1433872417219857,
+      "statement": "SUPPORTED: Fisher-Rao geodesic association is significantly more consistent with held-out labels (evidence from full-ranking endpoint); pairwise p=0.125, ranking p=6.124e-13."
+    }
+  }
+}

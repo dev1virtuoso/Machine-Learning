@@ -1,0 +1,47 @@
+# Qwen2-Audio backend: the model's own next-concept-token distribution.
+# Offline backend: ~7B parameters, bfloat16 on MPS/CUDA. Expect seconds per clip.
+backend:
+  name: qwen_audio
+  model_id: Qwen/Qwen2-Audio-7B-Instruct
+  device: auto
+  dtype: bfloat16
+  target_sample_rate: 16000
+  max_audio_seconds: 10.0
+  batch_size: 1
+  max_concepts: 50
+  concept_scoring: first_token
+  decision_prompt: "The sound is"
+
+concepts:
+  path: data/concepts/core50.yaml
+  prompt_templates:
+    - "the sound of {label}"
+    - "a recording of {label}"
+    - "{label}"
+
+geometry:
+  floor: 1.0e-8
+  smoothing: 0.15
+  geodesic_points: 17
+  calibration: temperature
+  temperature: null
+  anchor_mode: text        # text-only concept neighbourhoods (no labels needed)
+  onehot_smoothing: 0.02
+  baseline: euclidean
+  strength_temperature: 0.25
+  curvature: 0.25
+
+experiment:
+  n_trials: 100
+  n_distractors: 1
+  bootstrap_samples: 1000
+  alpha: 0.05
+  seed: 0
+  latency_repeats: 20
+  train_fraction: 0.5
+  min_train_per_concept: 1
+
+output_dir: results
+cache_dir: .cache
+log_level: INFO
+seed: 0
