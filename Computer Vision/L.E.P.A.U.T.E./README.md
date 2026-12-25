@@ -79,7 +79,7 @@ The architecture centres on a single shared C library that implements the manifo
 - Dual memory models in the shared core: dynamic allocation for desktop use and compile-time static buffers (`LEPAUTE_STATIC_MEM`) for embedded targets.
 - Standard pipeline: dense direct tracking with ORB+PnP fallback, Sim(3) tracking, groupoid-partitioned tracking, asynchronous deep residual refinement (Clifford + LieBN + soft equivariance), object-scale priors and manifold kinematic forecasting with flow-equivariant propagation.
 - Scale-consistent synthetic training with closure/inverse/continuity losses and optional post-training equivariant pruning.
-- Live visualisation (`detailedgui`): an on-screen HUD plus a fixed-frame, equal-aspect camera trajectory map (pause/reset/screenshot keys and CSV trajectory export).
+- Live visualisation: `detailedgui` keeps the original HUD + trajectory map, while [`visualize.py`](visualize.py) is a realtime **Live Geometry** demo that draws pose-verified feature correspondences, a triangulated 3D landmark cloud and the SE(3) camera path/pose with orbit, pause, reset and PNG-snapshot controls. It supports a zero-setup procedural feed, webcam input and a clip as input, and never records an MP4. See [`VISUALIZATION.md`](VISUALIZATION.md).
 - MCU pipeline: pure C, zero heap allocation, reduced pyramid depth and iteration counts, a constant-depth monocular prior and an on-device self-test covering every real-geometry capability family.
 - Cross-language consistency: Python ctypes bindings and the embedded C API call the identical geometric and optimisation routines; the Python test suite cross-checks the Torch/NumPy fallbacks against the native kernels.
 
@@ -101,13 +101,19 @@ It builds the shared C core and the MCU target and runs:
 
 See [`USAGE.md`](USAGE.md) for installation, CLI flags, the Python/C APIs and the MCU flow, and [`DEVELOPMENT.md`](DEVELOPMENT.md) for the integration/extension guide and parameter reference.
 
+For an instant visual demo, run `.venv/bin/python visualize.py` from this
+directory; see [`VISUALIZATION.md`](VISUALIZATION.md) for camera/video sources
+and controls.
+
 ## Repository Layout
 
 ```text
 L.E.P.A.U.T.E./
-├── README.md · USAGE.md · DEVELOPMENT.md   project documentation (English)
+├── README.md · USAGE.md · DEVELOPMENT.md · VISUALIZATION.md   project documentation (English)
 ├── core/                                  shared C core (SE(3)/Sim(3) + real-geometry kernels) and GoogleTest suite
 ├── main/                                  standard Python pipeline (tracking, refiner, training, CLI, tests)
+├── visualize.py · visualization/          realtime correspondence + 3D geometry demo (OpenCV HighGUI + PIL)
+├── tests/test_visualization.py            visualiser acceptance tests
 ├── mcu/                                   pure-C static-memory target, demo and on-device self-test
 ├── assets/                                dataset conversion and Hugging Face Hub helpers
 ├── scripts/run_all_tests.sh               one-command acceptance gate for both deployment paths

@@ -180,6 +180,27 @@ Keyboard shortcuts in the GUI window:
 
 On shutdown the camera trajectory is written to `trajectory.csv` (`frame_id,x,z`).
 
+### Live Geometry visualiser (`visualize.py`)
+
+For a demo-focused view that makes the tracker's geometry immediately visible,
+run the standalone entry point from the repository root:
+
+```bash
+.venv/bin/python visualize.py
+.venv/bin/python visualize.py --source camera --camera 0
+.venv/bin/python visualize.py --source video --video ~/Movies/my_clip.mp4
+```
+
+The first command uses a live, procedurally generated feed (no camera or clip
+required); the others use your webcam or a clip as **input**. The window shows
+keyframe→live ORB correspondences verified by L.E.P.A.U.T.E.'s SE(3) pose,
+triangulated world-frame landmarks, the live camera frustum and trajectory,
+plus the current pose increment and inlier ratio. Drag inside the 3D view to
+orbit, scroll to zoom, `SPACE` to pause, `R` to reset, `O` for auto-orbit, `S`
+to save a PNG and `Q`/`Esc` to quit. It never writes an MP4. See
+[`VISUALIZATION.md`](VISUALIZATION.md) for the full panel guide, limitations
+and headless/preview commands used in CI.
+
 ### Using the Geometry and Equivariance Primitives
 
 **Lie-group tracking (SE(3) and Sim(3))**

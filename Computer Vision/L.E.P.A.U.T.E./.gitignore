@@ -50,6 +50,10 @@ trajectory.csv
 main/trajectory.csv
 lepaute_frame_*.png
 *.log
+.demo_work/
+# Runtime PNGs saved with S; the curated documentation preview is tracked.
+snapshots/*
+!snapshots/lepaute_live_geometry.png
 
 # OS / editor noise
 .DS_Store
